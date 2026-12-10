@@ -1,0 +1,17 @@
+{
+  "name": "agent-audit-skills",
+  "description": "Audit skills for AI coding agents — security, database, payments, architecture, quality and client reports.",
+  "owner": {
+    "name": "Muhammad Asad Mushtaq",
+    "url": "https://github.com/asadchaudhary79"
+  },
+  "plugins": [
+    {
+      "name": "agent-audit-skills",
+      "source": "./",
+      "description": "12 read-only audit skills: project-audit, quick-project-scan, security-audit, database-audit, payment-idempotency-audit, architecture-review, code-quality-audit, dependency-audit, devops-audit, compliance-gap-audit, client-readiness-report, change-review.",
+      "version": "1.0.0",
+      "category": "security"
+    }
+  ]
+}

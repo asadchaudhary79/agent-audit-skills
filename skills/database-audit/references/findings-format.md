@@ -1,0 +1,75 @@
+# Findings Format, Severity and Priority
+
+## Severity (internal reports)
+
+| Icon | Severity | Meaning |
+|---|---|---|
+| 🔴 | **Critical** | Remote/unauthenticated compromise, mass data leak, money theft, double charge, data loss, production outage |
+| 🔴 | **High** | Auth bypass, privilege escalation, sensitive data exposure, cost abuse at scale, architecture/data flaw that corrupts data or blocks scaling |
+| 🟠 | **Medium** | Needs an account or specific conditions; partial data; significant maintainability or performance cost |
+| 🟢 | **Low** | Hardening, cleanup, consistency |
+| ℹ️ | **Info** | Design notes, observations, no direct impact |
+
+**Confidence:** `Confirmed live (read-only)` · `Confirmed in code` · `Possible — needs verification`
+**Effort:** `S` (< 2h) · `M` (≤ 1 day) · `L` (≤ 1 week) · `XL` (> 1 week)
+**Status:** `Open` · `Fixed` · `Accepted risk` · `Needs verification` · `Won't fix`
+
+## Finding ID prefixes
+
+| Prefix | Area | Prefix | Area |
+|---|---|---|---|
+| `SEC-` | Security | `PERF-` | Performance |
+| `PAY-` | Payments & idempotency | `TEST-` | Testing |
+| `DATA-` | Database | `OPS-` | DevOps, CI/CD, observability |
+| `ARCH-` | Architecture & tech stack | `DEP-` | Dependencies & supply chain |
+| `QUAL-` | Code quality & tech debt | `DOC-` | Documentation |
+| `CMP-` | Compliance & privacy | `CHG-` | Change/PR review |
+
+Number sequentially per prefix (`SEC-001`, `SEC-002`…). Never reuse an ID for a different issue.
+
+## Finding template (internal reports)
+
+```markdown
+### SEC-003 · 🔴 High · <Short title>
+- **Where:** `path/to/file.ts:42` (and route / config key / table / bucket)
+- **What:** The flaw in 2–3 sentences.
+- **How it is triggered / exploited:** Step by step, with a minimal non-destructive proof
+  (request shape with placeholders only, never real secrets or real user data).
+- **Impact:** What data, money, users or uptime is at risk.
+- **Evidence:** Code excerpt (≤ 10 lines) or read-only command/response status.
+- **Fix:** Concrete code/config/migration change, and how to verify the fix.
+- **Effort:** S / M / L / XL
+- **Confidence:** Confirmed in code | Confirmed live (read-only) | Needs verification (+ safe staging test)
+- **Status:** Open
+```
+
+For sections with no issues write: `✅ <Section> — checked — OK: <one line of what you verified>`.
+For sections that do not apply: `N/A — <reason>`.
+
+## findings.csv
+
+Header (exactly):
+
+```csv
+id,title,severity,confidence,area,effort,location,status,client_priority
+```
+
+- `location`: `file:line` or route/table; quote the field if it contains commas.
+- `client_priority`: `P0`/`P1`/`P2`/`P3`/`Note` (mapping below).
+
+## Client priority mapping
+
+| Internal severity | Client priority |
+|---|---|
+| 🔴 Critical | 🔴 **P0 — Blocker** |
+| 🔴 High | 🔴 **P0** if exploitable or causes data/money loss before launch, else 🟠 **P1** |
+| 🟠 Medium | 🟠 **P1** if it affects money, auth, personal data or launch stability, else 🟡 **P2** |
+| 🟢 Low | 🟢 **P3** |
+| ℹ️ Info | ℹ️ **Note** |
+
+Use judgement and note any deviation from this mapping.
+
+## Health score (1–5)
+
+`5` excellent · `4` good, minor issues · `3` acceptable, needs work · `2` poor, real risk · `1` critical.
+Always give a one-line justification with each score.
