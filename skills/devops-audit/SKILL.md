@@ -4,7 +4,7 @@ description: Reviews a project's delivery and operations setup from repository c
 license: MIT
 metadata:
   author: Muhammad Asad Mushtaq
-  version: "1.0.0"
+  version: "1.1.0"
   repository: https://github.com/asadchaudhary79/agent-audit-skills
 ---
 

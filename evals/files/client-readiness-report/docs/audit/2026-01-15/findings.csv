@@ -1,0 +1,8 @@
+id,title,severity,confidence,area,effort,location,status,client_priority
+PAY-001,Stripe webhook signature not verified (forged events accepted),Critical,Confirmed in code,PAY,S,app/api/webhooks/stripe/route.ts:5,Open,P0
+PAY-002,Checkout amount taken from client request body,Critical,Confirmed in code,PAY,S,app/api/checkout/route.ts:10,Open,P0
+PAY-003,Idempotency key generated with randomUUID per request,High,Confirmed in code,PAY,S,app/api/checkout/route.ts:27,Open,P0
+PAY-004,Success page fulfils order without payment verification,Critical,Confirmed in code,PAY,M,app/api/checkout/success/route.ts:5,Open,P0
+PAY-005,Webhook events not deduplicated by event.id (credits granted twice),High,Confirmed in code,PAY,M,app/api/webhooks/stripe/route.ts:20,Open,P0
+PAY-006,No UNIQUE constraint on payments.stripe_payment_intent_id,High,Confirmed in code,DATA,S,supabase/migrations/0001_init.sql:52,Open,P0
+PAY-007,Health endpoint lacks authentication,Low,Possible,SEC,S,app/api/health/route.ts:4,Open,P3

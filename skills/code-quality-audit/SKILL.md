@@ -4,7 +4,7 @@ description: Measures code quality and maintainability of a codebase — hotspot
 license: MIT
 metadata:
   author: Muhammad Asad Mushtaq
-  version: "1.0.0"
+  version: "1.1.0"
   repository: https://github.com/asadchaudhary79/agent-audit-skills
 ---
 

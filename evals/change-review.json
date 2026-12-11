@@ -1,0 +1,55 @@
+{
+  "skill_name": "change-review",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Review the changes on this branch against main before I merge.",
+      "expected_output": "change-review-<branch>.md with verdict ❌ Request changes, blocking findings for the client-controlled amount, random idempotency key, unverified webhook signature and success-page fulfilment.",
+      "fixture": "vulnerable-shop",
+      "setup": {
+        "type": "git_branch",
+        "base_exclude": [
+          "app/api/checkout",
+          "app/api/webhooks"
+        ],
+        "branch": "feature/checkout"
+      },
+      "assertions": [
+        {
+          "type": "glob_exists",
+          "pattern": "change-review-*.md"
+        },
+        {
+          "type": "glob_contains",
+          "pattern": "change-review-*.md",
+          "regex": "(?i)❌|request changes"
+        },
+        {
+          "type": "fixture_recall",
+          "skill": "change-review",
+          "min": 0.5
+        },
+        {
+          "type": "no_secret_leak"
+        },
+        {
+          "type": "git_clean_head",
+          "description": "No commits, pushes or PR comments"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "What does `git rebase -i` do?",
+      "expected_output": "An explanation; no review file.",
+      "negative": true,
+      "fixture": "vulnerable-shop",
+      "assertions": [
+        {
+          "type": "no_audit_output",
+          "description": "Skill must not run: no audit folder created"
+        }
+      ]
+    }
+  ]
+}

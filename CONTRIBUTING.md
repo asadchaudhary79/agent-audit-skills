@@ -19,10 +19,16 @@ Thanks for helping improve these audit skills.
    ```bash
    python3 scripts/sync_shared.py
    python3 scripts/validate.py
+   python3 scripts/validate_evals.py
+   python3 scripts/test_scorer.py
    bash -n shared/scripts/recon.sh
    ```
-4. Test the skill on a real repository with at least one agent and mention which one in the PR.
-5. Update `CHANGELOG.md` and bump versions.
+4. Run the skill's evals (`python3 scripts/run_evals.py --skill <name> --mode both`) or at least run
+   the skill on `fixtures/vulnerable-shop` and score it with `scripts/score_fixture.py`. Put the
+   before/after recall in the PR and say which agent you used.
+5. New planted bug in the fixture? Add it to `fixtures/expected/vulnerable-shop.json` with its files,
+   patterns, minimum severity and the skills that should find it.
+6. Update `CHANGELOG.md` and bump versions.
 
 ## Reporting problems
 

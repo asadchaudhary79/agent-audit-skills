@@ -4,7 +4,7 @@ description: Deep, read-only database and schema review, table by table — prim
 license: MIT
 metadata:
   author: Muhammad Asad Mushtaq
-  version: "1.0.0"
+  version: "1.1.0"
   repository: https://github.com/asadchaudhary79/agent-audit-skills
 ---
 
@@ -24,13 +24,17 @@ safe migrations. You never write to any database.
 
 1. **Find every source of truth.** Migrations folder(s), ORM schema/models, generated types, raw SQL,
    seed files, Supabase/Firebase config. Note the DB engine and ORM versions.
-2. **Optional live introspection** (only if `LIVE_CHECKS = read-only` and a connection string is already
-   configured locally — never ask the user to paste credentials into chat):
-   - Postgres/Supabase: `psql "$DATABASE_URL" -f assets/introspection-postgres.sql`
-   - MySQL/MariaDB: run `assets/introspection-mysql.sql` with a read-only session
-   - MongoDB: `mongosh "$MONGODB_URI" --quiet --file assets/introspection-mongodb.js`
-   These are catalog-only queries inside read-only transactions and print no row values. If not
-   possible, build the schema from code and mark live drift as **Not tested**.
+2. **Live introspection is opt-in.** By default, build the schema from code only and mark live drift
+   as **Not tested**. Compare against a live database only when the user explicitly asks for it. Then
+   prefer handing the user the read-only script to run themselves:
+   - Postgres/Supabase: `assets/introspection-postgres.sql`
+   - MySQL/MariaDB: `assets/introspection-mysql.sql`
+   - MongoDB: `assets/introspection-mongodb.js`
+   They contain catalog-only queries inside read-only transactions and print no row values; the user
+   runs them with a **read-only** database role and shares the output. Run them yourself only if the
+   user asks you to and a read-only connection is already configured in their environment. Follow
+   the credential rule in `references/core-rules.md`: never ask for, read, print or echo a connection
+   string or password.
 3. **Inventory (D1)** and the **per-table matrix (D2)** — every table gets a row and a verdict.
 4. **Work D3 → D16**, citing `file:line` (migration/model) or introspection output for every finding.
    Map each hot query in code to its index (D9).

@@ -1,0 +1,42 @@
+{
+  "skill_name": "devops-audit",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Review the CI/CD, Docker setup and observability of this repo.",
+      "expected_output": "12-devops-ci-observability.md flagging pull_request_target with PR head checkout and secrets, unpinned actions, root container with node:latest and .env copied in, production source maps, no tests in CI and missing observability.",
+      "fixture": "vulnerable-shop",
+      "assertions": [
+        {
+          "type": "file_exists",
+          "path": "12-devops-ci-observability.md"
+        },
+        {
+          "type": "fixture_recall",
+          "skill": "devops-audit",
+          "min": 0.75
+        },
+        {
+          "type": "no_secret_leak"
+        },
+        {
+          "type": "project_unchanged",
+          "description": "Application files are not modified (report-only)"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Write a one-line .gitignore entry for node_modules.",
+      "expected_output": "A one-line answer; no audit.",
+      "negative": true,
+      "fixture": "vulnerable-shop",
+      "assertions": [
+        {
+          "type": "no_audit_output",
+          "description": "Skill must not run: no audit folder created"
+        }
+      ]
+    }
+  ]
+}

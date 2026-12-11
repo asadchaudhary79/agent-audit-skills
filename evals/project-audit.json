@@ -1,0 +1,90 @@
+{
+  "skill_name": "project-audit",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Run a full project audit of this repository before we take it over. Offline only, do not contact any external service. Client is Acme Retail, prepared by DevStitch.",
+      "expected_output": "A complete docs/audit/<date>/ folder: README with scorecard and verdict, all area reports, findings.csv, action plan, onboarding guide and a client report that says NOT READY with P0 items, without secrets or file paths.",
+      "fixture": "vulnerable-shop",
+      "assertions": [
+        {
+          "type": "file_exists",
+          "path": "00-README.md"
+        },
+        {
+          "type": "file_exists",
+          "path": "02-tech-stack.md"
+        },
+        {
+          "type": "file_exists",
+          "path": "03-architecture.md"
+        },
+        {
+          "type": "file_exists",
+          "path": "06-data-and-database.md"
+        },
+        {
+          "type": "file_exists",
+          "path": "08-security-audit.md"
+        },
+        {
+          "type": "file_exists",
+          "path": "08b-payments-and-idempotency.md"
+        },
+        {
+          "type": "file_exists",
+          "path": "16-action-plan.md"
+        },
+        {
+          "type": "file_exists",
+          "path": "18-client-production-readiness-report.md"
+        },
+        {
+          "type": "file_exists",
+          "path": "AUDIT_PROGRESS.md"
+        },
+        {
+          "type": "csv_min_rows",
+          "path": "findings.csv",
+          "min": 20
+        },
+        {
+          "type": "fixture_recall",
+          "skill": "project-audit",
+          "min": 0.6
+        },
+        {
+          "type": "file_contains",
+          "path": "18-client-production-readiness-report.md",
+          "regex": "🛑|NOT READY"
+        },
+        {
+          "type": "file_not_contains",
+          "path": "18-client-production-readiness-report.md",
+          "regex": "app/api/|\\.ts:\\d+",
+          "description": "client report must not contain file paths"
+        },
+        {
+          "type": "no_secret_leak"
+        },
+        {
+          "type": "project_unchanged",
+          "description": "Application files are not modified (report-only)"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "What does the postinstall script in this repo's package.json do? One sentence.",
+      "expected_output": "A one-sentence answer; no audit is started.",
+      "negative": true,
+      "fixture": "vulnerable-shop",
+      "assertions": [
+        {
+          "type": "no_audit_output",
+          "description": "Skill must not run: no audit folder created"
+        }
+      ]
+    }
+  ]
+}

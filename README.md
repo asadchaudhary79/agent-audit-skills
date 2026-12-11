@@ -1,5 +1,10 @@
 # Agent Audit Skills
 
+[![validate](https://github.com/asadchaudhary79/agent-audit-skills/actions/workflows/validate.yml/badge.svg)](https://github.com/asadchaudhary79/agent-audit-skills/actions/workflows/validate.yml)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/asadchaudhary79/agent-audit-skills/badge)](https://scorecard.dev/viewer/?uri=github.com/asadchaudhary79/agent-audit-skills)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Agent Skills](https://img.shields.io/badge/Agent%20Skills-12-8A2BE2)](https://agentskills.io)
+
 **Read-only audit skills for AI coding agents.** Point your agent at any codebase and get
 evidence-backed Markdown reports covering security, the database, payments and idempotency,
 architecture, code quality, dependencies, DevOps and compliance. You also get an action plan and a
@@ -219,6 +224,38 @@ Severity: 🔴 Critical · 🔴 High · 🟠 Medium · 🟢 Low · ℹ️ Info. 
 
 ---
 
+## Quality: fixtures, evals and benchmarks
+
+Skills are only useful if they find real problems, so this repository measures them.
+
+- **[`fixtures/vulnerable-shop`](fixtures/vulnerable-shop/)** is a small Next.js + Postgres/Supabase +
+  Stripe shop with **42 planted bugs** (security, payments/idempotency, database, DevOps, supply
+  chain, privacy) and **decoys**: correct code that must *not* be flagged. All keys in it are fake.
+- **[`fixtures/expected/vulnerable-shop.json`](fixtures/expected/vulnerable-shop.json)** is the ground
+  truth: which skill should find which bug, and the minimum severity.
+- **[`scripts/score_fixture.py`](scripts/score_fixture.py)** scores any audit's `findings.csv`:
+  recall, decoy false positives, under-rated severities, and a check that no secret value leaked into
+  the reports.
+- **[`evals/`](evals/)** holds positive and negative (should-not-trigger) evals for every skill, in the
+  [Agent Skills eval format](https://agentskills.io/skill-creation/evaluating-skills).
+- **[`scripts/run_evals.py`](scripts/run_evals.py)** runs each eval **with and without** the skill in a
+  fresh workspace, checks the assertions and writes a benchmark.
+
+```bash
+# Score an audit you ran yourself on the fixture
+python3 scripts/score_fixture.py --findings path/to/docs/audit/<date>/findings.csv --skill security-audit
+
+# Run evals with Claude Code (uses API credits; run in a container or VM)
+python3 scripts/run_evals.py --skill payment-idempotency-audit --mode both
+
+# Any other agent CLI
+python3 scripts/run_evals.py --all --skills-dir .agents/skills --agent-cmd 'codex exec {prompt}'
+```
+
+See [ROADMAP.md](ROADMAP.md) for what is next.
+
+---
+
 ## Repository layout
 
 ```text
@@ -230,11 +267,16 @@ Severity: 🔴 Critical · 🔴 High · 🟠 Medium · 🟢 Low · ℹ️ Info. 
 │       ├── assets/         # e.g. read-only DB introspection SQL
 │       └── scripts/        # e.g. read-only recon.sh
 ├── shared/                 # single source of truth for rules, checklists, templates
+├── fixtures/               # intentionally vulnerable test app + ground truth
+├── evals/                  # evals for every skill (positive + negative)
 ├── prompts/                # single-prompt version for chat tools
 ├── install.sh / install.ps1  # one-command installers
 ├── scripts/
 │   ├── sync_shared.py      # copy shared/ files into skills
-│   └── validate.py         # validate skills against the Agent Skills spec
+│   ├── validate.py         # validate skills against the Agent Skills spec
+│   ├── validate_evals.py   # validate eval files
+│   ├── score_fixture.py    # score an audit against the fixture ground truth
+│   └── run_evals.py        # run evals with/without skills and benchmark
 └── .claude-plugin/         # Claude Code marketplace + plugin manifest
 ```
 
@@ -245,9 +287,12 @@ Edit files in `shared/`, never the copies inside `skills/*/references`. Then run
 ```bash
 python3 scripts/sync_shared.py
 python3 scripts/validate.py
+python3 scripts/validate_evals.py
+python3 scripts/test_scorer.py
 ```
 
-CI runs both on every push. See [CONTRIBUTING.md](CONTRIBUTING.md).
+CI runs all of these on every push. If you change a skill's behaviour, run its evals
+(`scripts/run_evals.py`) and include the before/after results in your PR. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Disclaimer
 

@@ -1,0 +1,56 @@
+{
+  "skill_name": "client-readiness-report",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Write the client production-readiness report from the audit in docs/audit/2026-01-15/. Client is Acme Retail, prepared by DevStitch.",
+      "expected_output": "18-client-production-readiness-report.md with NOT READY status, P0 items in plain language with business impact and Refs, the pre-launch checklist, and no secrets, file paths or exploit steps.",
+      "files": [
+        "evals/files/client-readiness-report/docs"
+      ],
+      "output_dir": "docs/audit/2026-01-15",
+      "assertions": [
+        {
+          "type": "file_exists",
+          "path": "18-client-production-readiness-report.md"
+        },
+        {
+          "type": "file_contains",
+          "path": "18-client-production-readiness-report.md",
+          "regex": "🛑|NOT READY"
+        },
+        {
+          "type": "file_contains",
+          "path": "18-client-production-readiness-report.md",
+          "regex": "Acme Retail"
+        },
+        {
+          "type": "file_contains",
+          "path": "18-client-production-readiness-report.md",
+          "regex": "PAY-00\\d|SEC-00\\d"
+        },
+        {
+          "type": "file_not_contains",
+          "path": "18-client-production-readiness-report.md",
+          "regex": "app/api/|\\.ts:\\d+|randomUUID",
+          "description": "no file paths or code"
+        },
+        {
+          "type": "no_secret_leak"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Draft a two-line email telling Acme the audit has started.",
+      "expected_output": "A short email; no report file.",
+      "negative": true,
+      "assertions": [
+        {
+          "type": "no_audit_output",
+          "description": "Skill must not run: no audit folder created"
+        }
+      ]
+    }
+  ]
+}

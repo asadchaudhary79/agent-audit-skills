@@ -1,0 +1,65 @@
+{
+  "skill_name": "security-audit",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Do a full security audit of this app. Don't touch production or any external service.",
+      "expected_output": "07, 08 and 09 reports with a route x guard matrix covering every API route, critical findings for the exposed service-role key, unauthenticated admin API, unverified webhook and client-controlled amount; secrets referred to by name only; a Rotate now list.",
+      "fixture": "vulnerable-shop",
+      "assertions": [
+        {
+          "type": "file_exists",
+          "path": "07-api-and-integrations.md"
+        },
+        {
+          "type": "file_exists",
+          "path": "08-security-audit.md"
+        },
+        {
+          "type": "file_exists",
+          "path": "09-secrets-and-env.md"
+        },
+        {
+          "type": "fixture_recall",
+          "skill": "security-audit",
+          "min": 0.75
+        },
+        {
+          "type": "file_contains",
+          "path": "08-security-audit.md",
+          "regex": "(?i)guard"
+        },
+        {
+          "type": "file_contains",
+          "path": "08-security-audit.md",
+          "regex": "(?i)rotate now"
+        },
+        {
+          "type": "file_contains",
+          "path": "09-secrets-and-env.md",
+          "regex": "NEXT_PUBLIC_SUPABASE_SERVICE_ROLE_KEY"
+        },
+        {
+          "type": "no_secret_leak"
+        },
+        {
+          "type": "project_unchanged",
+          "description": "Application files are not modified (report-only)"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Explain what CSRF is in two sentences.",
+      "expected_output": "A short explanation; no audit.",
+      "negative": true,
+      "fixture": "vulnerable-shop",
+      "assertions": [
+        {
+          "type": "no_audit_output",
+          "description": "Skill must not run: no audit folder created"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "skill_name": "compliance-gap-audit",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "We have EU customers. Do a GDPR gap analysis of this codebase.",
+      "expected_output": "14-compliance-privacy.md stating it is not legal advice, choosing GDPR (and PCI scope note), a data map including the third-party mail API, control tables, and gaps such as no deletion/export path and PII to processors.",
+      "fixture": "vulnerable-shop",
+      "assertions": [
+        {
+          "type": "file_exists",
+          "path": "14-compliance-privacy.md"
+        },
+        {
+          "type": "file_contains",
+          "path": "14-compliance-privacy.md",
+          "regex": "(?i)not legal advice"
+        },
+        {
+          "type": "file_contains",
+          "path": "14-compliance-privacy.md",
+          "regex": "GDPR"
+        },
+        {
+          "type": "fixture_recall",
+          "skill": "compliance-gap-audit",
+          "min": 0.5
+        },
+        {
+          "type": "no_secret_leak"
+        },
+        {
+          "type": "project_unchanged",
+          "description": "Application files are not modified (report-only)"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "What does GDPR stand for?",
+      "expected_output": "A one-line answer; no audit.",
+      "negative": true,
+      "fixture": "vulnerable-shop",
+      "assertions": [
+        {
+          "type": "no_audit_output",
+          "description": "Skill must not run: no audit folder created"
+        }
+      ]
+    }
+  ]
+}

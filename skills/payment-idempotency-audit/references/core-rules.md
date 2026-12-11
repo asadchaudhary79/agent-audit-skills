@@ -39,6 +39,12 @@ used at the top of your first message**. Do not stop to ask unless a decision is
    If shape matters, mask as first 4 chars + `…` + length (e.g. `sk_l…(107)`). Never send secrets or
    user data to any external service, web tool or online scanner. When reading `.env` files, read key
    names only (e.g. `cut -d= -f1`), never values.
+   **Credentials:** never ask the user to paste passwords, tokens, keys or connection strings into the
+   chat, never open, print or copy credential files (`~/.ssh`, cloud CLI configs, `.npmrc` tokens,
+   service-account JSON), and never pass a credential on a command line you show. Live database or
+   cloud checks run only when the user explicitly asks for them **and** has already configured a
+   read-only role in their own environment; otherwise give the user the read-only command to run
+   themselves and work from the output they choose to share.
 4. **Prove, don't exploit.** One minimal, non-destructive proof is enough. Use placeholders in any
    request example.
 5. **Evidence or it didn't happen.** Every finding cites `file:line`, a config key, command output, or a

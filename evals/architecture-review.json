@@ -1,0 +1,60 @@
+{
+  "skill_name": "architecture-review",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "How is this project built? Document the stack, architecture and folder structure.",
+      "expected_output": "02, 03 and 04 with a stack table (Next.js, Postgres/Supabase, Stripe), Mermaid diagrams, an annotated tree, a 'where to add X' guide and a keep/change/risk verdict noting duplicated date libraries and business logic inside route handlers.",
+      "fixture": "vulnerable-shop",
+      "assertions": [
+        {
+          "type": "file_exists",
+          "path": "02-tech-stack.md"
+        },
+        {
+          "type": "file_exists",
+          "path": "03-architecture.md"
+        },
+        {
+          "type": "file_exists",
+          "path": "04-code-structure.md"
+        },
+        {
+          "type": "file_contains",
+          "path": "03-architecture.md",
+          "regex": "```mermaid"
+        },
+        {
+          "type": "file_contains",
+          "path": "02-tech-stack.md",
+          "regex": "(?i)next"
+        },
+        {
+          "type": "file_contains",
+          "path": "04-code-structure.md",
+          "regex": "(?i)where to add"
+        },
+        {
+          "type": "no_secret_leak"
+        },
+        {
+          "type": "project_unchanged",
+          "description": "Application files are not modified (report-only)"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "What is the difference between SSR and SSG? Briefly.",
+      "expected_output": "A short answer; no review.",
+      "negative": true,
+      "fixture": "vulnerable-shop",
+      "assertions": [
+        {
+          "type": "no_audit_output",
+          "description": "Skill must not run: no audit folder created"
+        }
+      ]
+    }
+  ]
+}

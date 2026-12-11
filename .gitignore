@@ -3,3 +3,9 @@ __pycache__/
 *.pyc
 .env
 .env.*
+
+# The test fixture intentionally commits a fake .env
+!fixtures/vulnerable-shop/.env
+
+# Local eval runs
+evals-workspace/

@@ -10,7 +10,7 @@
       "name": "agent-audit-skills",
       "source": "./",
       "description": "12 read-only audit skills: project-audit, quick-project-scan, security-audit, database-audit, payment-idempotency-audit, architecture-review, code-quality-audit, dependency-audit, devops-audit, compliance-gap-audit, client-readiness-report, change-review.",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "category": "security"
     }
   ]

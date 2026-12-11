@@ -1,0 +1,57 @@
+{
+  "skill_name": "database-audit",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Review the database structure of this project. Where are the tables confusing, and is the structure right?",
+      "expected_output": "06-data-and-database.md with inventory, an erDiagram, a per-table matrix with verdicts, a confusion list naming users/profiles/customers overlap and userId vs user_id, findings for float money, missing PKs, missing unique on payment intent id, permissive RLS, and a ranked migration plan with risk levels.",
+      "fixture": "vulnerable-shop",
+      "assertions": [
+        {
+          "type": "file_exists",
+          "path": "06-data-and-database.md"
+        },
+        {
+          "type": "file_contains",
+          "path": "06-data-and-database.md",
+          "regex": "erDiagram"
+        },
+        {
+          "type": "file_contains",
+          "path": "06-data-and-database.md",
+          "regex": "(?i)confusion"
+        },
+        {
+          "type": "file_contains",
+          "path": "06-data-and-database.md",
+          "regex": "(?i)needs backfill|breaking|safe"
+        },
+        {
+          "type": "fixture_recall",
+          "skill": "database-audit",
+          "min": 0.7
+        },
+        {
+          "type": "no_secret_leak"
+        },
+        {
+          "type": "project_unchanged",
+          "description": "Application files are not modified (report-only)"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Write a SQL query that returns the 5 most recent orders.",
+      "expected_output": "A SQL query; no audit.",
+      "negative": true,
+      "fixture": "vulnerable-shop",
+      "assertions": [
+        {
+          "type": "no_audit_output",
+          "description": "Skill must not run: no audit folder created"
+        }
+      ]
+    }
+  ]
+}

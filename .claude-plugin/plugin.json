@@ -1,6 +1,6 @@
 {
   "name": "agent-audit-skills",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Read-only audit skills for any codebase: full project audit, quick scan, security, database, payments & idempotency, architecture, code quality, dependencies, DevOps, compliance, PR review and a client-facing production-readiness report.",
   "author": {
     "name": "Muhammad Asad Mushtaq",

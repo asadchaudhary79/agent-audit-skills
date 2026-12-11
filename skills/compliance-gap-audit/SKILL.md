@@ -4,7 +4,7 @@ description: Engineering gap analysis of a codebase against HIPAA, PCI-DSS, GDPR
 license: MIT
 metadata:
   author: Muhammad Asad Mushtaq
-  version: "1.0.0"
+  version: "1.1.0"
   repository: https://github.com/asadchaudhary79/agent-audit-skills
 ---
 

@@ -4,7 +4,7 @@ description: Full onboarding audit of an existing codebase before starting work 
 license: MIT
 metadata:
   author: Muhammad Asad Mushtaq
-  version: "1.0.0"
+  version: "1.1.0"
   repository: https://github.com/asadchaudhary79/agent-audit-skills
 ---
 
@@ -49,9 +49,10 @@ file as soon as its phase is done.
 - **Phase 0:** run `bash scripts/recon.sh .` (read-only; prints env key names, never values). Then read
   README/CLAUDE.md/AGENTS.md/docs and build the entry-point inventory and roles list. Run only offline
   commands; record exact commands and pass/fail counts.
-- **Phase 2b:** if `LIVE_CHECKS = read-only` and a database URL is available locally, you may run the
-  matching introspection file from `assets/` inside a read-only transaction. Otherwise build the schema
-  from migrations/ORM only and mark live drift as **Not tested**.
+- **Phase 2b:** build the schema from migrations/ORM and mark live drift as **Not tested**. Compare
+  against a live database only if the user explicitly asks: hand them the matching read-only script
+  from `assets/` to run with a read-only role, and follow the credential rule in
+  `references/core-rules.md`.
 - **Phase 3b:** if no money flows exist, the file says `N/A` with the search evidence. If they do, the
   file must answer "Is idempotency implemented? Yes / Partly / No — and where it breaks."
 - **Phase 4:** give every finding severity, confidence, effort and an ID; fill `findings.csv`; score

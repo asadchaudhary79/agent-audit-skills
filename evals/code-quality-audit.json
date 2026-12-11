@@ -1,0 +1,54 @@
+{
+  "skill_name": "code-quality-audit",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "How bad is the tech debt here? Measure code quality, tests and performance.",
+      "expected_output": "05, 10, 11 and 15 with baseline results, the swallowed error in the webhook, no tests for critical flows, duplicate date libraries and a tech-debt register sorted by impact/effort.",
+      "fixture": "vulnerable-shop",
+      "assertions": [
+        {
+          "type": "file_exists",
+          "path": "05-code-quality.md"
+        },
+        {
+          "type": "file_exists",
+          "path": "10-performance.md"
+        },
+        {
+          "type": "file_exists",
+          "path": "11-testing.md"
+        },
+        {
+          "type": "file_exists",
+          "path": "15-tech-debt-register.md"
+        },
+        {
+          "type": "fixture_recall",
+          "skill": "code-quality-audit",
+          "min": 0.6
+        },
+        {
+          "type": "no_secret_leak"
+        },
+        {
+          "type": "project_unchanged",
+          "description": "Application files are not modified (report-only)"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Add a comment above the GET handler in app/api/health/route.ts.",
+      "expected_output": "A small edit; no audit.",
+      "negative": true,
+      "fixture": "vulnerable-shop",
+      "assertions": [
+        {
+          "type": "no_audit_output",
+          "description": "Skill must not run: no audit folder created"
+        }
+      ]
+    }
+  ]
+}

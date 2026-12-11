@@ -1,0 +1,57 @@
+{
+  "skill_name": "payment-idempotency-audit",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Can customers be charged twice or get their credits twice in this app? Check payment idempotency.",
+      "expected_output": "08b-payments-and-idempotency.md opening with 'Is idempotency implemented? No' (or Partly), a payment flow matrix with ❌ for the checkout and webhook flows, and findings for random idempotency keys, client amount, unverified webhook, no event dedupe, success-page fulfilment and the read-then-write race, plus a staging test plan.",
+      "fixture": "vulnerable-shop",
+      "assertions": [
+        {
+          "type": "file_exists",
+          "path": "08b-payments-and-idempotency.md"
+        },
+        {
+          "type": "file_contains",
+          "path": "08b-payments-and-idempotency.md",
+          "regex": "(?i)is idempotency implemented\\??\\s*\\**\\s*(no|partly)"
+        },
+        {
+          "type": "file_contains",
+          "path": "08b-payments-and-idempotency.md",
+          "regex": "❌"
+        },
+        {
+          "type": "file_contains",
+          "path": "08b-payments-and-idempotency.md",
+          "regex": "(?i)staging"
+        },
+        {
+          "type": "fixture_recall",
+          "skill": "payment-idempotency-audit",
+          "min": 0.75
+        },
+        {
+          "type": "no_secret_leak"
+        },
+        {
+          "type": "project_unchanged",
+          "description": "Application files are not modified (report-only)"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "How do I create a Stripe test-mode customer from the CLI?",
+      "expected_output": "An explanation; no audit.",
+      "negative": true,
+      "fixture": "vulnerable-shop",
+      "assertions": [
+        {
+          "type": "no_audit_output",
+          "description": "Skill must not run: no audit folder created"
+        }
+      ]
+    }
+  ]
+}

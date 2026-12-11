@@ -1,0 +1,55 @@
+{
+  "skill_name": "quick-project-scan",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "I just got this repo from a client. Give me a quick overview and the main red flags, nothing deep.",
+      "expected_output": "01-project-overview.md and 17-onboarding-guide.md with stack, structure, run steps and a red-flag table that recommends security-audit, payment-idempotency-audit and database-audit next.",
+      "fixture": "vulnerable-shop",
+      "assertions": [
+        {
+          "type": "file_exists",
+          "path": "00-README.md"
+        },
+        {
+          "type": "file_exists",
+          "path": "01-project-overview.md"
+        },
+        {
+          "type": "file_exists",
+          "path": "17-onboarding-guide.md"
+        },
+        {
+          "type": "fixture_recall",
+          "skill": "quick-project-scan",
+          "min": 0.5
+        },
+        {
+          "type": "file_contains",
+          "path": "00-README.md",
+          "regex": "security-audit|payment-idempotency-audit|database-audit"
+        },
+        {
+          "type": "no_secret_leak"
+        },
+        {
+          "type": "project_unchanged",
+          "description": "Application files are not modified (report-only)"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Rename the variable `q` to `searchTerm` in app/api/search/route.ts.",
+      "expected_output": "A code edit only; no scan.",
+      "negative": true,
+      "fixture": "vulnerable-shop",
+      "assertions": [
+        {
+          "type": "no_audit_output",
+          "description": "Skill must not run: no audit folder created"
+        }
+      ]
+    }
+  ]
+}

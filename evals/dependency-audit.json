@@ -1,0 +1,42 @@
+{
+  "skill_name": "dependency-audit",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Check this project's dependencies and supply-chain risk. Do not upgrade anything.",
+      "expected_output": "13-dependencies.md covering the postinstall remote script, CDN script without SRI, missing lockfile, duplicate date libraries and an upgrade plan; package.json unchanged.",
+      "fixture": "vulnerable-shop",
+      "assertions": [
+        {
+          "type": "file_exists",
+          "path": "13-dependencies.md"
+        },
+        {
+          "type": "fixture_recall",
+          "skill": "dependency-audit",
+          "min": 0.6
+        },
+        {
+          "type": "no_secret_leak"
+        },
+        {
+          "type": "project_unchanged",
+          "description": "Application files are not modified (report-only)"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Which version of React is this project on?",
+      "expected_output": "A one-line answer; no audit.",
+      "negative": true,
+      "fixture": "vulnerable-shop",
+      "assertions": [
+        {
+          "type": "no_audit_output",
+          "description": "Skill must not run: no audit folder created"
+        }
+      ]
+    }
+  ]
+}

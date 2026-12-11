@@ -17,6 +17,10 @@ This repository is a collection of audit skills in the Agent Skills format. It i
   - `python3 scripts/sync_shared.py` to copy shared files (update `MAP` there for new skills);
   - `python3 scripts/validate.py` to check the Agent Skills spec (name matches folder, description
     ≤ 1024 chars, SKILL.md < 500 lines, referenced files exist).
+- If you change what a skill does, update its `evals/<skill>.json` and run
+  `python3 scripts/validate_evals.py`. Never edit `fixtures/vulnerable-shop` without updating
+  `fixtures/expected/vulnerable-shop.json` and `scripts/test_scorer.py`.
+- `fixtures/` is intentionally insecure test data. Do not "fix" it and do not copy code from it.
 - Keep every `SKILL.md` self-contained and under ~200 lines. Put long material in `shared/`.
 - Skill descriptions must say both **what** the skill does and **when** to use it, with trigger words.
 - Bump `metadata.version` in changed skills and the version in `.claude-plugin/*.json`, and add a
