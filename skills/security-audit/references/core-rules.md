@@ -72,6 +72,21 @@ used at the top of your first message**. Do not stop to ask unless a decision is
 - If your agent can run sub-agents, you may split sections across them. Every finding must still meet
   the evidence rule, and you must de-duplicate before writing.
 
+## 3b. Verify before you report (mandatory)
+
+Before the final reply, run from the repository root:
+
+```bash
+python3 scripts/verify_findings.py <OUTPUT_DIR> --root .
+python3 scripts/findings_convert.py <OUTPUT_DIR>
+```
+
+`verify_findings.py` checks every finding's file, line and `evidence.snippet` against the real code
+and flags evidence that looks like a secret. For each failure: open the file, correct the location
+or snippet and run it again, or leave the finding as `needs-verification` and explain why in the
+report. Never report a `file:line` you have not opened yourself. Mention the verification counts in
+your final reply.
+
 ## 4. Composing with other skills
 
 All skills in this pack write into the same `OUTPUT_DIR` with fixed file names and shared finding IDs,
@@ -88,7 +103,7 @@ so they can run in any order or separately.
 ## 5. Final chat reply (every skill)
 
 After writing files, reply in `REPORT_LANGUAGE` with:
-1. Files written (paths).
+1. Files written (paths) and the `verify_findings.py` result (verified / failed counts).
 2. Severity counts and the overall verdict for your area.
 3. Top 5 findings, one line each (ID, severity, title).
 4. Actions the user must take now (rotate a key, apply a migration, run a staging test, answer a
