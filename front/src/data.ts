@@ -221,8 +221,8 @@ export const steps: Step[] = [
 export const extras = [
   { icon: 'repeat', title: 'Incremental re-audits', text: 'audit_diff.py reviews only changed files and lists Fixed, Still open, New and Regressed.' },
   { icon: 'split', title: 'Parallel sub-agents', text: 'Large repos split across sub-agents; --merge de-duplicates their findings by fingerprint.' },
-  { icon: 'eye-off', title: 'Secrets stay secret', text: 'Reports name env keys, never values. Evidence that looks like a secret fails verification.' },
-  { icon: 'check-list', title: 'Accepted risks', text: 'Record known trade-offs in .audit-ignore.yml with a reason and an expiry date.' },
+  { icon: 'lock', title: 'Secrets stay secret', text: 'Reports name env keys, never values. Evidence that looks like a secret fails verification.' },
+  { icon: 'check', title: 'Accepted risks', text: 'Record known trade-offs in .audit-ignore.yml with a reason and an expiry date.' },
   { icon: 'globe', title: 'Report in your language', text: 'English by default. Ask for Roman Urdu, Arabic or Spanish, or a different language for the client.' },
   { icon: 'lock', title: 'Read-only by default', text: 'Nothing is changed until you ask for fixes. Live checks stay read-only, and network scans are opt-in.' },
 ];
