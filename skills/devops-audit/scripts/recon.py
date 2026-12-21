@@ -3,7 +3,7 @@
 
 Every audit skill starts here. The first skill writes OUTPUT_DIR/recon.json; later skills reuse it
 as long as the commit and the working-tree state are unchanged, so the repository is not re-scanned
-12 times. Never prints the contents of env or secret files: key NAMES only. No network, no writes
+once per skill. Never prints the contents of env or secret files: key NAMES only. No network, no writes
 outside OUTPUT_DIR.
 
 Usage:
@@ -38,6 +38,12 @@ ENTRY_HINTS = re.compile(r"(^|/)(app/api/|pages/api/|routes?/|controllers?/|func
 PAY_RX = re.compile(r"stripe|paypal|paddle|razorpay|braintree|adyen|lemonsqueezy|checkout|payment_?intent|"
                     r"idempoten|refund|payout|wallet|invoice", re.I)
 CLIENT_ENV_RX = re.compile(r"\b(?:NEXT_PUBLIC|VITE|REACT_APP|EXPO_PUBLIC|PUBLIC|NUXT_PUBLIC)_[A-Z0-9_]+")
+AGENT_CONFIG_RX = re.compile(r"(^|/)(\.claude/(settings(\.local)?\.json|commands/|agents/|skills/|hooks/)|CLAUDE\.md$|AGENTS\.md$|"
+                             r"GEMINI\.md$|\.mcp\.json$|\.cursor/(rules/|mcp\.json$)|\.cursorrules$|\.windsurfrules$|"
+                             r"\.windsurf/|\.gemini/settings\.json$|\.codex/|\.github/(copilot-instructions\.md$|instructions/|"
+                             r"prompts/)|\.vscode/mcp\.json$|\.continue/|\.aider)")
+API_SPEC_RX = re.compile(r"(^|/)(openapi|swagger)[^/]*\.(ya?ml|json)$|\.(graphql|gql|proto)$", re.I)
+TENANT_RX = re.compile(r"\b(tenant_?id|org(anization)?_?id|workspace_?id|team_?id|account_?id)\b", re.I)
 SECRET_FILE_RX = re.compile(r"(^|/)(\.env(\..+)?|[^/]*\.env|[^/]*\.pem|[^/]*\.key|[^/]*\.p12|serviceAccount[^/]*\.json|"
                             r"[^/]*credentials[^/]*\.json|\.npmrc)$")
 
@@ -141,7 +147,7 @@ def build(root: Path) -> dict:
             env_files.append(entry)
 
     code_files = [f for f in files if Path(f).suffix in CODE_EXT]
-    client_env, pay_files, entries, sizes = set(), [], [], []
+    client_env, pay_files, entries, sizes, tenant_files = set(), [], [], [], []
     markers = {"TODO": 0, "FIXME": 0, "HACK": 0, "ts_ignore": 0, "explicit_any": 0, "eslint_disable": 0, "use_server_files": 0}
     loc_by_ext: dict[str, int] = {}
     for rel in code_files:
@@ -157,6 +163,8 @@ def build(root: Path) -> dict:
             pay_files.append(rel)
         if ENTRY_HINTS.search(rel):
             entries.append(rel)
+        if TENANT_RX.search(text):
+            tenant_files.append(rel)
         for k in ("TODO", "FIXME", "HACK"):
             markers[k] += len(re.findall(rf"\b{k}\b", text))
         markers["ts_ignore"] += len(re.findall(r"@ts-(?:ignore|expect-error)", text))
@@ -202,6 +210,9 @@ def build(root: Path) -> dict:
         "client_exposed_env_names": sorted(client_env)[:80],
         "entry_points": sorted(entries)[:200],
         "payment_signal_files": sorted(pay_files)[:60],
+        "tenant_signal_files": sorted(tenant_files)[:60],
+        "api_spec_files": sorted(f for f in files if API_SPEC_RX.search(f))[:30],
+        "agent_config_files": sorted(f for f in files if AGENT_CONFIG_RX.search(f))[:60],
         "loc_by_extension": dict(sorted(loc_by_ext.items(), key=lambda x: -x[1])),
         "largest_files": [{"path": r, "lines": n} for n, r in sorted(sizes, reverse=True)[:15]],
         "most_changed_12m": [{"path": p, "commits": c} for p, c in churn],
@@ -219,7 +230,9 @@ def summary(r: dict) -> str:
              f"- Stacks detected: {', '.join(r['stacks']) or 'none'}",
              f"- Files: {r['file_count']} · LOC: " + ", ".join(f"{k} {v}" for k, v in list(r['loc_by_extension'].items())[:6]),
              f"- Manifests: {', '.join(r['manifests']) or 'none'} · Infra: {', '.join(r['infra']) or 'none'}",
-             f"- Entry points: {len(r['entry_points'])} · Payment-signal files: {len(r['payment_signal_files'])}",
+             f"- Entry points: {len(r['entry_points'])} · Payment-signal files: {len(r['payment_signal_files'])}"
+             f" · Tenant-signal files: {len(r.get('tenant_signal_files', []))} · API specs: {len(r.get('api_spec_files', []))}",
+             f"- Agent config files: {', '.join(r.get('agent_config_files', [])) or 'none'}",
              f"- Client-exposed env names: {', '.join(r['client_exposed_env_names']) or 'none'}"]
     for e in r["env_and_secret_files"]:
         flags = [k for k in ("tracked", "in_history") if e.get(k)] + (["NOT ignored"] if e.get("ignored") is False else [])

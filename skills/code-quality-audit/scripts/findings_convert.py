@@ -32,11 +32,13 @@ CONFIDENCE = {"confirmed-live": "Confirmed live (read-only)", "confirmed-code": 
               "possible": "Possible — needs verification"}
 STATUS = {"open": "Open", "fixed": "Fixed", "accepted-risk": "Accepted risk",
           "needs-verification": "Needs verification", "wont-fix": "Won't fix"}
-AREAS = {"SEC", "PAY", "DATA", "ARCH", "QUAL", "PERF", "TEST", "OPS", "DEP", "DOC", "CMP", "CHG"}
+AREAS = {"SEC", "PAY", "DATA", "ARCH", "QUAL", "PERF", "TEST", "OPS", "DEP", "DOC", "CMP", "CHG",
+         "API", "THR", "TEN", "AGT", "A11Y"}
+SECURITY_AREAS = ("SEC", "PAY", "CMP", "DEP", "API", "THR", "TEN", "AGT")
 PRIORITY = {"critical": "P0", "high": "P1", "medium": "P2", "low": "P3", "info": "Note"}
 SARIF_LEVEL = {"critical": "error", "high": "error", "medium": "warning", "low": "note", "info": "note"}
 SECURITY_SEVERITY = {"critical": "9.5", "high": "8.0", "medium": "5.5", "low": "2.5", "info": "0.0"}
-ID_RE = re.compile(r"^(SEC|PAY|DATA|ARCH|QUAL|PERF|TEST|OPS|DEP|DOC|CMP|CHG)-\d{3,}$")
+ID_RE = re.compile(r"^(SEC|PAY|DATA|ARCH|QUAL|PERF|TEST|OPS|DEP|DOC|CMP|CHG|API|THR|TEN|AGT|A11Y)-\d{3,}$")
 CSV_HEADER = ["id", "title", "severity", "confidence", "area", "effort", "location", "status", "client_priority"]
 TOOL_URI = "https://github.com/asadchaudhary79/agent-audit-skills"
 
@@ -164,7 +166,7 @@ def to_sarif(doc: dict, path: Path) -> int:
             skipped += 1
             continue
         std = f.get("standards") or {}
-        tags = ["security"] if f["area"] in ("SEC", "PAY", "CMP", "DEP") else [f["area"].lower()]
+        tags = ["security"] if f["area"] in SECURITY_AREAS else [f["area"].lower()]
         tags += [f"external/cwe/{c.lower()}" for c in std.get("cwe", [])]
         tags += [f"owasp-{o}" for o in std.get("owasp_top10_2025", [])]
         rules.append({

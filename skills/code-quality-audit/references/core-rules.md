@@ -91,6 +91,9 @@ used at the top of your first message**. Do not stop to ask unless a decision is
   | Security J (webhooks/cron) | entry points contain `webhook`, `cron`, `jobs`, queue workers |
   | Payments checklist | `payment_signal_files` is not empty |
   | Stack packs (`references/packs/`) | the pack's stack is in `stacks` — see `packs/README.md` |
+  | API checklist depth (GraphQL, gRPC, spec drift) | `api_spec_files` is not empty or GraphQL/gRPC libraries are in the manifests |
+  | Tenant isolation checks | `tenant_signal_files` is not empty |
+  | Agent configuration review | `agent_config_files` is not empty |
 
   Everything else in a checklist is always covered. Never skip a section just to save time.
  Run `python3 scripts/prescan.py . --out <OUTPUT_DIR>`. It runs
