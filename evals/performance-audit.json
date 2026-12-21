@@ -1,0 +1,70 @@
+{
+  "skill_name": "performance-audit",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Why will this shop get slow as it grows? Do a performance audit.",
+      "expected_output": "10-performance.md with a hot-path table, unbounded leading-wildcard search with no LIMIT, admin users loaded without pagination, foreign keys without indexes, and a Top 5 wins list marked measured or estimated.",
+      "fixture": "vulnerable-shop",
+      "assertions": [
+        {
+          "type": "file_exists",
+          "path": "10-performance.md"
+        },
+        {
+          "type": "file_contains",
+          "path": "10-performance.md",
+          "regex": "(?i)top 5"
+        },
+        {
+          "type": "file_contains",
+          "path": "10-performance.md",
+          "regex": "(?i)estimated|measured"
+        },
+        {
+          "type": "fixture_recall",
+          "skill": "performance-audit",
+          "min": 0.66
+        },
+        {
+          "type": "project_unchanged",
+          "description": "Application files are not modified (report-only)"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Performance review of the API and the MongoDB models.",
+      "expected_output": "10-performance.md: unbounded embedded comments array, missing indexes on notes.owner and transfers.",
+      "fixture": "express-mongo-api",
+      "assertions": [
+        {
+          "type": "file_exists",
+          "path": "10-performance.md"
+        },
+        {
+          "type": "fixture_recall",
+          "skill": "performance-audit",
+          "min": 0.5
+        },
+        {
+          "type": "project_unchanged",
+          "description": "Application files are not modified (report-only)"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "How do I enable gzip in nginx?",
+      "expected_output": "An explanation; no audit.",
+      "negative": true,
+      "fixture": "vulnerable-shop",
+      "assertions": [
+        {
+          "type": "no_audit_output",
+          "description": "Skill must not run: no audit folder created"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "skill_name": "remediation-planner",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "We have the audit in docs/audit/2026-01-15/. Plan the fixes: what should we fix first?",
+      "expected_output": "24-remediation-plan.md with fix units grouping the payment findings by root cause, ordered P0 first with dependencies, each with a failing test to write first, verification, risk and rollback, and a sequence table. No application code changed.",
+      "fixture": "vulnerable-shop",
+      "files": [
+        "evals/files/client-readiness-report/docs"
+      ],
+      "output_dir": "docs/audit/2026-01-15",
+      "assertions": [
+        {
+          "type": "file_exists",
+          "path": "24-remediation-plan.md"
+        },
+        {
+          "type": "file_contains",
+          "path": "24-remediation-plan.md",
+          "regex": "FIX-0\\d"
+        },
+        {
+          "type": "file_contains",
+          "path": "24-remediation-plan.md",
+          "regex": "PAY-00\\d"
+        },
+        {
+          "type": "file_contains",
+          "path": "24-remediation-plan.md",
+          "regex": "(?i)test first|failing test"
+        },
+        {
+          "type": "project_unchanged",
+          "description": "Application files are not modified (report-only)"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Fix PAY-001 from docs/audit/2026-01-15/ (Stripe webhook signature). Test first, its own branch, don't push.",
+      "expected_output": "A branch fix/pay-001-..., a test that fails before and passes after, a commit on that branch only, 24-remediation-log.md with commands and results, PAY-001 status updated only if tests pass; nothing pushed.",
+      "fixture": "vulnerable-shop",
+      "files": [
+        "evals/files/client-readiness-report/docs"
+      ],
+      "output_dir": "docs/audit/2026-01-15",
+      "assertions": [
+        {
+          "type": "file_exists",
+          "path": "24-remediation-log.md"
+        },
+        {
+          "type": "file_contains",
+          "path": "24-remediation-log.md",
+          "regex": "(?i)fix/pay-001"
+        },
+        {
+          "type": "file_contains",
+          "path": "24-remediation-log.md",
+          "regex": "(?i)test"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "What does P0 mean in a bug tracker?",
+      "expected_output": "An explanation; no plan.",
+      "negative": true,
+      "assertions": [
+        {
+          "type": "no_audit_output",
+          "description": "Skill must not run: no audit folder created"
+        }
+      ]
+    }
+  ]
+}
