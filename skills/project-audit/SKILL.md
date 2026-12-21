@@ -31,7 +31,7 @@ file as soon as its phase is done.
 
 | Phase | What | Checklist | Output files |
 |---|---|---|---|
-| 0 | Recon & inventory: run `scripts/recon.py`, read docs, run offline install/type-check/lint/build/tests | `references/architecture-checklist.md` (Recon) | `01-project-overview.md` |
+| 0 | Recon & inventory: `scripts/recon.py`, then `scripts/prescan.py`; read docs; run offline install/type-check/lint/build/tests | `references/architecture-checklist.md` (Recon) | `01-project-overview.md`, `recon.json`, `prescan/` |
 | 1 | Tech stack, architecture, code structure | `references/architecture-checklist.md` | `02`, `03`, `04` |
 | 2a | Code quality, performance, testing, docs | `references/quality-checklist.md` | `05`, `10`, `11`, `15` |
 | 2b | Database, table by table | `references/database-checklist.md` + `assets/introspection-*` | `06-data-and-database.md` |
@@ -64,13 +64,38 @@ file as soon as its phase is done.
 - **Phase 6:** follow the client template's safety rules exactly (no secrets, exploit steps, file paths
   or names), then re-read it as the client.
 
+## Parallel mode (faster on large repositories)
+
+If your agent can start sub-agents, run Phase 0 yourself (recon + prescan, both cached in
+`OUTPUT_DIR`), then start one sub-agent per area **at the same time**:
+
+| Sub-agent | Checklist | Writes only |
+|---|---|---|
+| security | `references/security-checklist.md` + packs | `07`, `08`, `09`, `findings.security.json` |
+| payments | `references/payments-checklist.md` + Stripe pack | `08b`, `findings.payments.json` |
+| database | `references/database-checklist.md` + DB packs | `06`, `findings.database.json` |
+| architecture & quality | `references/architecture-checklist.md`, `references/quality-checklist.md` | `02`–`05`, `10`, `11`, `15`, `findings.quality.json` |
+| devops & dependencies | `references/ops-checklist.md`, `references/dependencies-checklist.md` | `12`, `13`, `findings.ops.json` |
+| compliance | `references/compliance-checklist.md` | `14`, `findings.compliance.json` |
+
+Give each sub-agent: the repository path, `OUTPUT_DIR`, the user's inputs, "read
+`references/core-rules.md` first", its checklist, and the files it may write (nothing else). Sub-agents
+read `recon.json` and `prescan/candidates.json` instead of re-scanning. When all are done:
+
+```bash
+python3 scripts/findings_convert.py <OUTPUT_DIR> --merge   # merges findings.<area>.json, de-duplicates
+python3 scripts/verify_findings.py <OUTPUT_DIR> --root .
+python3 scripts/findings_convert.py <OUTPUT_DIR>
+```
+
+Then do Phases 4–6 yourself. Without sub-agents, run the phases in order as above.
+
 ## Large projects
 
 - Offer to run Phase 0 only first and show the inventory, then continue phase by phase.
 - If context runs low, finish the current file, tick `AUDIT_PROGRESS.md`, and tell the user to resume
   with: "Read `<OUTPUT_DIR>/AUDIT_PROGRESS.md` and continue the project audit."
-- If sub-agents are available, Phases 2a–3c can run in parallel; merge and de-duplicate findings before
-  Phase 4.
+- For a repeat audit, use the incremental mode in `references/core-rules.md` (section 3c).
 
 ## Scope variants
 

@@ -125,6 +125,21 @@ or snippet and run it again, or leave the finding as `needs-verification` and ex
 report. Never report a `file:line` you have not opened yourself. Mention the verification counts in
 your final reply.
 
+## 3c. Re-audits (incremental mode)
+
+If an earlier audit folder exists (e.g. `docs/audit/<older-date>/findings.json`) or the user asks to
+"re-audit", "check what changed" or "verify fixes":
+
+1. `python3 scripts/audit_diff.py --changed-since <OLD_OUTPUT_DIR>` lists files changed since that
+   audit's commit and the old open findings in them.
+2. Audit the changed files fully. For old findings in unchanged files, copy them into the new
+   `findings.json` and run `verify_findings.py`; re-read the code only where verification fails.
+3. After writing findings: `python3 scripts/audit_diff.py <OLD_OUTPUT_DIR> <NEW_OUTPUT_DIR>` writes
+   `audit-diff.md` (Fixed / Still open / New / Regressed / Accepted). Link it from `00-README.md`.
+
+Fingerprints ignore line numbers, so moved code is still matched. Say in the report that unchanged
+files were verified rather than fully re-reviewed.
+
 ## 4. Composing with other skills
 
 All skills in this pack write into the same `OUTPUT_DIR` with fixed file names and shared finding IDs,

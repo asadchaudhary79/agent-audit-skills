@@ -43,6 +43,15 @@ Prepared for: <CLIENT_NAME> · Prepared by: <PREPARED_BY> · Date: <YYYY-MM-DD> 
 | 🟢 | P3 — Low | Improvement / hardening | Backlog |
 | ℹ️ | Note | Information or recommendation | — |
 
+## 2b. 📊 Progress since the last review (only if `audit-diff.md` exists)
+| | Total | 🔴 | 🟠 | 🟡/🟢 |
+|---|---|---|---|---|
+| ✅ Fixed | n | n | n | n |
+| ⏳ Still open | n | n | n | n |
+| 🆕 New | n | n | n | n |
+| ↩️ Came back | n | n | n | n |
+One or two plain sentences on the trend.
+
 ## 3. Health overview
 | Area | Status | Summary |
 |---|---|---|

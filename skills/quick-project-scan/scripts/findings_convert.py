@@ -11,6 +11,8 @@ Usage:
     python3 findings_convert.py <OUTPUT_DIR>              # json -> csv + sarif
     python3 findings_convert.py <OUTPUT_DIR> --from-csv   # build a minimal findings.json from findings.csv
     python3 findings_convert.py <OUTPUT_DIR> --check      # validate only; exit 1 on errors
+    python3 findings_convert.py <OUTPUT_DIR> --merge      # merge findings.<area>.json partials (parallel
+                                                          # sub-agents) into findings.json, then convert
     Options: --root <repo root, default .>  (reads <root>/.audit-ignore.yml for accepted risks)
 
 Read-only for everything outside OUTPUT_DIR. No network.
@@ -232,6 +234,52 @@ def from_csv(csv_path: Path) -> dict:
             "generated_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"), "findings": findings}
 
 
+def merge_partials(out: Path) -> list[str]:
+    """Merge OUTPUT_DIR/findings.*.json written by parallel sub-agents into findings.json.
+
+    Duplicates (same fingerprint) are merged, keeping the higher severity and joining refs. A
+    colliding ID with a different fingerprint is renumbered to the next free number for its prefix.
+    Merged partials are moved to OUTPUT_DIR/partials/ so they are never merged twice.
+    """
+    jpath = out / "findings.json"
+    doc = json.loads(jpath.read_text(encoding="utf-8")) if jpath.exists() else {
+        "schema_version": "1.0", "project": {"name": out.parent.parent.name if out.parent.name == "audit" else out.name},
+        "generated_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"), "findings": []}
+    notes = []
+    partials = sorted(p for p in out.glob("findings.*.json") if p.name != "findings.json")
+    by_fp = {f.get("fingerprint") or fingerprint(f): f for f in doc["findings"]}
+    used = {f["id"] for f in doc["findings"]}
+    for part in partials:
+        pdoc = json.loads(part.read_text(encoding="utf-8"))
+        doc["generated_by"] = sorted(set(doc.get("generated_by", [])) | set(pdoc.get("generated_by", [])))
+        if not doc["project"].get("commit") and pdoc.get("project", {}).get("commit"):
+            doc["project"] = pdoc["project"]
+        for f in pdoc.get("findings", []):
+            fp = f.get("fingerprint") or fingerprint(f)
+            f["fingerprint"] = fp
+            if fp in by_fp:
+                keep = by_fp[fp]
+                if SEVERITIES.index(f["severity"]) > SEVERITIES.index(keep["severity"]):
+                    keep["severity"] = f["severity"]
+                keep["refs"] = sorted(set(keep.get("refs", [])) | set(f.get("refs", [])) | ({f["id"]} - {keep["id"]}))
+                notes.append(f"{f['id']} from {part.name} merged into {keep['id']} (same issue)")
+                continue
+            if f["id"] in used:
+                prefix = f["id"].split("-")[0]
+                n = 1 + max([int(i.split("-")[1]) for i in used if i.startswith(prefix + "-")] or [0])
+                new_id = f"{prefix}-{n:03d}"
+                notes.append(f"{f['id']} from {part.name} renumbered to {new_id}")
+                f.setdefault("refs", []).append(f"was {f['id']} in {part.name}")
+                f["id"] = new_id
+            used.add(f["id"])
+            by_fp[fp] = f
+            doc["findings"].append(f)
+        (out / "partials").mkdir(exist_ok=True)
+        part.rename(out / "partials" / part.name)
+    jpath.write_text(json.dumps(doc, indent=2, ensure_ascii=False), encoding="utf-8")
+    return notes
+
+
 def main() -> int:
     if len(sys.argv) < 2 or sys.argv[1] in ("-h", "--help"):
         print(__doc__)
@@ -243,6 +291,9 @@ def main() -> int:
         jpath.write_text(json.dumps(doc, indent=2, ensure_ascii=False), encoding="utf-8")
         print(f"wrote {jpath} ({len(doc['findings'])} findings)")
         return 0
+    if "--merge" in sys.argv:
+        for note in merge_partials(out):
+            print(f"  · {note}")
     doc = json.loads(jpath.read_text(encoding="utf-8"))
     errs = validate(doc)
     if errs:

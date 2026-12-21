@@ -31,6 +31,7 @@ COMMON = [
     ("scripts/verify_findings.py", "scripts/verify_findings.py"),
     ("scripts/recon.py", "scripts/recon.py"),
     ("scripts/prescan.py", "scripts/prescan.py"),
+    ("scripts/audit_diff.py", "scripts/audit_diff.py"),
     ("semgrep/agent-audit.yml", "assets/semgrep/agent-audit.yml"),
 ]
 
