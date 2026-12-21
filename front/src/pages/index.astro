@@ -28,6 +28,14 @@ const prompts = [
 ];
 const marquee = [...agents.map((a) => ({ t: a, mono: false })), ...scanners.map((s) => ({ t: s, mono: true }))];
 const quick = `npx skills add ${REPO} --skill '*'`;
+const contribWays = [
+  { icon: 'flag', title: 'Report a problem', text: 'Tell us the agent, the skill, what you expected and what happened.', href: `${GITHUB}/issues/new` },
+  { icon: 'shield', title: 'Add a Semgrep rule', text: 'It must catch a planted bug and stay silent on clean-shop.', href: `${GITHUB}/blob/main/shared/semgrep/agent-audit.yml` },
+  { icon: 'layers', title: 'Write a stack pack', text: 'Checks for a framework we don’t cover yet, loaded only when detected.', href: `${GITHUB}/tree/main/shared/packs` },
+  { icon: 'card', title: 'Plant a bug in a fixture', text: 'Add it with ground truth so every skill is measured against it.', href: `${GITHUB}/tree/main/fixtures` },
+  { icon: 'git', title: 'Pick up an open issue', text: 'Fork, branch, run the checks, open a pull request.', href: `${GITHUB}/issues` },
+];
+const ghIcon = `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.34-1.28-1.7-1.28-1.7-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.26 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>`;
 ---
 <!doctype html>
 <html lang="en" class="no-js">
@@ -64,8 +72,11 @@ const quick = `npx skills add ${REPO} --skill '*'`;
           <a href="#install">Install</a>
           <a href="#usage">Usage</a>
           <a href="#quality">Quality</a>
+          <a href="#contribute">Contribute</a>
           <a href="#faq">FAQ</a>
-          <a href={GITHUB} target="_blank" rel="noopener">GitHub</a>
+          <a href={GITHUB} target="_blank" rel="noopener" class="nav-gh" aria-label="Star agent-audit-skills on GitHub">
+            <span class="nav-gh-ico" set:html={ghIcon}></span><span>Star on GitHub</span>
+          </a>
           <a href="#install" class="btn btn-primary btn-sm nav-cta">Install</a>
         </nav>
       </div>
@@ -567,6 +578,37 @@ const quick = `npx skills add ${REPO} --skill '*'`;
         </div>
       </section>
 
+      <!-- CONTRIBUTE -->
+      <section class="section" id="contribute">
+        <div class="wrap">
+          <div class="oss reveal">
+            <div class="oss-copy">
+              <span class="eyebrow">Open source · MIT</span>
+              <h2 class="h2">Built in the open.<br />Come build it with us.</h2>
+              <p class="sub">Every rule, checklist and fixture is in the repository. If you want to contribute, you can: a sharper checklist item, a new Semgrep rule, a stack pack, a planted bug, a fix, or just an issue about what went wrong in your project.</p>
+              <div class="hero-ctas" style="justify-content:flex-start;margin-top:28px">
+                <a href={`${GITHUB}/blob/main/CONTRIBUTING.md`} target="_blank" rel="noopener" class="btn btn-primary">Read the contributing guide <Icon name="arrow" /></a>
+                <a href={GITHUB} target="_blank" rel="noopener" class="btn btn-ghost"><span set:html={ghIcon}></span> Star on GitHub</a>
+              </div>
+            </div>
+            <div class="oss-ways">
+              {contribWays.map((w) => (
+                <a class="way" href={w.href} target="_blank" rel="noopener">
+                  <span class="ico"><Icon name={w.icon} size={15} /></span>
+                  <span><b>{w.title}</b><small>{w.text}</small></span>
+                  <Icon name="chevron" size={14} class="way-go" />
+                </a>
+              ))}
+            </div>
+          </div>
+          <div class="cmd reveal" style="margin-top:32px">
+            <div class="cmd-t">Before you open a pull request</div>
+            <pre><code><span class="pr">$ </span>python3 scripts/sync_shared.py{'\n'}<span class="pr">$ </span>python3 scripts/validate.py{'\n'}<span class="pr">$ </span>for t in scripts/test_*.py; do python3 "$t"; done</code></pre>
+            <button class="copy" data-copy={'python3 scripts/sync_shared.py\npython3 scripts/validate.py\nfor t in scripts/test_*.py; do python3 "$t"; done'}><Icon name="copy" size={12} /><span>Copy</span></button>
+          </div>
+        </div>
+      </section>
+
       <!-- FAQ -->
       <section class="section" id="faq">
         <div class="wrap faq">
@@ -586,14 +628,14 @@ const quick = `npx skills add ${REPO} --skill '*'`;
       <section class="closing">
         <div class="wrap">
           <h2 class="reveal">Point it at your repo<br />and ask something hard.</h2>
-          <p class="sub reveal" style="--d:80ms">One command to install. Free under the MIT License.</p>
+          <p class="sub reveal" style="--d:80ms">One command to install. Free and open source under the MIT License, and contributions are welcome.</p>
           <div class="cmd reveal" style="--d:160ms">
             <pre><code><span class="pr">$ </span>{quick}</code></pre>
             <button class="copy" data-copy={quick}><Icon name="copy" size={12} /><span>Copy</span></button>
           </div>
           <div class="hero-ctas reveal" style="--d:240ms">
             <a href="#install" class="btn btn-primary">Install the skills <Icon name="arrow" /></a>
-            <a href={GITHUB} target="_blank" rel="noopener" class="btn btn-dark-ghost">View the source</a>
+            <a href={GITHUB} target="_blank" rel="noopener" class="btn btn-dark-ghost"><span set:html={ghIcon}></span> View the source</a>
           </div>
         </div>
       </section>
@@ -620,6 +662,7 @@ const quick = `npx skills add ${REPO} --skill '*'`;
             <ul>
               <li><a href={GITHUB} target="_blank" rel="noopener">Source on GitHub</a></li>
               <li><a href={`${GITHUB}/issues`} target="_blank" rel="noopener">Issues</a></li>
+              <li><a href={`${GITHUB}/blob/main/CONTRIBUTING.md`} target="_blank" rel="noopener">Contributing</a></li>
               <li><a href={`${GITHUB}/blob/main/SECURITY.md`} target="_blank" rel="noopener">Security policy</a></li>
               <li><a href={`${GITHUB}/blob/main/LICENSE`} target="_blank" rel="noopener">MIT License</a></li>
             </ul>

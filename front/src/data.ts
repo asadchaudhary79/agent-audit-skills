@@ -273,6 +273,10 @@ export const faq = [
     a: 'A false-positive gate for every Medium+ finding, then verify_findings.py checks each file, line and quoted snippet against the real code. CI runs the whole pipeline on three fixture apps on every change.',
   },
   {
+    q: 'Can I contribute?',
+    a: 'Yes. It is open source under MIT. Open an issue, add a Semgrep rule, a stack pack or a planted bug, or fix something and open a pull request. The contributing guide lists the checks to run first.',
+  },
+  {
     q: 'What does it cost?',
     a: 'Nothing. The skills are free and open source under the MIT License. You only pay for the model usage of the agent you already run.',
   },

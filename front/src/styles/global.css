@@ -69,7 +69,7 @@ h1, h2, h3, h4, p { margin: 0; }
 .nav-cta { margin-left: 8px; }
 .nav-links a.btn-primary, .nav-links a.btn-primary:hover { color: #fff; }
 .nav-toggle { display: none; margin-left: auto; width: 36px; height: 36px; align-items: center; justify-content: center; border: 1px solid var(--line); border-radius: var(--radius); }
-@media (max-width: 920px) {
+@media (max-width: 1100px) {
   .nav-links { display: none; position: absolute; top: var(--nav-h); left: 0; right: 0; flex-direction: column; align-items: stretch; background: #fff; border-bottom: 1px solid var(--line); padding: 8px 16px 16px; gap: 0; }
   .nav-links.open { display: flex; }
   .nav-links a { padding: 12px 8px; border-bottom: 1px solid var(--line-2); }
@@ -398,3 +398,26 @@ h1, h2, h3, h4, p { margin: 0; }
 @media (max-width: 700px) {
   .install .table, .opts .table, .bench .table { display: block; overflow-x: auto; white-space: nowrap; }
 }
+
+/* GitHub in nav */
+.nav-links a.nav-gh { display: inline-flex; align-items: center; gap: 7px; margin-left: 6px; padding: 5px 11px; border: 1px solid var(--line); border-radius: var(--radius); color: var(--ink); font-size: 14px; transition: border-color .15s, background .15s; }
+.nav-links a.nav-gh:hover { border-color: #cfcfd6; background: var(--bg-2); }
+.nav-gh-ico svg, .btn span svg { display: block; }
+@media (max-width: 1100px) { .nav-links a.nav-gh { margin: 8px 0 0; justify-content: center; padding: 10px; } }
+
+/* open source / contribute */
+.oss { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: start; }
+.oss-ways { display: grid; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.way { display: grid; grid-template-columns: auto 1fr auto; gap: 14px; align-items: center; padding: 16px 18px; border-bottom: 1px solid var(--line); transition: background .15s; }
+.way:last-child { border-bottom: 0; }
+.way:hover { background: #fbfbfc; }
+.way .ico { width: 30px; height: 30px; border-radius: 6px; background: var(--blue-tint); color: var(--blue); display: grid; place-items: center; }
+.way b { display: block; font-size: 15px; font-weight: 600; }
+.way small { display: block; font-size: 13.5px; color: var(--ink-2); line-height: 1.5; }
+.way .way-go { color: var(--ink-3); transition: transform .15s; }
+.way:hover .way-go { transform: translateX(2px); color: var(--ink); }
+#contribute .cmd pre { white-space: pre-wrap; word-break: normal; }
+@media (max-width: 900px) { .oss { grid-template-columns: 1fr; gap: 32px; } }
+
+.brand, .nav-links a { white-space: nowrap; }
+.oss-copy { display: grid; gap: 14px; }
