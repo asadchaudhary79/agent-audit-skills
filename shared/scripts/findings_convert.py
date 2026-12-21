@@ -11,6 +11,7 @@ Usage:
     python3 findings_convert.py <OUTPUT_DIR>              # json -> csv + sarif
     python3 findings_convert.py <OUTPUT_DIR> --from-csv   # build a minimal findings.json from findings.csv
     python3 findings_convert.py <OUTPUT_DIR> --check      # validate only; exit 1 on errors
+    Options: --root <repo root, default .>  (reads <root>/.audit-ignore.yml for accepted risks)
 
 Read-only for everything outside OUTPUT_DIR. No network.
 """
@@ -80,6 +81,52 @@ def validate(doc: dict) -> list[str]:
         if cvss and not cvss.startswith("CVSS:4.0/"):
             errs.append(f"{tag}: cvss_4_vector must start with CVSS:4.0/")
     return errs
+
+
+def parse_ignore_file(path: Path) -> list[dict]:
+    """Parse the small YAML subset used by .audit-ignore.yml: a list of flat key: value mappings."""
+    entries, cur = [], None
+    for raw in path.read_text(encoding="utf-8").splitlines():
+        line = raw.split(" #", 1)[0].rstrip() if not raw.lstrip().startswith("#") else ""
+        if not line.strip():
+            continue
+        m = re.match(r"^\s*-\s+([A-Za-z_]+)\s*:\s*(.*)$", line)
+        if m:
+            cur = {}
+            entries.append(cur)
+        else:
+            m = re.match(r"^\s+([A-Za-z_]+)\s*:\s*(.*)$", line)
+        if m and cur is not None:
+            cur[m.group(1)] = m.group(2).strip().strip("'\"")
+    return entries
+
+
+def apply_ignores(doc: dict, root: Path, today: str | None = None) -> list[str]:
+    path = root / ".audit-ignore.yml"
+    if not path.exists():
+        return []
+    today = today or dt.date.today().isoformat()
+    notes = []
+    for e in parse_ignore_file(path):
+        expired = bool(e.get("expires")) and e["expires"] < today
+        for f in doc["findings"]:
+            hit = (e.get("fingerprint") and e["fingerprint"] == f.get("fingerprint")) or (
+                e.get("id") == f["id"] and (not e.get("path") or any(l.get("path") == e["path"] for l in f.get("locations", []))))
+            if not hit:
+                continue
+            if expired:
+                notes.append(f"{f['id']}: accepted risk expired on {e['expires']} — reported as open again")
+                if f.get("status") == "accepted-risk":
+                    f["status"] = "open"
+                f.pop("suppressed", None)
+                continue
+            if not e.get("reason"):
+                notes.append(f"{f['id']}: ignore entry has no reason — not applied")
+                continue
+            f["status"] = "accepted-risk"
+            f["suppressed"] = {k: e[k] for k in ("reason", "owner", "expires") if e.get(k)}
+            notes.append(f"{f['id']}: accepted risk ({e['reason']})")
+    return notes
 
 
 def location_text(f: dict) -> str:
@@ -206,6 +253,9 @@ def main() -> int:
         return 0
     for f in doc["findings"]:
         f.setdefault("fingerprint", fingerprint(f))
+    root = Path(sys.argv[sys.argv.index("--root") + 1]) if "--root" in sys.argv else Path(".")
+    for note in apply_ignores(doc, root):
+        print(f"  · {note}")
     jpath.write_text(json.dumps(doc, indent=2, ensure_ascii=False), encoding="utf-8")
     to_csv(doc, out / "findings.csv")
     skipped = to_sarif(doc, out / "findings.sarif")

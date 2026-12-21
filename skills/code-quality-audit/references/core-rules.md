@@ -91,6 +91,11 @@ used at the top of your first message**. Do not stop to ask unless a decision is
   your own reading time on what tools cannot see: authorization and ownership, idempotency and
   races, business logic, data model.
 
+- **Severity and false positives.** Rate every finding with `references/severity-rubric.md` (questions,
+  calibration examples, CVSS 4.0, OWASP Top 10:2025 + CWE). Run the **false-positive gate** in that
+  file for every Medium-or-higher finding and record the result in `refutation`. Respect accepted
+  risks in `.audit-ignore.yml`; never add entries yourself.
+
 ## 3b. Verify before you report (mandatory)
 
 Before the final reply, run from the repository root:

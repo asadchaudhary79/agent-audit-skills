@@ -61,6 +61,26 @@ def main() -> int:
         fc.main()
         back = json.loads((out / "findings.json").read_text(encoding="utf-8"))
         checks["csv round-trip"] = fc.validate(back) == [] and back["findings"][0]["locations"][0]["line"] == 9
+    with tempfile.TemporaryDirectory() as d:
+        root = Path(d)
+        doc = json.loads(json.dumps(DOC))
+        for f in doc["findings"]:
+            f["fingerprint"] = fc.fingerprint(f)
+        (root / ".audit-ignore.yml").write_text(
+            f"- fingerprint: {doc['findings'][0]['fingerprint']}  # IDOR accepted\n"
+            "  reason: Orders are public in this demo\n  owner: team\n  expires: 2099-01-01\n"
+            "- id: TEST-001\n  reason: tests live in another repo\n  expires: 2020-01-01\n"
+            "- id: PAY-001\n  owner: nobody\n", encoding="utf-8")
+        doc["findings"][1]["status"] = "accepted-risk"
+        notes = fc.apply_ignores(doc, root, today="2026-12-21")
+        checks["accepted risk applied by fingerprint"] = (doc["findings"][0]["status"] == "accepted-risk"
+                                                          and doc["findings"][0]["suppressed"]["owner"] == "team")
+        checks["expired acceptance re-opens the finding"] = doc["findings"][1]["status"] == "open"
+        checks["entry without a reason is not applied"] = doc["findings"][2]["status"] == "fixed" and any("no reason" in n for n in notes)
+        out = root / "o"
+        out.mkdir()
+        checks["accepted risks are left out of SARIF"] = fc.to_sarif(doc, out / "s.sarif") >= 0 and not json.loads(
+            (out / "s.sarif").read_text())["runs"][0]["results"]
     for k, ok in checks.items():
         print(("✓ " if ok else "✗ ") + k)
     return 0 if all(checks.values()) else 1

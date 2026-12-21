@@ -10,6 +10,9 @@
 | 🟢 | **Low** | Hardening, cleanup, consistency |
 | ℹ️ | **Info** | Design notes, observations, no direct impact |
 
+See `severity-rubric.md` for how to choose a level, calibration examples, CVSS 4.0 vectors and the
+OWASP Top 10:2025 / CWE mapping.
+
 **Confidence:** `Confirmed live (read-only)` · `Confirmed in code` · `Possible — needs verification`
 **Effort:** `S` (< 2h) · `M` (≤ 1 day) · `L` (≤ 1 week) · `XL` (> 1 week)
 **Status:** `Open` · `Fixed` · `Accepted risk` · `Needs verification` · `Won't fix`

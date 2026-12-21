@@ -24,6 +24,7 @@ SKILLS = ROOT / "skills"
 COMMON = [
     ("core-rules.md", "references/core-rules.md"),
     ("findings-format.md", "references/findings-format.md"),
+    ("severity-rubric.md", "references/severity-rubric.md"),
     ("templates/report-files.md", "references/report-files.md"),
     ("schemas/findings.schema.json", "references/findings.schema.json"),
     ("scripts/findings_convert.py", "scripts/findings_convert.py"),
