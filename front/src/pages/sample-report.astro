@@ -1,0 +1,447 @@
+---
+// Sample report, built at build time from the answer key of the intentionally insecure
+// vulnerable-shop test fixture. Nothing here is a real customer or a real audit run.
+import '../styles/global.css';
+import Icon from '../components/Icon.astro';
+import { GITHUB, VERSION, reportTree } from '../data';
+import key from '../../../fixtures/expected/vulnerable-shop.json';
+
+type Bug = { id: string; title: string; area: string; severity_min: string; skills: string[]; files: string[] };
+const bugs = key.bugs as Bug[];
+
+const SEV = ['critical', 'high', 'medium', 'low', 'info'] as const;
+const sevLabel: Record<string, string> = { critical: 'Critical', high: 'High', medium: 'Medium', low: 'Low', info: 'Info' };
+const AREA: Record<string, { name: string; icon: string }> = {
+  SEC: { name: 'Security', icon: 'shield' },
+  PAY: { name: 'Payments & duplicate-charge protection', icon: 'card' },
+  DATA: { name: 'Database', icon: 'db' },
+  OPS: { name: 'Deployment & CI', icon: 'server' },
+  TEST: { name: 'Testing', icon: 'check' },
+  DEP: { name: 'Third-party libraries', icon: 'package' },
+  CMP: { name: 'Privacy & compliance', icon: 'scale' },
+  PERF: { name: 'Performance', icon: 'speed' },
+  AGT: { name: 'AI agent configuration', icon: 'bot' },
+  A11Y: { name: 'Accessibility', icon: 'target' },
+};
+
+// FX-SEC-01 -> SEC-001, numbered the way a real findings.json is
+const toId = (fx: string) => { const [, a, n] = fx.split('-'); return `${a}-${n.padStart(3, '0')}`; };
+const findings = bugs
+  .map((b) => ({ ...b, ref: toId(b.id), sev: b.severity_min, where: b.files[0] }))
+  .sort((a, b) => SEV.indexOf(a.sev as any) - SEV.indexOf(b.sev as any));
+const count = (s: string) => findings.filter((f) => f.sev === s).length;
+const total = findings.length;
+
+// Client view: plain-language wording for blockers and high items (no paths, no exploit steps)
+const plain: Record<string, { t: string; what?: string; why?: string; fix: string; effort?: string }> = {
+  'FX-SEC-03': { t: 'A master database key is sent to every visitor’s browser', what: 'A key with full access to the database is included in the website code that browsers download.', why: 'Anyone could read, change or delete all customer data.', fix: 'Keep the key on the server only and replace it with a new one.', effort: 'S' },
+  'FX-SEC-06': { t: 'The admin user list opens without a login', what: 'An admin page lists all users, including password data, without checking who is asking.', why: 'Customer accounts and personal data are exposed.', fix: 'Require an admin login and never return password data.', effort: 'S' },
+  'FX-PAY-02': { t: 'Customers can choose the price they pay', what: 'The checkout trusts the amount and currency sent by the browser.', why: 'Products can be bought for any price, including almost nothing.', fix: 'Calculate the price on the server from the product catalogue.', effort: 'S' },
+  'FX-PAY-03': { t: 'Payment confirmations are not checked to come from Stripe', what: 'The app accepts “payment succeeded” messages without checking their signature.', why: 'Orders and credits can be unlocked without paying.', fix: 'Verify every payment message with Stripe’s signing secret.', effort: 'S' },
+  'FX-PAY-05': { t: 'Orders can be fulfilled without a payment', what: 'Orders are completed when the success page is opened, and the page can be opened again.', why: 'Goods or credits can be delivered for free, more than once.', fix: 'Fulfil orders once, only from a verified payment event.', effort: 'M' },
+  'FX-DATA-07': { t: 'Every user can see and change every order', what: 'A database rule on orders allows all access to everyone.', why: 'Order history and addresses of all customers are exposed.', fix: 'Limit the rule so users reach only their own orders.', effort: 'S' },
+  'FX-OPS-02': { t: 'The build pipeline can expose secrets to outside contributors', what: 'A preview workflow runs code from pull requests while deployment secrets are available.', why: 'A stranger could steal deployment keys through a pull request.', fix: 'Run untrusted pull requests without secrets.', effort: 'S' },
+  'FX-SEC-01': { t: 'Signed-in users can open other customers’ orders', fix: 'Check that each order belongs to the signed-in user.' },
+  'FX-SEC-02': { t: 'Users can give themselves admin rights from their profile', fix: 'Accept only the profile fields a user may change.' },
+  'FX-SEC-04': { t: 'Secret keys are stored in the code history', fix: 'Remove the file from the repository and replace every key in it.' },
+  'FX-SEC-05': { t: 'Login tokens can be forged when a setting is missing', fix: 'Refuse to start without a strong secret.' },
+  'FX-SEC-07': { t: 'The search box can be used to query the database directly', fix: 'Use safe, parameterised database queries.' },
+  'FX-SEC-08': { t: 'Product reviews can run harmful code in other visitors’ browsers', fix: 'Show review text as plain text.' },
+  'FX-PAY-01': { t: 'Double-charge protection does not work', fix: 'Use one stable key per order when talking to Stripe.' },
+  'FX-PAY-04': { t: 'A repeated payment message grants credits twice', fix: 'Record each payment event once and ignore repeats.' },
+  'FX-DATA-06': { t: 'The same payment can be recorded twice', fix: 'Make each Stripe payment ID unique in the database.' },
+  'FX-DATA-08': { t: 'Several tables have no access rules at all', fix: 'Turn on row-level security with owner-only rules.' },
+  'FX-DEP-01': { t: 'Installing the project runs a script downloaded from the internet', fix: 'Remove the download step from the install script.' },
+  'FX-AGT-01': { t: 'AI coding agents may send data out without asking', fix: 'Ask before network and push commands.' },
+  'FX-AGT-02': { t: 'Every AI agent session runs a downloaded script', fix: 'Remove the start-up hook that downloads code.' },
+  'FX-AGT-03': { t: 'A production database password is saved in the AI tool settings', fix: 'Move it to a local secret and replace the password.' },
+};
+const p0 = findings.filter((f) => f.sev === 'critical');
+const p1 = findings.filter((f) => f.sev === 'high');
+const p2 = findings.filter((f) => f.sev === 'medium');
+const p3 = findings.filter((f) => f.sev === 'low' || f.sev === 'info');
+
+const areaSummary: Record<string, string> = {
+  SEC: 'Admin data and a master key are exposed; several pages miss permission checks.',
+  PAY: 'Prices come from the browser and payment messages are not verified.',
+  DATA: 'Open access rules on orders; money stored in an imprecise format.',
+  OPS: 'The build pipeline can leak secrets; the container runs with full rights.',
+  TEST: 'No automated tests and no quality checks before release.',
+  DEP: 'The install step downloads and runs remote code; no lockfile.',
+  CMP: 'No way for users to delete or export their data.',
+  PERF: 'Search and the admin list load everything at once.',
+  AGT: 'AI tool settings run remote scripts and include a database password.',
+  A11Y: 'Product cards cannot be used with a keyboard or a screen reader.',
+};
+const areas = Object.keys(AREA).map((a) => {
+  const list = findings.filter((f) => f.area === a);
+  const worst = list[0]?.sev;
+  const status = !list.length ? 'ok' : worst === 'critical' ? 'bad' : worst === 'high' || worst === 'medium' ? 'warn' : 'minor';
+  return { a, ...AREA[a], list, status, by: SEV.map((s) => list.filter((f) => f.sev === s).length) };
+}).filter((x) => x.list.length);
+const maxArea = Math.max(...areas.map((x) => x.list.length));
+
+const strengths = (key.decoys as { title: string }[]).map((d) => d.title);
+const date = '2026-12-21';
+const title = 'Sample audit report: what Agent Audit Skills writes for you';
+const description = 'See a full sample report from Agent Audit Skills: the client go-live report and the internal findings list, built from the vulnerable-shop test app.';
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={new URL('/og/1-hero.jpg', Astro.site).href} />
+    <meta name="theme-color" content="#ffffff" />
+  </head>
+  <body class="sr-page">
+    <header class="sr-bar">
+      <div class="sr-bar-in">
+        <a href="/" class="sr-brand"><img src="/favicon.svg" alt="" width="26" height="26" /> Agent Audit Skills</a>
+        <div class="sr-tabs" role="tablist" aria-label="Report view">
+          <button role="tab" aria-selected="true" aria-controls="v-client" id="t-client">Client report</button>
+          <button role="tab" aria-selected="false" aria-controls="v-internal" id="t-internal" tabindex="-1">Internal findings</button>
+          <button role="tab" aria-selected="false" aria-controls="v-files" id="t-files" tabindex="-1">Report folder</button>
+        </div>
+        <div class="sr-actions">
+          <button class="btn btn-primary btn-sm" id="print"><Icon name="file" size={16} /> Download PDF</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="sr-note">
+      <Icon name="flag" size={15} />
+      <p><b>Sample report.</b> Built from the answer key of <a href={`${GITHUB}/tree/main/fixtures/vulnerable-shop`} target="_blank" rel="noopener">vulnerable-shop</a>, a small shop app in this repository with {total} planted bugs. A real run writes the same files for your project in <code>docs/audit/&lt;date&gt;/</code>.</p>
+    </div>
+
+    <main class="sr-main">
+      <!-- ============ CLIENT REPORT (18-client-production-readiness-report.md) ============ -->
+      <article class="paper" id="v-client" role="tabpanel" aria-labelledby="t-client">
+        <div class="paper-file"><Icon name="file" size={14} /> 18-client-production-readiness-report.md</div>
+        <h1>Production Readiness Report: Vulnerable Shop</h1>
+        <p class="meta">Prepared for: <b>Sample client</b> · Prepared by: <b>Agent Audit Skills v{VERSION}</b> · Date: {date} · Version reviewed: <code>sample</code></p>
+
+        <h2>1. Executive summary</h2>
+        <p>We reviewed the online shop’s code, database rules, payment flow, build pipeline, third-party packages, AI tool settings and the product page’s accessibility. The shop works, but customer data, payments and deployment keys are not yet protected. {p0.length} issues could lead to data leaks or lost money and must be fixed before launch. Most fixes are small and well understood.</p>
+        <div class="golive bad"><span>🛑</span><div><b>NOT READY for production</b><small>Blockers must be fixed first</small></div></div>
+        <div class="prio-grid">
+          <div class="prio p0"><b>{p0.length}</b><span>🔴 P0 · Blocker</span></div>
+          <div class="prio p1"><b>{p1.length}</b><span>🟠 P1 · High</span></div>
+          <div class="prio p2"><b>{p2.length}</b><span>🟡 P2 · Medium</span></div>
+          <div class="prio p3"><b>{p3.length}</b><span>🟢 P3 · Low</span></div>
+        </div>
+
+        <h2>2. Health overview</h2>
+        <table class="tbl">
+          <thead><tr><th>Area</th><th>Status</th><th>Summary</th></tr></thead>
+          <tbody>
+            {areas.map((x) => (
+              <tr>
+                <td class="nowrap"><span class="area-ico"><Icon name={x.icon} size={14} /></span>{x.name}</td>
+                <td class="nowrap">{x.status === 'bad' ? <span class="st bad">❌ Critical</span> : x.status === 'warn' ? <span class="st warn">⚠️ Needs work</span> : x.status === 'minor' ? <span class="st ok">🟢 Minor items</span> : <span class="st ok">✅ Good</span>}</td>
+                <td>{areaSummary[x.a]}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+
+        <h2>3. 🛑 Must be done before production</h2>
+        <div class="items">
+          {p0.map((f, i) => { const p = plain[f.id]; return (
+            <section class="item">
+              <h3><span class="pill p0">🔴 P0-{String(i + 1).padStart(2, '0')}</span> {p?.t ?? f.title}</h3>
+              <dl>
+                <dt>Area</dt><dd>{AREA[f.area].name}</dd>
+                {p?.what && <><dt>What we found</dt><dd>{p.what}</dd></>}
+                {p?.why && <><dt>Why it matters</dt><dd>{p.why}</dd></>}
+                <dt>What we will do</dt><dd>{p?.fix}</dd>
+                {p?.effort && <><dt>Effort</dt><dd>{p.effort === 'S' ? 'S (under 2 hours)' : 'M (up to a day)'}</dd></>}
+                <dt>Needs from client</dt><dd>{f.id === 'FX-SEC-03' || f.id === 'FX-OPS-02' ? 'Access to replace the keys' : 'Nothing'}</dd>
+                <dt>Ref</dt><dd><code>{f.ref}</code></dd>
+              </dl>
+            </section>
+          ); })}
+        </div>
+
+        <h3 class="sub-h">Also before launch (P1)</h3>
+        <table class="tbl">
+          <thead><tr><th>#</th><th>Item</th><th>What we will do</th><th>Ref</th></tr></thead>
+          <tbody>
+            {p1.map((f, i) => (
+              <tr><td class="nowrap">🟠 P1-{String(i + 1).padStart(2, '0')}</td><td>{plain[f.id]?.t ?? f.title}</td><td>{plain[f.id]?.fix}</td><td><code>{f.ref}</code></td></tr>
+            ))}
+          </tbody>
+        </table>
+
+        <h2>4. 📅 Within 30 days after launch</h2>
+        <table class="tbl">
+          <thead><tr><th>#</th><th>Area</th><th>Item</th><th>Ref</th></tr></thead>
+          <tbody>
+            {p2.map((f, i) => (
+              <tr><td class="nowrap">🟡 P2-{String(i + 1).padStart(2, '0')}</td><td class="nowrap">{AREA[f.area].name}</td><td>{f.title}</td><td><code>{f.ref}</code></td></tr>
+            ))}
+          </tbody>
+        </table>
+
+        <h2>5. 🧭 Longer-term improvements</h2>
+        <ul class="plain-list">
+          {p3.map((f) => <li><span>{f.sev === 'info' ? 'ℹ️' : '🟢'}</span> {f.title} <code>{f.ref}</code></li>)}
+        </ul>
+
+        <h2>6. ✅ What is already in good shape</h2>
+        <ul class="plain-list good">
+          {strengths.map((s) => <li><span>✅</span> {s}</li>)}
+        </ul>
+
+        <h2>7. 📋 Pre-launch checklist</h2>
+        <ul class="checklist">
+          <li>All 🔴 P0 items fixed and re-verified</li>
+          <li>All 🟠 P1 items fixed or formally accepted by the client</li>
+          <li>Exposed keys replaced (database, Stripe, JWT, cron)</li>
+          <li>Payments: no double charge or double fulfilment, tested on staging</li>
+          <li>Payment messages verified; test events rejected in production</li>
+          <li>Database access rules on for every table</li>
+          <li>Build pipeline runs outside pull requests without secrets</li>
+          <li>Error tracking and uptime monitoring active</li>
+          <li>Rollback plan ready</li>
+        </ul>
+
+        <h2>8. Scope & limitations</h2>
+        <p>This was a read-only review of the code and configuration in the repository. It did not include live penetration testing, load testing or infrastructure outside the repository. Compliance notes are an engineering review, not legal advice.</p>
+      </article>
+
+      <!-- ============ INTERNAL FINDINGS (findings.json, 00-README.md) ============ -->
+      <article class="paper" id="v-internal" role="tabpanel" aria-labelledby="t-internal" hidden>
+        <div class="paper-file"><Icon name="file" size={14} /> 00-README.md · findings.json</div>
+        <h1>Audit: vulnerable-shop</h1>
+        <p class="meta">Date: {date} · Commit: <code>sample</code> · Scope: full project · Mode: report-only, offline</p>
+        <div class="tldr">
+          <b>TL;DR</b>
+          <p>Verdict: <b>Needs significant rework first.</b> {total} findings, {count('critical')} of them critical. Fix the exposed key, the unauthenticated admin API, client-set prices, unsigned webhooks, open order rules and the pull-request workflow before anything else.</p>
+        </div>
+
+        <div class="sev-grid">
+          {SEV.map((s) => <div class={`sev-card ${s}`}><b>{count(s)}</b><span>{sevLabel[s]}</span></div>)}
+        </div>
+
+        <h2>Findings by area</h2>
+        <div class="bars">
+          {areas.map((x) => (
+            <div class="bar-row">
+              <span class="bar-name">{x.a}</span>
+              <span class="bar-track" style={`--w:${(x.list.length / maxArea) * 100}%`}>
+                {x.by.map((n, i) => n > 0 && <i class={SEV[i]} style={`flex:${n}`} title={`${n} ${SEV[i]}`}></i>)}
+              </span>
+              <span class="bar-n">{x.list.length}</span>
+            </div>
+          ))}
+        </div>
+
+        <h2>All findings</h2>
+        <div class="filters" role="group" aria-label="Filter by severity">
+          <button class="on" data-f="all">All {total}</button>
+          {SEV.map((s) => <button data-f={s}>{sevLabel[s]} {count(s)}</button>)}
+        </div>
+        <div class="tbl-wrap">
+          <table class="tbl findings">
+            <thead><tr><th>ID</th><th>Severity</th><th>Finding</th><th>Where</th><th>Reported by</th></tr></thead>
+            <tbody>
+              {findings.map((f) => (
+                <tr data-sev={f.sev}>
+                  <td class="nowrap"><code>{f.ref}</code></td>
+                  <td><span class={`sev ${f.sev}`}>{sevLabel[f.sev]}</span></td>
+                  <td>{f.title}</td>
+                  <td><code class="path">{f.where}</code></td>
+                  <td class="by nowrap">{f.skills[0]}{f.skills.length > 1 ? ` +${f.skills.length - 1}` : ''}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <h2>Example finding (internal format)</h2>
+        <div class="finding-md">
+<pre><code><b>### SEC-006 · 🔴 Critical · Admin users API has no authentication</b>
+- <b>Where:</b> app/api/admin/users/route.ts:6 (GET /api/admin/users)
+- <b>What:</b> The handler returns every user, including password hashes,
+  without reading the session.
+- <b>Impact:</b> Anyone on the internet can list all accounts.
+- <b>Evidence:</b> no auth call before the select; verified by verify_findings.py
+- <b>Fix:</b> require an admin session; select only safe columns; add a test.
+- <b>Effort:</b> S · <b>Confidence:</b> Confirmed in code · <b>Status:</b> Open</code></pre>
+        </div>
+      </article>
+
+      <!-- ============ REPORT FOLDER ============ -->
+      <article class="paper" id="v-files" role="tabpanel" aria-labelledby="t-files" hidden>
+        <div class="paper-file"><Icon name="folder" size={14} /> docs/audit/{date}/</div>
+        <h1>What lands in your repository</h1>
+        <p class="meta">Every skill writes into one dated folder. Reports are Markdown, findings are JSON, and the CSV and SARIF files are generated from the JSON.</p>
+        <ul class="tree">
+          {reportTree.map(([f, d]) => (
+            <li><span class="tree-f"><Icon name="file" size={14} /> {f}</span><span class="tree-d">{d}</span></li>
+          ))}
+        </ul>
+        <p class="meta">Open the Markdown in GitHub or your editor, send the client report as a PDF, import the CSV into Jira or Linear, and upload the SARIF file to GitHub code scanning.</p>
+      </article>
+
+      <div class="sr-cta">
+        <p>Get this report for your own project.</p>
+        <a href="/#install" class="btn btn-primary">Install the skills <Icon name="arrow" /></a>
+        <a href="/" class="btn btn-ghost">Back to the site</a>
+      </div>
+    </main>
+
+    <script>
+      const tabs = [...document.querySelectorAll<HTMLButtonElement>('.sr-tabs [role=tab]')];
+      const show = (t: HTMLButtonElement) => {
+        tabs.forEach((x) => {
+          const on = x === t;
+          x.setAttribute('aria-selected', String(on));
+          x.tabIndex = on ? 0 : -1;
+          document.getElementById(x.getAttribute('aria-controls')!)!.hidden = !on;
+        });
+        history.replaceState(null, '', `#${t.id.slice(2)}`);
+      };
+      tabs.forEach((t, i) => {
+        t.addEventListener('click', () => show(t));
+        t.addEventListener('keydown', (e) => {
+          const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+          if (d) { const n = tabs[(i + d + tabs.length) % tabs.length]; show(n); n.focus(); }
+        });
+      });
+      const start = tabs.find((t) => `#${t.id.slice(2)}` === location.hash);
+      if (start) show(start);
+
+      document.querySelectorAll<HTMLButtonElement>('.filters button').forEach((b) => {
+        b.addEventListener('click', () => {
+          document.querySelectorAll('.filters button').forEach((x) => x.classList.toggle('on', x === b));
+          const f = b.dataset.f;
+          document.querySelectorAll<HTMLElement>('.findings tbody tr').forEach((r) => { r.hidden = f !== 'all' && r.dataset.sev !== f; });
+        });
+      });
+
+      document.getElementById('print')!.addEventListener('click', () => window.print());
+    </script>
+
+    <style>
+      .sr-page { background: var(--bg-2); }
+      .sr-bar { position: sticky; top: 0; z-index: 20; background: rgba(255,255,255,.95); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+      .sr-bar-in { max-width: 1080px; margin: 0 auto; padding: 0 24px; height: 64px; display: flex; align-items: center; gap: 24px; }
+      .sr-brand { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 16px; white-space: nowrap; }
+      .sr-tabs { display: flex; gap: 4px; margin: 0 auto; }
+      .sr-tabs button { white-space: nowrap; padding: 8px 14px; font-size: 14.5px; color: var(--ink-2); border-bottom: 2px solid transparent; }
+      .sr-tabs button[aria-selected=true] { color: var(--blue); border-color: var(--blue); }
+      .sr-tabs button:hover { color: var(--ink); }
+      .sr-note { max-width: 1080px; margin: 24px auto 0; padding: 12px 18px; display: flex; gap: 12px; align-items: flex-start; background: #eef0ff; border: 1px solid #d9dcff; color: var(--ink-2); font-size: 14.5px; }
+      .sr-note p { margin: 0; }
+      .sr-note a { color: var(--blue); text-decoration: underline; }
+      .sr-note :global(.icon) { color: var(--blue); flex: none; margin-top: 3px; }
+      .sr-main { max-width: 1080px; margin: 0 auto; padding: 20px 0 64px; }
+      .paper { background: #fff; border: 1px solid var(--line); box-shadow: 0 20px 40px -28px rgba(15,15,26,.25); padding: 56px 64px; }
+      .paper[hidden] { display: none; }
+      .paper-file { display: inline-flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 12px; color: var(--ink-3); border: 1px solid var(--line); padding: 4px 10px; margin-bottom: 22px; }
+      .paper h1 { font-size: 34px; line-height: 1.15; letter-spacing: -.02em; margin: 0 0 10px; }
+      .paper h2 { font-size: 21px; margin: 44px 0 14px; padding-top: 22px; border-top: 1px solid var(--line); letter-spacing: -.01em; }
+      .paper h3 { font-size: 17px; margin: 0 0 10px; }
+      .paper .sub-h { margin-top: 28px; }
+      .paper p { color: var(--ink-2); }
+      .paper code { font-family: var(--mono); font-size: .86em; background: var(--bg-2); padding: 1px 5px; }
+      .meta { font-size: 14px; color: var(--ink-3) !important; }
+      .golive { display: flex; gap: 14px; align-items: center; padding: 16px 20px; margin: 20px 0 16px; border: 1px solid; }
+      .golive.bad { background: var(--red-tint); border-color: #f1c5c2; color: var(--red); }
+      .golive > span { font-size: 26px; }
+      .golive b { display: block; font-size: 17px; }
+      .golive small { color: var(--ink-2); font-size: 13.5px; }
+      .prio-grid, .sev-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); }
+      .sev-grid { grid-template-columns: repeat(5, 1fr); margin: 22px 0 8px; }
+      .prio, .sev-card { background: #fff; padding: 16px 18px; display: grid; gap: 2px; }
+      .prio b, .sev-card b { font-size: 30px; line-height: 1.1; letter-spacing: -.02em; }
+      .prio span, .sev-card span { font-size: 13.5px; color: var(--ink-2); }
+      .prio.p0 b, .sev-card.critical b { color: var(--red); }
+      .prio.p1 b, .sev-card.high b { color: #d0541b; }
+      .prio.p2 b, .sev-card.medium b { color: var(--amber); }
+      .prio.p3 b, .sev-card.low b { color: var(--green); }
+      .sev-card.info b { color: var(--ink-3); }
+      .tbl-wrap { overflow-x: auto; }
+      .tbl { width: 100%; border-collapse: collapse; font-size: 14px; }
+      .tbl th { text-align: left; font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); font-weight: 500; padding: 10px 12px; border-bottom: 1px solid var(--line-3); }
+      .tbl td { padding: 11px 12px; border-bottom: 1px solid var(--line); vertical-align: top; color: var(--ink); }
+      .tbl tr[hidden] { display: none; }
+      .nowrap { white-space: nowrap; }
+      .area-ico { display: inline-grid; place-items: center; width: 24px; height: 24px; margin-right: 8px; background: #eef0ff; color: var(--blue); vertical-align: middle; }
+      .st { font-size: 13px; padding: 2px 8px; }
+      .st.bad { background: var(--red-tint); color: var(--red); }
+      .st.warn { background: var(--amber-tint); color: var(--amber); }
+      .st.ok { background: var(--green-tint); color: var(--green); }
+      .items { display: grid; gap: 14px; }
+      .item { border: 1px solid var(--line); border-left: 3px solid var(--red); padding: 20px 22px; break-inside: avoid; }
+      .item dl { display: grid; grid-template-columns: 150px 1fr; gap: 6px 16px; margin: 12px 0 0; font-size: 14.5px; }
+      .item dt { color: var(--ink-3); }
+      .item dd { margin: 0; }
+      .pill { font-size: 13px; font-weight: 600; margin-right: 6px; white-space: nowrap; }
+      .plain-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; font-size: 14.5px; }
+      .plain-list li { display: flex; gap: 10px; align-items: baseline; }
+      .plain-list code { margin-left: auto; flex: none; }
+      .checklist { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px 24px; font-size: 14.5px; }
+      .checklist li::before { content: ''; display: inline-block; width: 13px; height: 13px; border: 1.5px solid var(--ink-3); margin-right: 10px; vertical-align: -1px; }
+      .tldr { background: var(--bg-2); border-left: 3px solid var(--blue); padding: 14px 18px; margin-top: 18px; }
+      .tldr p { margin: 4px 0 0; }
+      .bars { display: grid; gap: 8px; }
+      .bar-row { display: grid; grid-template-columns: 56px 1fr 32px; gap: 12px; align-items: center; font-family: var(--mono); font-size: 12.5px; }
+      .bar-track { display: flex; width: var(--w); height: 14px; gap: 2px; }
+      .bar-track i { display: block; }
+      .bar-track .critical { background: var(--red); } .bar-track .high { background: #e07a3f; } .bar-track .medium { background: #e9b949; } .bar-track .low { background: #6cc191; } .bar-track .info { background: #c4c4d0; }
+      .bar-n { color: var(--ink-3); text-align: right; }
+      .filters { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+      .filters button { border: 1px solid var(--line-3); padding: 5px 12px; font-size: 13.5px; background: #fff; color: var(--ink-2); }
+      .filters button.on { background: var(--blue); border-color: var(--blue); color: #fff; }
+      .sev { display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 8px; white-space: nowrap; }
+      .sev.critical { background: var(--red-tint); color: var(--red); } .sev.high { background: #fdeadf; color: #c2501a; } .sev.medium { background: var(--amber-tint); color: var(--amber); } .sev.low { background: var(--green-tint); color: var(--green); } .sev.info { background: var(--bg-2); color: var(--ink-3); }
+      .path { white-space: nowrap; }
+      .by { font-size: 12.5px; color: var(--ink-3) !important; }
+      .finding-md pre { background: var(--dark); color: #d6d6e0; padding: 20px 22px; overflow-x: auto; font-size: 13px; line-height: 1.7; margin: 0; }
+      .finding-md code { background: none; padding: 0; }
+      .finding-md b { color: #fff; }
+      .tree { list-style: none; padding: 0; margin: 22px 0; border: 1px solid var(--line); }
+      .tree li { display: flex; justify-content: space-between; gap: 16px; padding: 11px 16px; border-bottom: 1px solid var(--line); font-size: 14px; }
+      .tree li:last-child { border-bottom: 0; }
+      .tree-f { display: flex; align-items: center; gap: 10px; font-family: var(--mono); font-size: 13px; }
+      .tree-f :global(.icon) { color: var(--blue); }
+      .tree-d { color: var(--ink-3); text-align: right; }
+      .sr-cta { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 28px; }
+      .sr-cta p { margin: 0 auto 0 0; font-size: 18px; font-weight: 600; }
+      @media (max-width: 860px) {
+        .sr-bar-in { height: auto; flex-wrap: wrap; padding: 10px 16px; gap: 8px; }
+        .sr-tabs { order: 3; width: 100%; overflow-x: auto; margin: 0; }
+        .sr-actions { margin-left: auto; }
+        .sr-note { margin: 16px 16px 0; }
+        .sr-main { padding: 16px 16px 48px; }
+        .paper { padding: 28px 20px; }
+        .paper h1 { font-size: 26px; }
+        .prio-grid, .sev-grid { grid-template-columns: repeat(2, 1fr); }
+        .item dl { grid-template-columns: 1fr; gap: 2px; }
+        .item dt { margin-top: 6px; }
+        .checklist { grid-template-columns: 1fr; }
+        .tree li { flex-direction: column; gap: 2px; }
+        .tree-d { text-align: left; }
+      }
+      @media print {
+        @page { size: A4; margin: 14mm; }
+        .sr-page { background: #fff; }
+        .sr-bar, .sr-note, .sr-cta, .filters { display: none !important; }
+        .sr-main { padding: 0; max-width: none; }
+        .paper { border: 0; box-shadow: none; padding: 0; }
+        .paper h2 { break-after: avoid; }
+        .tbl tr { break-inside: avoid; }
+        .findings tbody tr[hidden] { display: table-row; }
+        * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      }
+    </style>
+  </body>
+</html>

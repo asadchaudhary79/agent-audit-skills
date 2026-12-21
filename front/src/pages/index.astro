@@ -208,7 +208,7 @@ const updates = [
 
 // ---------- footer ----------
 const footCols: { title: string; links: [string, string][] }[] = [
-  { title: 'Product', links: [['In action', '#action'], ['How it works', '#how'], ['Skills', '#skills'], ['Integrations', '#stack'], ['Install', '#install']] },
+  { title: 'Product', links: [['In action', '#action'], ['How it works', '#how'], ['Skills', '#skills'], ['Integrations', '#stack'], ['Install', '#install'], ['Sample report', '/sample-report/']] },
   { title: 'Docs', links: [['Quickstart', '/docs/quickstart/'], ['Installation', '/docs/installation/'], ['Skills reference', '/docs/skills/'], ['Reading the reports', '/docs/reports/'], ['Playbooks', '/docs/playbooks/']] },
   { title: 'Community', links: [['GitHub', GITHUB], ['Issues', `${GITHUB}/issues`], ['Contributing', '/docs/contributing/'], ['Security policy', `${GITHUB}/blob/main/SECURITY.md`]] },
   { title: 'Project', links: [['Changelog', `${GITHUB}/blob/main/CHANGELOG.md`], ['Roadmap', `${GITHUB}/blob/main/ROADMAP.md`], ['Releases', `${GITHUB}/releases`], ['MIT License', `${GITHUB}/blob/main/LICENSE`]] },
@@ -278,7 +278,7 @@ const footCols: { title: string; links: [string, string][] }[] = [
           <a href="#how">How it works</a>
           <a href="#skills">Skills</a>
           <a href="#stack">Integrations</a>
-          <a href="#install">Install</a>
+          <a href="/sample-report/">Sample report</a>
           <a href="/docs/">Docs</a>
           <a href="#faq">FAQ</a>
           <a href={GITHUB} target="_blank" rel="noopener" class="nav-gh" aria-label="Star agent-audit-skills on GitHub">
@@ -308,7 +308,7 @@ const footCols: { title: string; links: [string, string][] }[] = [
             </p>
             <div class="hero-ctas fade-up" style="--d:650ms">
               <a href="#install" class="btn btn-primary">Install free <Icon name="arrow" /></a>
-              <a href="#how" class="btn btn-ghost"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1.2v9.6L10.4 6z" fill="currentColor"/></svg> See a skill run</a>
+              <a href="/sample-report/" class="btn btn-ghost"><Icon name="file" size={16} /> View a sample report</a>
             </div>
             <div class="checks fade-up" style="--d:800ms">
               <span><Icon name="check" size={14} /> Read-only by default</span>
@@ -736,7 +736,7 @@ const footCols: { title: string; links: [string, string][] }[] = [
             <div class="stat-cell"><b>{n}</b><span><Icon name={ic} size={13} /> {l}</span></div>
           ))}
         </div>
-        <div class="wrap proof-note"><p>The agent’s review covers what scanners can’t: authorization, races, payment logic, tenancy, accessibility and the data model. Run the full benchmark with <code>scripts/run_evals.py</code>.</p><a class="more-link" href="/docs/quality/">How quality is measured <Icon name="arrow" size={13} /></a></div>
+        <div class="wrap proof-note"><p>The agent’s review covers what scanners can’t: authorization, races, payment logic, tenancy, accessibility and the data model. Run the full benchmark with <code>scripts/run_evals.py</code>.</p><span class="proof-links"><a class="more-link" href="/sample-report/">See the report it writes <Icon name="arrow" size={13} /></a><a class="more-link" href="/docs/quality/">How quality is measured <Icon name="arrow" size={13} /></a></span></div>
       </section>
 
       <!-- INSTALL -->

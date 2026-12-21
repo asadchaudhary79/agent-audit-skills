@@ -562,3 +562,4 @@ h1, h2, h3, h4, p { margin: 0; }
 /* full-width bars, content kept to the frame */
 .foot-main, .foot-bottom { max-width: var(--frame); margin-left: auto; margin-right: auto; }
 .foot-marquee > * { min-width: 0; }
+.proof-links { display: flex; gap: 22px; flex-wrap: wrap; flex: none; }
