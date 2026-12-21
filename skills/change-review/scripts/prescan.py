@@ -58,6 +58,10 @@ def tool_semgrep(root: Path, raw: Path, cands: list) -> str:
     if not out.exists():
         return f"failed: {p.stderr.strip()[:200]}"
     data = json.loads(out.read_text(encoding="utf-8"))
+    for r in data.get("results", []):  # never keep matched source lines: they can contain secrets
+        (r.get("extra") or {}).pop("lines", None)
+        (r.get("extra") or {}).pop("fix", None)
+    out.write_text(json.dumps(data, indent=2), encoding="utf-8")
     for r in data.get("results", []):
         meta = (r.get("extra") or {}).get("metadata") or {}
         cands.append({"tool": "semgrep", "rule": r["check_id"].split(".")[-1], "path": r["path"],
