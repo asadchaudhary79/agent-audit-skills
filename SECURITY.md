@@ -29,4 +29,6 @@ steps to reproduce. Never include real secrets or private code.
 - Skills are report-only by default and treat every environment as production.
 - Skills never print secret values, never ask users to paste credentials into chat, and never pipe
   remote scripts into a shell.
-- Helper scripts are read-only and make no network calls.
+- Helper scripts are read-only and make no network calls by default. `prescan.py --allow-network` runs
+  dependency CVE scanners that send package names and versions (never code) to public databases,
+  only when the user agrees.

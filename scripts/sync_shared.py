@@ -29,6 +29,8 @@ COMMON = [
     ("scripts/findings_convert.py", "scripts/findings_convert.py"),
     ("scripts/verify_findings.py", "scripts/verify_findings.py"),
     ("scripts/recon.py", "scripts/recon.py"),
+    ("scripts/prescan.py", "scripts/prescan.py"),
+    ("semgrep/agent-audit.yml", "assets/semgrep/agent-audit.yml"),
 ]
 
 RECON = [("scripts/recon.sh", "scripts/recon.sh")]

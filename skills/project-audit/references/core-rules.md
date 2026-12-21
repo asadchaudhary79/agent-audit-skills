@@ -79,6 +79,18 @@ used at the top of your first message**. Do not stop to ask unless a decision is
 - If your agent can run sub-agents, you may split sections across them. Every finding must still meet
   the evidence rule, and you must de-duplicate before writing.
 
+- **Then prescan (tools first).** Run `python3 scripts/prescan.py . --out <OUTPUT_DIR>`. It runs
+  whatever is installed of Semgrep (this pack's local rules, offline), gitleaks (values redacted),
+  hadolint, zizmor and squawk, and writes `OUTPUT_DIR/prescan/candidates.json`. Dependency CVE
+  scanners (osv-scanner, npm audit, pip-audit) send package names and versions to public databases,
+  so add `--allow-network` only if the user agrees. If a tool is missing, you may install it locally
+  when that is quick (see the hints it prints); otherwise continue and list it under **Not tested**.
+- **Triage every candidate.** A candidate is a lead, not a finding. For each one, read the code and
+  either record a finding (cite the candidate ID in `refs`) or reject it with a one-line reason.
+  Put the triage table (`candidate | decision | finding ID or reason`) in your report. Then spend
+  your own reading time on what tools cannot see: authorization and ownership, idempotency and
+  races, business logic, data model.
+
 ## 3b. Verify before you report (mandatory)
 
 Before the final reply, run from the repository root:

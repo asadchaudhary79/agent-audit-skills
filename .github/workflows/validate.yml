@@ -32,6 +32,10 @@ jobs:
         run: python3 scripts/test_verify.py
       - name: Recon self-test
         run: python3 scripts/test_recon.py
+      - name: Install Semgrep (for rule tests; runs offline)
+        run: python3 -m pip install --disable-pip-version-check semgrep==1.190.0
+      - name: Prescan and Semgrep rule self-test
+        run: python3 scripts/test_prescan.py
       - name: Shell scripts parse
         run: |
           bash -n shared/scripts/recon.sh
