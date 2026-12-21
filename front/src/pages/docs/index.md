@@ -1,7 +1,7 @@
 ---
 layout: ../../layouts/DocsLayout.astro
 title: Agent Audit Skills documentation
-description: Twelve skills that turn your AI coding agent into a careful auditor of security, databases, payments and architecture, with reports you can hand to a client.
+description: Twenty skills that turn your AI coding agent into a careful auditor of security, APIs, databases, payments, tenancy, performance and accessibility, with fix plans and reports you can hand to a client.
 editPath: src/pages/docs/index.md
 ---
 

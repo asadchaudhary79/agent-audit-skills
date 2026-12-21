@@ -28,7 +28,7 @@ By default the reports go to `docs/audit/<YYYY-MM-DD>/` in the audited project. 
 | `08-security-audit.md` | `security-audit` | Security findings, route × guard matrix |
 | `08b-payments-and-idempotency.md` | `payment-idempotency-audit` | Payment flow matrix ✅ ⚠️ ❌ ❓, "Is idempotency implemented?" |
 | `09-secrets-and-env.md` | `security-audit` | Secret **names only**, never values; `.env.example` gaps |
-| `10-performance.md` | `code-quality-audit` | Performance findings, top 5 wins |
+| `10-performance.md` | `performance-audit` (full), `code-quality-audit` (short) | Hot paths, performance findings, top 5 wins |
 | `11-testing.md` | `code-quality-audit` | Test results, coverage, untested critical flows |
 | `12-devops-ci-observability.md` | `devops-audit` | CI, environments, containers, logging and monitoring |
 | `13-dependencies.md` | `dependency-audit` | Vulnerabilities, outdated packages, licences, upgrade plan |
@@ -37,6 +37,13 @@ By default the reports go to `docs/audit/<YYYY-MM-DD>/` in the audited project. 
 | `16-action-plan.md` | `project-audit` | Prioritised plan with effort and owner placeholders |
 | `17-onboarding-guide.md` | `project-audit`, `quick-project-scan` | How to run it locally, glossary, gotchas |
 | `18-client-production-readiness-report.md` | `client-readiness-report` | The client-facing report |
+| `19-threat-model.md` | `threat-model` | Assets, attackers, data-flow diagram with trust boundaries, STRIDE table, top risks |
+| `20-api-security.md` | `api-security-audit` | Operation inventory, OWASP API Top 10 results, shadow and zombie APIs |
+| `21-tenant-isolation.md` | `multi-tenant-isolation-audit` | Tenancy model, tenant-scope matrix, cross-tenant scenarios |
+| `22-agent-config.md` | `agent-config-audit` | Agent configs, capability matrix, hooks, MCP servers, hidden instructions |
+| `23-accessibility.md` | `accessibility-audit` | WCAG 2.2 AA summary table and per-flow results |
+| `24-remediation-plan.md` | `remediation-planner` | Ordered fix units, test first; `24-remediation-log.md` when fixing |
+| `25-proposal.md` | `audit-to-proposal` | Client-facing scope of work with phases, hours and acceptance criteria |
 | `change-review-<branch>.md` | `change-review` | Pre-merge review with a verdict |
 | `findings.json` | every skill | Canonical findings (see [Findings and severity](/docs/findings/)) |
 | `findings.csv` · `findings.sarif` | `findings_convert.py` | Spreadsheet import and GitHub code scanning |

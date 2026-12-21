@@ -1,12 +1,12 @@
 export const REPO = 'asadchaudhary79/agent-audit-skills';
 export const GITHUB = `https://github.com/${REPO}`;
 export const RAW = `https://raw.githubusercontent.com/${REPO}/main`;
-export const VERSION = '1.2.0';
+export const VERSION = '1.3.0';
 
 export type Skill = {
   name: string;
   icon: string;
-  group: 'Start here' | 'Deep audits' | 'Ship & report';
+  group: 'Start here' | 'Deep audits' | 'Ship & report' | 'Fix & sell';
   when: string;
   output: string;
   ask: string;
@@ -54,6 +54,30 @@ export const skills: Skill[] = [
     ask: 'Can users be charged twice? Check idempotency.',
   },
   {
+    name: 'api-security-audit',
+    icon: 'plug',
+    group: 'Deep audits',
+    when: 'OWASP API Top 10 on every REST, GraphQL and RPC operation: BOLA, mass assignment, limits.',
+    output: 'Operation inventory and API findings',
+    ask: 'Audit our API against the OWASP API Top 10.',
+  },
+  {
+    name: 'multi-tenant-isolation-audit',
+    icon: 'tenants',
+    group: 'Deep audits',
+    when: 'SaaS and B2B: can one customer or workspace ever see another one’s data?',
+    output: 'Tenant-scope matrix and staging tests',
+    ask: 'Can one customer see another customer’s data?',
+  },
+  {
+    name: 'threat-model',
+    icon: 'target',
+    group: 'Deep audits',
+    when: 'STRIDE threat model with a data-flow diagram and trust boundaries, backed by code.',
+    output: 'Data-flow diagram, STRIDE table, top risks',
+    ask: 'Build a STRIDE threat model for this app.',
+  },
+  {
     name: 'architecture-review',
     icon: 'map',
     group: 'Deep audits',
@@ -70,6 +94,22 @@ export const skills: Skill[] = [
     ask: 'Where is the tech debt? What should we refactor first?',
   },
   {
+    name: 'performance-audit',
+    icon: 'speed',
+    group: 'Deep audits',
+    when: 'N+1 queries, unbounded results, missing indexes, bundle size and rendering waterfalls.',
+    output: 'Hot paths and the top 5 wins',
+    ask: 'Why will this get slow as we grow?',
+  },
+  {
+    name: 'accessibility-audit',
+    icon: 'a11y',
+    group: 'Deep audits',
+    when: 'WCAG 2.2 AA from the code: labels, keyboard access, focus, contrast and ARIA.',
+    output: 'WCAG summary table and fixes',
+    ask: 'Run a WCAG 2.2 AA accessibility audit.',
+  },
+  {
     name: 'dependency-audit',
     icon: 'package',
     group: 'Deep audits',
@@ -84,6 +124,14 @@ export const skills: Skill[] = [
     when: 'CI/CD, Docker and IaC, environments, logging, monitoring and backups.',
     output: 'DevOps, CI and observability review',
     ask: 'Review our CI/CD and deployment setup.',
+  },
+  {
+    name: 'agent-config-audit',
+    icon: 'bot',
+    group: 'Deep audits',
+    when: 'Is the repo safe to open with an AI agent? Permissions, hooks, MCP servers, hidden instructions.',
+    output: 'Capability matrix and a safety verdict',
+    ask: 'Is this repo safe to open with Claude Code?',
   },
   {
     name: 'compliance-gap-audit',
@@ -108,6 +156,22 @@ export const skills: Skill[] = [
     when: 'A branch or pull request needs review before merge or deploy.',
     output: 'Change review with a merge verdict',
     ask: 'Review this PR against main before I merge.',
+  },
+  {
+    name: 'remediation-planner',
+    icon: 'wrench',
+    group: 'Fix & sell',
+    when: 'Turn findings into an ordered fix plan, or fix them one branch at a time with a test first.',
+    output: 'Remediation plan, fix branches on request',
+    ask: 'Plan the fixes from the audit. What do we fix first?',
+  },
+  {
+    name: 'audit-to-proposal',
+    icon: 'receipt',
+    group: 'Fix & sell',
+    when: 'Turn findings into a client proposal with phases, hours and acceptance criteria.',
+    output: 'Client-ready scope of work',
+    ask: 'Write a proposal from the audit at 60 USD per hour.',
   },
 ];
 
@@ -168,7 +232,7 @@ export const installTabs: InstallTab[] = [
   {
     id: 'quick',
     label: 'One command',
-    note: 'Installs all 12 skills for every agent it finds on your machine. Run it again to update.',
+    note: 'Installs all 20 skills for every agent it finds on your machine. Run it again to update.',
     blocks: [
       { title: 'macOS · Linux · WSL', lang: 'bash', code: `curl -fsSL ${RAW}/install.sh | bash` },
       { title: 'Windows PowerShell', lang: 'powershell', code: `irm ${RAW}/install.ps1 | iex` },
@@ -235,6 +299,9 @@ export const playbooks = [
   { title: 'Healthcare product', flow: ['security-audit', 'database-audit', 'compliance-gap-audit', 'client-readiness-report'] },
   { title: 'Every pull request', flow: ['change-review'] },
   { title: 'Planning a refactor', flow: ['architecture-review', 'code-quality-audit'] },
+  { title: 'SaaS before enterprise deals', flow: ['multi-tenant-isolation-audit', 'api-security-audit', 'threat-model'] },
+  { title: 'Opening a third-party repo', flow: ['agent-config-audit', 'dependency-audit'] },
+  { title: 'From findings to signed work', flow: ['remediation-planner', 'audit-to-proposal'] },
 ];
 
 export const reportTree = [
@@ -246,6 +313,10 @@ export const reportTree = [
   ['09-secrets-and-env.md', 'names only, never values'],
   ['16-action-plan.md', 'now · this week · backlog'],
   ['18-client-production-readiness-report.md', '🛑 ⚠️ ✅ go-live status'],
+  ['19-threat-model.md', 'STRIDE, data-flow diagram'],
+  ['21-tenant-isolation.md', 'tenant-scope matrix'],
+  ['24-remediation-plan.md', 'fix order, test first'],
+  ['25-proposal.md', 'phases, hours, sign-off'],
   ['findings.json', 'canonical, schema-validated'],
   ['findings.csv', 'Jira · Linear · Sheets'],
   ['findings.sarif', 'GitHub Security tab'],

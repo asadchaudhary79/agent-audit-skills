@@ -1,4 +1,57 @@
 {
+  "accessibility-audit": {
+    "description": "Accessibility audit of a web or mobile front end against WCAG 2.2 level AA, done from the source code — alt text, semantic landmarks and headings, form labels and errors, color contrast from design tokens, keyboard access for custom widgets, focus visibility and focus traps in modals, ARIA roles and states, status messages, target size, zoom and reflow, page language, reduced motion and React Native accessibility props — with optional local eslint-plugin-jsx-a11y and axe runs, a WCAG summary table and findings that cite the success criterion. Use when asked for an accessibility review, a11y audit, WCAG or ADA/EAA compliance check, screen reader or keyboard support review, or before a public launch or public-sector/enterprise sale.",
+    "files": [
+      "23-accessibility.md"
+    ],
+    "related": [
+      "code-quality-audit",
+      "client-readiness-report"
+    ],
+    "steps": [
+      "Map the UI stack and core flows",
+      "Run local lint or axe if available",
+      "Review shared components first",
+      "Check WCAG 2.2 AA principle by principle",
+      "Write the WCAG summary table"
+    ]
+  },
+  "agent-config-audit": {
+    "description": "Audits the AI coding-agent configuration committed to a repository — Claude Code settings and hooks, CLAUDE.md, AGENTS.md, GEMINI.md, Cursor rules, Copilot instructions, MCP server configs (.mcp.json, .cursor/mcp.json, .vscode/mcp.json), custom commands, skills and AI steps in CI — for over-broad auto-approved permissions, hooks that run remote code, secrets in MCP configs, unpinned MCP packages, prompt injection and hidden instructions, and unsafe agent workflows on untrusted pull requests. Use when asked to review agent or MCP configuration, \"is this repo safe to open with Claude Code / Cursor\", check .claude or .cursor folders, prompt-injection review of instruction files, or before adopting a third-party repo, skill pack or MCP server.",
+    "files": [
+      "22-agent-config.md"
+    ],
+    "related": [
+      "dependency-audit",
+      "devops-audit"
+    ],
+    "steps": [
+      "Inventory agent and MCP config files",
+      "Review auto-allowed permissions",
+      "Review hooks and automatic commands",
+      "Review MCP servers and secrets",
+      "Read instruction files for hidden prompts",
+      "Give a safety verdict"
+    ]
+  },
+  "api-security-audit": {
+    "description": "Read-only API security audit against the OWASP API Security Top 10 (2023) — builds an inventory of every REST, GraphQL, RPC, server-action and webhook operation, then checks object-level authorization (BOLA/IDOR), authentication, property-level authorization (excessive data exposure, mass assignment), resource limits and pagination, function-level authorization, sensitive business flows, SSRF, misconfiguration, shadow/zombie APIs and unsafe third-party API use, with evidence for every finding. Use when asked for an API security review, \"OWASP API Top 10\", \"check our endpoints\", GraphQL security, BOLA/IDOR check, rate limiting review, or before exposing a public or partner API.",
+    "files": [
+      "20-api-security.md"
+    ],
+    "related": [
+      "security-audit",
+      "threat-model"
+    ],
+    "steps": [
+      "Recon and prescan",
+      "Inventory every API operation",
+      "Check object-level authorization (BOLA) first",
+      "Work through OWASP API2–API10",
+      "Find shadow and zombie APIs",
+      "Rank and verify findings"
+    ]
+  },
   "architecture-review": {
     "description": "Maps and evaluates a codebase's tech stack (exact versions, outdated/EOL, duplicated tools), architecture (style, layers, boundaries, coupling, data flow, scalability limits) and code structure (folder layout, conventions, typing strictness), with Mermaid system/container/sequence/ER diagrams and a keep/change/risk verdict. Use when asked how a project is built, what technologies it uses, to explain or document the architecture, review the folder structure, or judge whether the codebase is a good foundation before adding features.",
     "files": [
@@ -17,6 +70,23 @@
       "Diagrams",
       "Code structure",
       "Verdict"
+    ]
+  },
+  "audit-to-proposal": {
+    "description": "Turns audit findings into a client-facing proposal / statement of work — groups findings into work packages by root cause, phases them as launch blockers (P0), hardening (P1) and improvements (P2/P3), estimates hours from effort with testing and contingency, adds timeline, assumptions, client responsibilities, out-of-scope items and acceptance criteria, and prices it only with the rate the user gives — written in plain business language with no secrets, file paths, code or exploit details. Use after an audit when asked for a proposal, SOW, quote, estimate, \"how much will it cost to fix\", scope of work, or a document to get client approval for remediation work.",
+    "files": [
+      "25-proposal.md"
+    ],
+    "related": [
+      "client-readiness-report",
+      "remediation-planner"
+    ],
+    "steps": [
+      "Select open findings",
+      "Group into work packages",
+      "Phase by client priority",
+      "Estimate hour ranges and cost",
+      "Write in plain language and run a safety pass"
     ]
   },
   "change-review": {
@@ -143,6 +213,23 @@
       "First-day guide"
     ]
   },
+  "multi-tenant-isolation-audit": {
+    "description": "Audits whether one tenant (organization, workspace, team, account — or user in single-tenant apps) can ever read or change another tenant's data — tenancy model, how the current tenant is resolved, tenant keys and composite constraints, row-level security policies, ORM global scopes and their bypasses, service-role clients, background jobs, caches, file storage paths, search and vector indexes, invites and membership removal — producing a tenant-scope matrix and evidence-backed findings with safe staging tests. Use for SaaS and B2B apps when asked about tenant isolation, data leakage between customers, \"can org A see org B\", workspace security, RLS review for multi-tenancy, or before onboarding enterprise customers.",
+    "files": [
+      "21-tenant-isolation.md"
+    ],
+    "related": [
+      "database-audit",
+      "api-security-audit"
+    ],
+    "steps": [
+      "Find the tenancy model",
+      "Trace how each request resolves the tenant",
+      "Build the tenant-scope matrix",
+      "Check caches, storage, search and jobs",
+      "Write two-tenant staging tests"
+    ]
+  },
   "payment-idempotency-audit": {
     "description": "Audits every payment and money flow for duplicate charges and double fulfilment — outbound idempotency keys to Stripe/PayPal/Paddle/Razorpay etc., inbound dedupe of double-clicks and retries, webhook event dedupe and ordering, exactly-once fulfilment, unique constraints, race conditions, server-side amounts, webhook signatures, refunds, payouts and subscriptions — and states per flow whether idempotency is implemented, implemented with issues, or missing. Use when the project takes payments, credits, wallets, refunds or payouts, or when asked \"is idempotency implemented\", \"can users be charged twice\", or for a payment/checkout/webhook review.",
     "files": [
@@ -158,6 +245,23 @@
       "Check idempotency, webhooks, races and constraints",
       "Check tests for duplicate charges",
       "Propose fixes"
+    ]
+  },
+  "performance-audit": {
+    "description": "Read-only performance audit of a codebase — hot user journeys, N+1 queries, unbounded result sets and missing pagination, missing or unusable indexes, offset pagination, connection pooling, sequential awaits, blocking work on the request path, caching, outbound timeouts, frontend bundle size and duplicate libraries, rendering waterfalls, images, fonts and third-party scripts, CDN and serverless cold starts — with measured or clearly estimated impact and a ranked list of the top wins. Use when the app is slow, before a launch or traffic spike, when asked for a performance review, \"why is this slow\", database query optimisation, Core Web Vitals, bundle size, or scalability check.",
+    "files": [
+      "10-performance.md"
+    ],
+    "related": [
+      "database-audit",
+      "code-quality-audit"
+    ],
+    "steps": [
+      "Pick the hot user journeys",
+      "Review database access (N+1, limits, indexes)",
+      "Review backend and frontend cost",
+      "Measure locally where safe",
+      "Rank the top 5 wins"
     ]
   },
   "project-audit": {
@@ -208,6 +312,24 @@
       "Recommend next audits"
     ]
   },
+  "remediation-planner": {
+    "description": "Turns audit findings (findings.json or findings.csv from any skill in this pack) into an ordered remediation plan — groups findings by root cause into fix units, orders them by rotate-now, P0–P3 priority, dependencies and effort, and gives each a failing test to write first, verification commands, risk and rollback — and, only when the user asks for fixes, implements them one finding per git branch with a test that fails before and passes after, never pushing or merging. Use after an audit when asked \"what should we fix first\", \"plan the fixes\", \"remediation plan\", \"fix SEC-003\", \"fix the P0s\", \"start fixing the audit findings\", or to turn a findings list into engineering work.",
+    "files": [
+      "24-remediation-plan.md",
+      "24-remediation-log.md (fix mode)"
+    ],
+    "related": [
+      "audit-to-proposal",
+      "change-review"
+    ],
+    "steps": [
+      "Load and re-verify findings",
+      "Group findings into fix units",
+      "Order by priority and dependencies",
+      "Plan a failing test for each fix",
+      "On request: fix one finding per branch"
+    ]
+  },
   "security-audit": {
     "description": "Authorized, read-only application security audit of a codebase — secrets and .env, authentication, sessions/JWT, authorization (IDOR, privilege escalation, route-by-route guard matrix), database RLS and storage, injection/XSS/SSRF, uploads, business logic, CORS/CSRF/headers, webhooks/cron, AI/LLM features, dependencies, infrastructure and privacy — with evidence-backed findings and fixes. Use when asked for a security audit, security review, pentest-style code review, \"is this app secure\", OWASP check, or pre-launch security check.",
     "files": [
@@ -227,6 +349,23 @@
       "Read-only live checks (only if allowed)",
       "Money flows",
       "List secrets to rotate now"
+    ]
+  },
+  "threat-model": {
+    "description": "Builds an evidence-based threat model of a codebase — assets, attackers, a Mermaid data-flow diagram with trust boundaries, STRIDE analysis per element and data flow (spoofing, tampering, repudiation, information disclosure, denial of service, elevation of privilege), business abuse cases, privacy threats and a ranked list of unmitigated risks with recommended controls, every mitigation backed by file:line evidence. Use when asked for a threat model, STRIDE analysis, data-flow diagram, \"what could go wrong\", attack surface review, security design review, or before launching a new feature, product or architecture change.",
+    "files": [
+      "19-threat-model.md"
+    ],
+    "related": [
+      "architecture-review",
+      "security-audit"
+    ],
+    "steps": [
+      "Scope, assets and attackers",
+      "Data-flow diagram with trust boundaries",
+      "STRIDE per element and flow",
+      "Abuse cases and privacy threats",
+      "Rank risks and recommend controls"
     ]
   }
 }
