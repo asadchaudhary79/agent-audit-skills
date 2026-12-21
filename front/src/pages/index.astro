@@ -8,14 +8,14 @@ import {
 
 const title = 'Agent Audit Skills: open-source audit skills for AI coding agents';
 const description =
-  'Twelve open-source skills that turn Claude Code, Codex, Cursor and other AI agents into careful auditors of security, databases, payments and architecture. Scanners first, every finding verified against the code.';
+  'Twenty open-source skills that turn Claude Code, Codex, Cursor and other AI agents into careful auditors of security, APIs, databases, payments, tenancy, performance and accessibility. Scanners first, every finding verified against the code.';
 
 const headline: { t: string; hl?: boolean }[] = [
   { t: 'Audit' }, { t: 'any' }, { t: 'codebase' }, { t: 'for' },
   { t: 'security,', hl: true }, { t: 'database', hl: true }, { t: 'and' }, { t: 'payment', hl: true }, { t: 'bugs.' },
 ];
 
-const groups = ['All', 'Start here', 'Deep audits', 'Ship & report'] as const;
+const groups = ['All', 'Start here', 'Deep audits', 'Ship & report', 'Fix & sell'] as const;
 const count = (g: string) => (g === 'All' ? skills.length : skills.filter((s) => s.group === g).length);
 
 const prompts = [
@@ -105,7 +105,7 @@ const ghIcon = `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentCol
             ))}
           </h1>
           <p class="lede fade-up" style="--d:500ms">
-            Twelve open-source skills for Claude Code, Codex, Cursor and other AI agents. Scanners run first,
+            Twenty open-source skills for Claude Code, Codex, Cursor and other AI agents. Scanners run first,
             every finding is checked against the real code, and you get reports a client can read.
           </p>
           <div class="hero-ctas fade-up" style="--d:650ms">
@@ -422,9 +422,9 @@ const ghIcon = `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentCol
           <div class="head-split reveal">
             <div class="head" style="margin:0">
               <span class="eyebrow">The skills</span>
-              <h2 class="h2">Twelve skills,<br />one report folder</h2>
+              <h2 class="h2">Twenty skills,<br />one report folder</h2>
             </div>
-            <p class="sub">Your agent picks the right skill from what you ask, or you can name one. All of them write to the same folder and share finding IDs like <code>SEC-001</code> and <code>PAY-002</code>.</p>
+            <p class="sub">Your agent picks the right skill from what you ask, or you can name one. All of them write to the same folder and share finding IDs like <code>SEC-001</code>, <code>PAY-002</code> and <code>TEN-001</code>.</p>
           </div>
           <div class="filters reveal" role="group" aria-label="Filter skills">
             {groups.map((g, i) => (
@@ -564,22 +564,22 @@ const ghIcon = `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentCol
             </div>
           </div>
           <div class="stats reveal">
-            <div class="stat"><b>12</b><span>skills for 7+ agents</span></div>
+            <div class="stat"><b>20</b><span>skills for 7+ agents</span></div>
             <div class="stat"><b>28</b><span>local Semgrep rules, offline</span></div>
-            <div class="stat"><b>63</b><span>planted bugs across 3 fixture apps</span></div>
+            <div class="stat"><b>75</b><span>planted bugs across 3 fixture apps</span></div>
             <div class="stat"><b>0</b><span>false positives from tools on fixtures</span></div>
           </div>
           <div class="bench reveal">
             <table class="table">
               <thead><tr><th>Fixture</th><th>Stack</th><th>Found by scanners alone</th><th>False positives</th></tr></thead>
               <tbody>
-                <tr><td><code>vulnerable-shop</code></td><td>Next.js · Stripe · Postgres</td><td><span class="meter"><i style="--w:33%"></i></span>14 of 42</td><td>0</td></tr>
+                <tr><td><code>vulnerable-shop</code></td><td>Next.js · Stripe · Postgres</td><td><span class="meter"><i style="--w:28%"></i></span>15 of 54</td><td>0</td></tr>
                 <tr><td><code>express-mongo-api</code></td><td>Express 5 · MongoDB</td><td><span class="meter"><i style="--w:52%"></i></span>11 of 21</td><td>0</td></tr>
                 <tr><td><code>clean-shop</code></td><td>Fixed twin, latest versions</td><td>— nothing to find</td><td>0</td></tr>
               </tbody>
             </table>
           </div>
-          <p class="foot-note">The agent’s review covers what scanners can’t: authorization, races, payment logic and the data model. Run the full benchmark with <code>scripts/run_evals.py</code>.</p>
+          <p class="foot-note">The agent’s review covers what scanners can’t: authorization, races, payment logic, tenancy, accessibility and the data model. Run the full benchmark with <code>scripts/run_evals.py</code>.</p>
         </div>
       </section>
 

@@ -42,6 +42,9 @@ Severity follows a written rubric with calibration examples, **CVSS 4.0** vector
 | `ARCH-` | Architecture and stack | `DEP-` | Dependencies |
 | `QUAL-` | Code quality and debt | `DOC-` | Documentation |
 | `CMP-` | Compliance and privacy | `CHG-` | Change or PR review |
+| `API-` | API security (OWASP API Top 10) | `THR-` | Threat model (unmitigated threats) |
+| `TEN-` | Multi-tenant isolation | `AGT-` | AI agent configuration |
+| `A11Y-` | Accessibility (WCAG 2.2 AA) | | |
 
 IDs are shared across skills, so `SEC-003` means the same thing in every report.
 
