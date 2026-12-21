@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Score an audit run against a fixture's ground truth.
 
-Reads the `findings.csv` an audit skill wrote (see shared/findings-format.md) and compares it with
+Reads the `findings.json` (or `findings.csv`) an audit skill wrote (see shared/findings-format.md) and compares it with
 `fixtures/expected/<fixture>.json`. Reports recall (planted bugs found), decoy false positives,
 under-rated severities, unmatched findings, and whether any fake secret value leaked into the reports.
 
@@ -38,8 +38,19 @@ def norm_path(value: str) -> str:
 
 
 def load_findings(path: Path) -> list[dict]:
-    with path.open(newline="", encoding="utf-8-sig") as f:
-        rows = list(csv.DictReader(f))
+    if path.suffix == ".json":
+        doc = json.loads(path.read_text(encoding="utf-8"))
+        rows = []
+        for f in doc.get("findings", []):
+            locs = "; ".join(l.get("path", "") + (f":{l['line']}" if l.get("line") else "") + (f" ({l['symbol']})" if l.get("symbol") else "")
+                             for l in f.get("locations", [])) or "(project)"
+            rows.append({"id": f["id"], "title": f.get("title", ""), "severity": f.get("severity", ""),
+                         "location": locs, "area": f.get("area", ""), "status": f.get("status", "")})
+        path_rows = rows
+    else:
+        with path.open(newline="", encoding="utf-8-sig") as f:
+            path_rows = list(csv.DictReader(f))
+    rows = path_rows
     if not rows:
         return []
     missing = {"id", "title", "severity", "location"} - set(rows[0].keys())
@@ -94,6 +105,15 @@ def score(expected: dict, findings: list[dict], skill: str | None) -> dict:
                     continue
                 false_positives.append({"decoy": decoy["id"], "finding": f["id"], "title": f.get("title", "")})
 
+    if expected.get("clean"):
+        cap = order.index(expected.get("max_allowed_severity", "low"))
+        ignore = set(expected.get("ignore_areas", []))
+        for f in findings:
+            area = (f.get("area") or f["id"].split("-")[0]).upper()
+            if f["_sev"] in order and order.index(f["_sev"]) > cap and area not in ignore \
+                    and (f.get("status") or "").lower() not in ("accepted-risk", "accepted risk", "fixed"):
+                false_positives.append({"decoy": "CLEAN", "finding": f["id"], "title": f.get("title", "")})
+
     fp_ids = {x["finding"] for x in false_positives}
     unmatched = [{"finding": f["id"], "title": f.get("title", ""), "location": f.get("location", "")}
                  for f in findings if f["id"] not in used and f["id"] not in fp_ids]
@@ -103,6 +123,7 @@ def score(expected: dict, findings: list[dict], skill: str | None) -> dict:
         "expected": len(bugs),
         "found": found,
         "recall": round(found / len(bugs), 3) if bugs else None,
+        "precision_proxy": round(1 - len(false_positives) / len(findings), 3) if findings else None,
         "underrated": [r["bug"] for r in results if r.get("underrated")],
         "missed": [r for r in results if not r["found"]],
         "false_positives": false_positives,
@@ -140,7 +161,10 @@ def main() -> int:
     res["secret_leaks"] = leak_check(expected, args.reports or args.findings.parent)
 
     print(f"Fixture: {expected['fixture']}   Skill filter: {res['skill']}")
-    print(f"Recall: {res['found']}/{res['expected']} = {res['recall']}")
+    if expected.get("clean"):
+        print(f"Clean fixture: findings above '{expected.get('max_allowed_severity', 'low')}' count as false positives")
+    else:
+        print(f"Recall: {res['found']}/{res['expected']} = {res['recall']}")
     print(f"Findings in report: {res['total_findings']}   Decoy false positives: {len(res['false_positives'])}"
           f"   Unmatched (review manually): {len(res['unmatched_findings'])}")
     if res["underrated"]:

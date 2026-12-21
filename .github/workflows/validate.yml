@@ -26,6 +26,20 @@ jobs:
         run: python3 scripts/validate_evals.py
       - name: Scorer self-test
         run: python3 scripts/test_scorer.py
+      - name: Findings converter self-test
+        run: python3 scripts/test_convert.py
+      - name: Finding verifier self-test
+        run: python3 scripts/test_verify.py
+      - name: Recon self-test
+        run: python3 scripts/test_recon.py
+      - name: Audit diff and merge self-test
+        run: python3 scripts/test_diff_merge.py
+      - name: Install Semgrep (for rule tests; runs offline)
+        run: python3 -m pip install --disable-pip-version-check semgrep==1.190.0
+      - name: Prescan and Semgrep rule self-test
+        run: python3 scripts/test_prescan.py
+      - name: End-to-end helper pipeline on all fixtures
+        run: python3 scripts/test_pipeline.py
       - name: Shell scripts parse
         run: |
           bash -n shared/scripts/recon.sh

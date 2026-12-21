@@ -35,6 +35,17 @@ def main() -> int:
         }
         (Path(d) / "report.md").write_text("value whsec_fixture_placeholder leaked", encoding="utf-8")
         checks["secret leak detected"] = len(sf.leak_check(expected, Path(d))) == 1
+    clean = json.loads((ROOT / "fixtures/expected/clean-shop.json").read_text(encoding="utf-8"))
+    with tempfile.TemporaryDirectory() as d:
+        p = Path(d) / "findings.csv"
+        p.write_text("id,title,severity,confidence,area,effort,location,status,client_priority\n"
+                     "SEC-001,Missing rate limit on search,Medium,Possible,SEC,S,app/api/search/route.ts:5,Open,P2\n"
+                     "SEC-002,Consider adding Permissions-Policy header,Low,Confirmed in code,SEC,S,next.config.js:1,Open,P3\n"
+                     "DEP-001,New advisory for a dependency,High,Confirmed in code,DEP,S,package.json,Open,P1\n", encoding="utf-8")
+        res = sf.score(clean, sf.load_findings(p), None)
+        checks["clean fixture: only Medium+ non-DEP findings are false positives"] = [x["finding"] for x in res["false_positives"]] == ["SEC-001"]
+    ex = json.loads((ROOT / "fixtures/expected/express-mongo-api.json").read_text(encoding="utf-8"))
+    checks["express fixture ground truth loads"] = len(ex["bugs"]) == 21 and ex["decoys"]
     bad = [k for k, ok in checks.items() if not ok]
     for k, ok in checks.items():
         print(("✓ " if ok else "✗ ") + k)

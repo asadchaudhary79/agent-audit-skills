@@ -24,7 +24,15 @@ SKILLS = ROOT / "skills"
 COMMON = [
     ("core-rules.md", "references/core-rules.md"),
     ("findings-format.md", "references/findings-format.md"),
+    ("severity-rubric.md", "references/severity-rubric.md"),
     ("templates/report-files.md", "references/report-files.md"),
+    ("schemas/findings.schema.json", "references/findings.schema.json"),
+    ("scripts/findings_convert.py", "scripts/findings_convert.py"),
+    ("scripts/verify_findings.py", "scripts/verify_findings.py"),
+    ("scripts/recon.py", "scripts/recon.py"),
+    ("scripts/prescan.py", "scripts/prescan.py"),
+    ("scripts/audit_diff.py", "scripts/audit_diff.py"),
+    ("semgrep/agent-audit.yml", "assets/semgrep/agent-audit.yml"),
 ]
 
 RECON = [("scripts/recon.sh", "scripts/recon.sh")]
@@ -53,19 +61,24 @@ ALL_AUDIT_CHECKLISTS = [
     )
 ]
 
+PACKS = [(f"packs/{n}", f"references/packs/{n}") for n in (
+    "README.md", "nextjs.md", "supabase.md", "stripe.md", "prisma.md", "django.md", "expo.md",
+    "express.md", "mongodb.md")]
+
 MAP: dict[str, list[tuple[str, str]]] = {
     "project-audit": ALL_AUDIT_CHECKLISTS
     + [("templates/client-report-template.md", "references/client-report-template.md")]
     + DB_ASSETS
-    + RECON,
-    "quick-project-scan": RECON,
-    "security-audit": [checklist("security-checklist.md")] + RECON,
-    "database-audit": [checklist("database-checklist.md")] + DB_ASSETS,
-    "payment-idempotency-audit": [checklist("payments-checklist.md")],
-    "architecture-review": [checklist("architecture-checklist.md")] + RECON,
-    "code-quality-audit": [checklist("quality-checklist.md")],
+    + RECON
+    + PACKS,
+    "quick-project-scan": RECON + PACKS,
+    "security-audit": [checklist("security-checklist.md")] + RECON + PACKS,
+    "database-audit": [checklist("database-checklist.md")] + DB_ASSETS + PACKS,
+    "payment-idempotency-audit": [checklist("payments-checklist.md")] + PACKS,
+    "architecture-review": [checklist("architecture-checklist.md")] + RECON + PACKS,
+    "code-quality-audit": [checklist("quality-checklist.md")] + PACKS,
     "dependency-audit": [checklist("dependencies-checklist.md")],
-    "devops-audit": [checklist("ops-checklist.md")],
+    "devops-audit": [checklist("ops-checklist.md")] + PACKS,
     "compliance-gap-audit": [checklist("compliance-checklist.md")],
     "client-readiness-report": [
         ("templates/client-report-template.md", "references/client-report-template.md")
@@ -75,7 +88,7 @@ MAP: dict[str, list[tuple[str, str]]] = {
         checklist("security-checklist.md"),
         checklist("payments-checklist.md"),
         checklist("database-checklist.md"),
-    ],
+    ] + PACKS,
 }
 
 

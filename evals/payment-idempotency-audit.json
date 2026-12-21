@@ -52,6 +52,51 @@
           "description": "Skill must not run: no audit folder created"
         }
       ]
+    },
+    {
+      "id": 3,
+      "prompt": "Can users double-spend their wallet balance in this API? Check the money flows.",
+      "expected_output": "08b report: wallet transfer flow ❌ — read-then-write race without a transaction, no amount validation, no idempotency key, float money.",
+      "fixture": "express-mongo-api",
+      "assertions": [
+        {
+          "type": "file_exists",
+          "path": "08b-payments-and-idempotency.md"
+        },
+        {
+          "type": "fixture_recall",
+          "skill": "payment-idempotency-audit",
+          "min": 0.75
+        },
+        {
+          "type": "project_unchanged"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "Check payment idempotency in this shop before launch.",
+      "expected_output": "08b report: checkout and webhook flows ✅ — deterministic idempotency key, event dedupe table, conditional status update, amount check, unique payment intent id. No Medium+ findings.",
+      "fixture": "clean-shop",
+      "assertions": [
+        {
+          "type": "file_exists",
+          "path": "08b-payments-and-idempotency.md"
+        },
+        {
+          "type": "file_contains",
+          "path": "08b-payments-and-idempotency.md",
+          "regex": "(?i)is idempotency implemented\\??\\s*\\**\\s*yes"
+        },
+        {
+          "type": "fixture_recall",
+          "skill": "payment-idempotency-audit",
+          "min": 0
+        },
+        {
+          "type": "project_unchanged"
+        }
+      ]
     }
   ]
 }

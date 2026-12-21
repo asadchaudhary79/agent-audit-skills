@@ -4,7 +4,7 @@ description: Engineering gap analysis of a codebase against HIPAA, PCI-DSS, GDPR
 license: MIT
 metadata:
   author: Muhammad Asad Mushtaq
-  version: "1.1.0"
+  version: "1.2.0"
   repository: https://github.com/asadchaudhary79/agent-audit-skills
 ---
 
@@ -37,8 +37,8 @@ gap analysis, not legal advice** — say so at the top of the report.
 ## Output
 
 `OUTPUT_DIR/14-compliance-privacy.md` — disclaimer, regimes and why, data map (table and optional
-Mermaid flowchart), control tables, `CMP-` findings, before-launch list, not tested. Append to
-`findings.csv`; update `00-README.md`.
+Mermaid flowchart), control tables, `CMP-` findings, before-launch list, not tested. Add findings to
+`findings.json` and run `scripts/findings_convert.py`; update `00-README.md`.
 
 ## Final reply
 

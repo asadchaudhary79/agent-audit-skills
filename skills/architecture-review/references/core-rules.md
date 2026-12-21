@@ -62,6 +62,13 @@ used at the top of your first message**. Do not stop to ask unless a decision is
 
 ## 3. Working method
 
+- **Start with recon (cached).** Run `python3 scripts/recon.py . --out <OUTPUT_DIR>` from the repository
+  root. It writes `OUTPUT_DIR/recon.json` (stacks, manifests, entry points, env key names, payment
+  files, churn, markers) and reuses it if another skill already ran it on the same commit and
+  working tree. Read `recon.json` instead of re-scanning the repository. Use its `stacks` list to
+  decide which checklist sections and stack packs apply. If Python is unavailable, use
+  `bash scripts/recon.sh .` where the skill ships it.
+
 - Create `OUTPUT_DIR/AUDIT_PROGRESS.md` first: a checklist of the sections you will cover. Tick items as
   you finish. Write findings to their target file **immediately**; do not hold them in memory. If the
   session is interrupted, the next session resumes from `AUDIT_PROGRESS.md`.
@@ -72,6 +79,67 @@ used at the top of your first message**. Do not stop to ask unless a decision is
 - If your agent can run sub-agents, you may split sections across them. Every finding must still meet
   the evidence rule, and you must de-duplicate before writing.
 
+- **Load only what applies (checklist on demand).** Use `recon.json` to skip work that cannot apply,
+  and say so in one line (`N/A — no file uploads found: searched multer|formidable|upload|storage`):
+
+  | Section / pack | Load when |
+  |---|---|
+  | Security G (uploads) | upload libraries, `FormData`, storage buckets or `upload` routes exist |
+  | Security K (AI/LLM) | `ai-llm` in `stacks` |
+  | Security MB (mobile) | `expo` or `react-native` in `stacks` |
+  | Security E (DB/BaaS rules) | any database or `supabase`/`firebase` in `stacks` |
+  | Security J (webhooks/cron) | entry points contain `webhook`, `cron`, `jobs`, queue workers |
+  | Payments checklist | `payment_signal_files` is not empty |
+  | Stack packs (`references/packs/`) | the pack's stack is in `stacks` — see `packs/README.md` |
+
+  Everything else in a checklist is always covered. Never skip a section just to save time.
+ Run `python3 scripts/prescan.py . --out <OUTPUT_DIR>`. It runs
+  whatever is installed of Semgrep (this pack's local rules, offline), gitleaks (values redacted),
+  hadolint, zizmor and squawk, and writes `OUTPUT_DIR/prescan/candidates.json`. Dependency CVE
+  scanners (osv-scanner, npm audit, pip-audit) send package names and versions to public databases,
+  so add `--allow-network` only if the user agrees. If a tool is missing, you may install it locally
+  when that is quick (see the hints it prints); otherwise continue and list it under **Not tested**.
+- **Triage every candidate.** A candidate is a lead, not a finding. For each one, read the code and
+  either record a finding (cite the candidate ID in `refs`) or reject it with a one-line reason.
+  Put the triage table (`candidate | decision | finding ID or reason`) in your report. Then spend
+  your own reading time on what tools cannot see: authorization and ownership, idempotency and
+  races, business logic, data model.
+
+- **Severity and false positives.** Rate every finding with `references/severity-rubric.md` (questions,
+  calibration examples, CVSS 4.0, OWASP Top 10:2025 + CWE). Run the **false-positive gate** in that
+  file for every Medium-or-higher finding and record the result in `refutation`. Respect accepted
+  risks in `.audit-ignore.yml`; never add entries yourself.
+
+## 3b. Verify before you report (mandatory)
+
+Before the final reply, run from the repository root:
+
+```bash
+python3 scripts/verify_findings.py <OUTPUT_DIR> --root .
+python3 scripts/findings_convert.py <OUTPUT_DIR>
+```
+
+`verify_findings.py` checks every finding's file, line and `evidence.snippet` against the real code
+and flags evidence that looks like a secret. For each failure: open the file, correct the location
+or snippet and run it again, or leave the finding as `needs-verification` and explain why in the
+report. Never report a `file:line` you have not opened yourself. Mention the verification counts in
+your final reply.
+
+## 3c. Re-audits (incremental mode)
+
+If an earlier audit folder exists (e.g. `docs/audit/<older-date>/findings.json`) or the user asks to
+"re-audit", "check what changed" or "verify fixes":
+
+1. `python3 scripts/audit_diff.py --changed-since <OLD_OUTPUT_DIR>` lists files changed since that
+   audit's commit and the old open findings in them.
+2. Audit the changed files fully. For old findings in unchanged files, copy them into the new
+   `findings.json` and run `verify_findings.py`; re-read the code only where verification fails.
+3. After writing findings: `python3 scripts/audit_diff.py <OLD_OUTPUT_DIR> <NEW_OUTPUT_DIR>` writes
+   `audit-diff.md` (Fixed / Still open / New / Regressed / Accepted). Link it from `00-README.md`.
+
+Fingerprints ignore line numbers, so moved code is still matched. Say in the report that unchanged
+files were verified rather than fully re-reviewed.
+
 ## 4. Composing with other skills
 
 All skills in this pack write into the same `OUTPUT_DIR` with fixed file names and shared finding IDs,
@@ -79,15 +147,16 @@ so they can run in any order or separately.
 
 - If a target file already exists (from an earlier skill run), **update it**: merge by finding ID,
   keep existing findings, update their Status, add new ones. Do not overwrite another skill's sections.
-- Always append your findings to `OUTPUT_DIR/findings.csv` (create it with the header if missing, see
-  `findings-format.md`). One row per finding ID; update the row if the ID exists.
+- Always write your findings to `OUTPUT_DIR/findings.json` (schema in `findings.schema.json`, rules in
+  `findings-format.md`), merging by ID, then run `python3 scripts/findings_convert.py <OUTPUT_DIR>` to
+  regenerate `findings.csv` and `findings.sarif`.
 - Update `OUTPUT_DIR/00-README.md` index (create a minimal one if missing) with a link to your file and
   your severity counts.
 
 ## 5. Final chat reply (every skill)
 
 After writing files, reply in `REPORT_LANGUAGE` with:
-1. Files written (paths).
+1. Files written (paths) and the `verify_findings.py` result (verified / failed counts).
 2. Severity counts and the overall verdict for your area.
 3. Top 5 findings, one line each (ID, severity, title).
 4. Actions the user must take now (rotate a key, apply a migration, run a staging test, answer a

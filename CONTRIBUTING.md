@@ -20,7 +20,7 @@ Thanks for helping improve these audit skills.
    python3 scripts/sync_shared.py
    python3 scripts/validate.py
    python3 scripts/validate_evals.py
-   python3 scripts/test_scorer.py
+   for t in scripts/test_*.py; do python3 "$t"; done
    bash -n shared/scripts/recon.sh
    ```
 4. Run the skill's evals (`python3 scripts/run_evals.py --skill <name> --mode both`) or at least run
@@ -29,6 +29,12 @@ Thanks for helping improve these audit skills.
 5. New planted bug in the fixture? Add it to `fixtures/expected/vulnerable-shop.json` with its files,
    patterns, minimum severity and the skills that should find it.
 6. Update `CHANGELOG.md` and bump versions.
+
+## Adding a Semgrep rule
+
+Add it to `shared/semgrep/agent-audit.yml` with `metadata.area`, `cwe` and `owasp`. It must find a
+planted bug in a fixture (add one if needed, with ground truth) and must produce **zero** hits on
+`fixtures/clean-shop`. Extend `scripts/test_prescan.py` with the expected hit.
 
 ## Reporting problems
 

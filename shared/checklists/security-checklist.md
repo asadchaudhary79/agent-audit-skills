@@ -1,7 +1,8 @@
 # Security Checklist
 
 Test **every** item. Record a finding, `checked — OK` (one line), or `N/A — <reason>`.
-Phase 0 (attack surface inventory) must be complete before section AZ.
+Phase 0 (attack surface inventory) must be complete before section AZ. Sections G, K, MB, E and J
+follow the "load only what applies" table in `core-rules.md`; also load the matching stack packs.
 
 ## Phase 0 — Attack surface inventory
 
@@ -118,6 +119,21 @@ Phase 0 (attack surface inventory) must be complete before section AZ.
 - **H3** Workflow skipping (step 3 without step 2, approve own request, mark own job paid).
 - **H4** Coupon/referral/promo/trial abuse.
 - **H5** On-demand email/SMS/call/AI requests without cost limits.
+
+## X. Exceptional conditions (OWASP A10:2025)
+
+- **X1** Fail-open on error: auth/permission/payment checks inside `try` blocks whose `catch` lets the
+  request continue, returns 200, or defaults to "allowed".
+- **X2** Swallowed errors: empty `catch`, `catch { return null }`, `.catch(() => {})`, Python
+  `except: pass` — especially in webhooks, payments, auth and data writes.
+- **X3** Partial failure: multi-step writes that are not rolled back when a later step fails
+  (charge succeeded but order not saved, credits granted twice after a retry).
+- **X4** Error responses: stack traces, SQL errors, internal paths or provider error bodies returned
+  to clients; different errors that reveal whether a record exists.
+- **X5** Resource exhaustion on error paths: unbounded retries, retry without backoff, missing
+  timeouts on outbound calls, unhandled promise rejections that crash the process.
+- **X6** Webhook/queue semantics: handlers that return 2xx after failing (event lost) or 5xx after
+  succeeding (duplicate processing).
 
 ## I. API & transport
 

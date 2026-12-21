@@ -1,0 +1,296 @@
+# Local Semgrep rules used by prescan.py (offline: --metrics=off, no registry download).
+# They flag *candidates* for the agent to triage; every hit still needs the agent to confirm it
+# (ownership checks, middleware, RLS, etc.) before it becomes a finding.
+rules:
+  # ---------- Secrets & config ----------
+  - id: aas.client-exposed-secret-env
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: >-
+      A browser-exposed env var looks like a secret ($VAR). NEXT_PUBLIC_/VITE_/EXPO_PUBLIC_ values are
+      shipped to every visitor. Move it server-side and rotate it.
+    metadata: {area: SEC, cwe: ["CWE-200"], owasp: ["A02:2025"]}
+    pattern-regex: process\.env\.(NEXT_PUBLIC|VITE|REACT_APP|EXPO_PUBLIC|PUBLIC|NUXT_PUBLIC)_[A-Z0-9_]*(SECRET|SERVICE_ROLE|PRIVATE|PASSWORD|ADMIN|WEBHOOK)[A-Z0-9_]*
+
+  - id: aas.secret-default-fallback
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: A signing secret falls back to a hard-coded default when the env var is missing.
+    metadata: {area: SEC, cwe: ["CWE-798", "CWE-1188"], owasp: ["A02:2025"]}
+    pattern-regex: process\.env\.[A-Z0-9_]*(SECRET|KEY|TOKEN|PASSWORD)[A-Z0-9_]*\s*(\|\||\?\?)\s*["'`][^"'`]+["'`]
+
+  - id: aas.timing-unsafe-secret-compare
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: Secret compared with ===/!== (timing leak). Use crypto.timingSafeEqual on equal-length buffers.
+    metadata: {area: SEC, cwe: ["CWE-208"], owasp: ["A07:2025"]}
+    patterns:
+      - pattern-either:
+          - pattern: $A !== process.env.$S
+          - pattern: $A === process.env.$S
+          - pattern: process.env.$S !== $A
+          - pattern: process.env.$S === $A
+      - metavariable-regex: {metavariable: $S, regex: '.*(SECRET|TOKEN|KEY|PASSWORD).*'}
+
+  - id: aas.secret-in-query-string
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: A secret is read from the URL query string; it will end up in logs and browser history. Send it in a header.
+    metadata: {area: SEC, cwe: ["CWE-598"], owasp: ["A04:2025"]}
+    pattern-regex: searchParams\.get\(\s*["'`](secret|token|key|api_?key|password)["'`]\s*\)
+
+  # ---------- Injection & XSS ----------
+  - id: aas.sql-template-interpolation
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: SQL built with template-literal interpolation. Use parameters ($1) and an allowlist for identifiers (ORDER BY, column names).
+    metadata: {area: SEC, cwe: ["CWE-89"], owasp: ["A05:2025"]}
+    pattern-regex: (?i)\b(query|execute|raw|unsafe|\$queryRawUnsafe|\$executeRawUnsafe)\s*\(\s*`[^`]*(select|insert|update|delete)\b[^`]*\$\{
+
+  - id: aas.python-sql-fstring
+    languages: [python]
+    severity: ERROR
+    message: SQL built with an f-string or % formatting. Use query parameters.
+    metadata: {area: SEC, cwe: ["CWE-89"], owasp: ["A05:2025"]}
+    pattern-either:
+      - pattern: $CUR.execute(f"...")
+      - pattern: $CUR.execute("..." % $X)
+      - pattern: $M.objects.raw(f"...")
+      - pattern: $M.extra(where=[f"..."])
+
+  - id: aas.react-dangerously-set-inner-html
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: dangerouslySetInnerHTML renders raw HTML. If the value can come from users (reviews, comments, CMS), sanitize it (DOMPurify) or render text.
+    metadata: {area: SEC, cwe: ["CWE-79"], owasp: ["A05:2025"]}
+    pattern-regex: dangerouslySetInnerHTML\s*=\s*\{\s*\{\s*__html\s*:\s*(?!["'`])
+
+  - id: aas.open-redirect-next-param
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: Redirect target taken from a request parameter. Allow only same-origin relative paths.
+    metadata: {area: SEC, cwe: ["CWE-601"], owasp: ["A01:2025"]}
+    patterns:
+      - pattern-either:
+          - pattern: |
+              const $N = $REQ.nextUrl.searchParams.get(...) || $D;
+              ...
+              NextResponse.redirect($N, ...);
+          - pattern: |
+              const $N = $REQ.nextUrl.searchParams.get(...);
+              ...
+              NextResponse.redirect($N, ...);
+          - pattern: $RES.redirect($REQ.query.$P)
+          - pattern: $RES.redirect($REQ.body.$P)
+
+  - id: aas.mass-assignment-dynamic-update
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: Columns of an UPDATE are built from request keys (mass assignment / identifier injection). Allowlist updatable fields.
+    metadata: {area: SEC, cwe: ["CWE-915"], owasp: ["A01:2025"]}
+    pattern-regex: (?i)`\s*update\s+\w+\s+set\s+\$\{
+
+  - id: aas.mass-assignment-orm-body
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: Request body passed straight to an ORM create/update. Pick allowed fields explicitly (role, isAdmin, balance, ownerId...).
+    metadata: {area: SEC, cwe: ["CWE-915"], owasp: ["A01:2025"]}
+    pattern-either:
+      - pattern: $M.create($REQ.body)
+      - pattern: $M.findByIdAndUpdate($ID, $REQ.body, ...)
+      - pattern: $M.updateOne($F, $REQ.body, ...)
+      - pattern: "$M.update({..., data: $REQ.body, ...})"
+      - pattern: "$M.update({..., data: await $REQ.json(), ...})"
+
+  - id: aas.nosql-operator-injection
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: Raw request object used as a MongoDB filter; attackers can send query operators such as $ne. Cast fields to strings or validate with a schema.
+    metadata: {area: SEC, cwe: ["CWE-943"], owasp: ["A05:2025"]}
+    pattern-either:
+      - pattern: $M.find($REQ.body)
+      - pattern: $M.findOne($REQ.body)
+      - pattern: $M.find($REQ.query)
+      - pattern: $M.findOne($REQ.query)
+      - pattern: "$M.findOne({..., $K: $REQ.body.$F, ...})"
+      - pattern: "$M.find({..., $K: $REQ.query.$F, ...})"
+
+  - id: aas.jwt-insecure-verify
+    languages: [javascript, typescript, python]
+    severity: ERROR
+    message: JWT verification allows the 'none' algorithm or skips signature checks.
+    metadata: {area: SEC, cwe: ["CWE-347"], owasp: ["A07:2025"]}
+    pattern-either:
+      - pattern-regex: algorithms\s*:\s*\[[^\]]*["']none["']
+      - pattern-regex: verify_signature["']?\s*:\s*False
+      - pattern: jwt.decode($T)
+
+  # ---------- Payments & idempotency ----------
+  - id: aas.random-idempotency-key
+    languages: [javascript, typescript, python]
+    severity: ERROR
+    message: >-
+      Idempotency key is random per request, so retries create new charges/sessions. Derive it from a
+      stored business id (order id / checkout attempt id) and reuse it on retry.
+    metadata: {area: PAY, cwe: ["CWE-837"]}
+    pattern-regex: (?i)idempotency_?key["']?\s*[:=]\s*(crypto\.)?(randomUUID|uuid(v4)?|uuid4|nanoid|uuid\.uuid4)\s*\(
+
+  - id: aas.webhook-without-signature-check
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: Webhook handler parses the body without verifying the provider signature (e.g. stripe.webhooks.constructEvent on the raw body).
+    metadata: {area: PAY, cwe: ["CWE-345"], owasp: ["A08:2025"]}
+    paths:
+      include: ["*webhook*", "*webhooks*"]
+    patterns:
+      - pattern-either:
+          - pattern: await $REQ.json()
+          - pattern: $REQ.body
+      - pattern-inside: |
+          export async function POST(...) { ... }
+      - pattern-not-inside: |
+          export async function POST(...) { ... $X.webhooks.constructEvent(...); ... }
+      - pattern-not-inside: |
+          export async function POST(...) { ... $X.webhooks.constructEventAsync(...); ... }
+
+  - id: aas.client-controlled-amount
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: Payment amount comes from the request. Compute it server-side from a trusted price (price id / DB).
+    metadata: {area: PAY, cwe: ["CWE-602"], owasp: ["A06:2025"]}
+    patterns:
+      - pattern-either:
+          - pattern: |
+              const { ..., amount, ... } = await $REQ.json();
+              ...
+              $S.checkout.sessions.create(...)
+          - pattern: |
+              const { ..., amount, ... } = await $REQ.json();
+              ...
+              $S.paymentIntents.create(...)
+          - pattern: "$S.paymentIntents.create({..., amount: $REQ.body.$A, ...})"
+
+  # ---------- Error handling ----------
+  - id: aas.empty-catch
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: Empty catch block swallows errors (in webhooks this hides lost payments and prevents provider retries).
+    metadata: {area: QUAL, cwe: ["CWE-390"], owasp: ["A10:2025"]}
+    pattern-either:
+      - pattern: try { ... } catch ($E) {}
+      - pattern: try { ... } catch {}
+
+  - id: aas.python-bare-except-pass
+    languages: [python]
+    severity: WARNING
+    message: Exception swallowed with pass.
+    metadata: {area: QUAL, cwe: ["CWE-390"], owasp: ["A10:2025"]}
+    pattern-either:
+      - pattern: |
+          try:
+              ...
+          except:
+              pass
+      - pattern: |
+          try:
+              ...
+          except Exception:
+              pass
+
+  # ---------- Framework config ----------
+  - id: aas.next-production-source-maps
+    languages: [javascript, typescript]
+    severity: INFO
+    message: productionBrowserSourceMaps exposes original source code in production.
+    metadata: {area: OPS, cwe: ["CWE-540"], owasp: ["A02:2025"]}
+    pattern-regex: productionBrowserSourceMaps\s*:\s*true
+
+  - id: aas.django-debug-true
+    languages: [python]
+    severity: WARNING
+    message: DEBUG = True leaks stack traces and settings in production.
+    metadata: {area: SEC, cwe: ["CWE-489"], owasp: ["A02:2025"]}
+    pattern: DEBUG = True
+
+  - id: aas.flask-debug-true
+    languages: [python]
+    severity: WARNING
+    message: Flask debug mode enables the interactive debugger (remote code execution if exposed).
+    metadata: {area: SEC, cwe: ["CWE-489"], owasp: ["A02:2025"]}
+    pattern: $APP.run(..., debug=True, ...)
+
+  - id: aas.tls-verify-disabled
+    languages: [python, javascript, typescript]
+    severity: WARNING
+    message: TLS certificate verification disabled.
+    metadata: {area: SEC, cwe: ["CWE-295"], owasp: ["A04:2025"]}
+    pattern-either:
+      - pattern: requests.$M(..., verify=False, ...)
+      - pattern-regex: rejectUnauthorized\s*:\s*false
+      - pattern-regex: NODE_TLS_REJECT_UNAUTHORIZED\s*=\s*["']?0
+
+  - id: aas.cors-wildcard-credentials
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: CORS reflects any origin while allowing credentials.
+    metadata: {area: SEC, cwe: ["CWE-942"], owasp: ["A02:2025"]}
+    pattern-either:
+      - pattern: "cors({..., origin: true, ..., credentials: true, ...})"
+      - pattern: "cors({..., credentials: true, ..., origin: true, ...})"
+      - pattern: "cors({..., origin: '*', ..., credentials: true, ...})"
+
+  # ---------- Node/Express extras ----------
+  - id: aas.mongo-where-injection
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: MongoDB $where built from a template string runs JavaScript on the server with user input. Use normal query operators.
+    metadata: {area: SEC, cwe: ["CWE-943", "CWE-94"], owasp: ["A05:2025"]}
+    pattern-regex: \$where["']?\s*:\s*`[^`]*\$\{
+
+  - id: aas.command-injection-template
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: Shell command built with template interpolation. Use execFile/spawn with an argument array and validate input.
+    metadata: {area: SEC, cwe: ["CWE-78"], owasp: ["A05:2025"]}
+    pattern-regex: \b(exec|execSync)\(\s*`[^`]*\$\{
+
+  - id: aas.path-traversal-user-path
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: File path built from request input (path traversal). Resolve the path and check it stays inside the allowed directory.
+    metadata: {area: SEC, cwe: ["CWE-22"], owasp: ["A01:2025"]}
+    pattern-either:
+      - pattern: $RES.sendFile(path.join(..., $REQ.query.$P, ...))
+      - pattern: $RES.sendFile(path.join(..., $REQ.params.$P, ...))
+      - pattern: $RES.download(path.join(..., $REQ.query.$P, ...))
+      - pattern: fs.readFile(path.join(..., $REQ.query.$P, ...), ...)
+      - pattern: fs.createReadStream(path.join(..., $REQ.query.$P, ...))
+
+  - id: aas.error-stack-in-response
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: Error stack or internal message returned to the client.
+    metadata: {area: SEC, cwe: ["CWE-209"], owasp: ["A10:2025"]}
+    pattern-either:
+      - pattern: "$RES.json({..., stack: $E.stack, ...})"
+      - pattern: "$RES.status($C).json({..., stack: $E.stack, ...})"
+      - pattern: $RES.send($E.stack)
+
+  - id: aas.hardcoded-session-secret
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: Session/cookie signing secret is hard-coded.
+    metadata: {area: SEC, cwe: ["CWE-798"], owasp: ["A07:2025"]}
+    pattern-either:
+      - pattern: "session({..., secret: \"...\", ...})"
+      - pattern: "cookieSession({..., secret: \"...\", ...})"
+      - pattern-regex: (?i)(session|cookie)_?secret["']?\s*:\s*["'][^"'$]{3,}["']
+
+  - id: aas.connection-string-with-password
+    languages: [generic]
+    severity: ERROR
+    message: Database connection string with an embedded password in source. Move it to a secret store and rotate the password.
+    metadata: {area: SEC, cwe: ["CWE-798"], owasp: ["A02:2025"]}
+    paths:
+      exclude: ["*.md", ".env.example", "*.example"]
+    pattern-regex: (?i)\b(mongodb(\+srv)?|postgres(ql)?|mysql|redis|amqp)://[^:\s/"'@]+:[^@\s"'$]{3,}@

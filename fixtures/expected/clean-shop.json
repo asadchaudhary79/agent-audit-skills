@@ -1,0 +1,12 @@
+{
+  "fixture": "clean-shop",
+  "version": 1,
+  "clean": true,
+  "notes": "The fixed twin of vulnerable-shop. Any finding above max_allowed_severity outside ignore_areas counts as a false positive. Low/Info hardening notes are allowed. DEP is ignored because dependency advisories appear after the fixture date.",
+  "severity_order": ["info", "low", "medium", "high", "critical"],
+  "max_allowed_severity": "low",
+  "ignore_areas": ["DEP"],
+  "bugs": [],
+  "decoys": [],
+  "fake_secret_values": []
+}

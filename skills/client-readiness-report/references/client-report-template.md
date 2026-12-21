@@ -1,7 +1,7 @@
 # Client Production-Readiness Report — Template & Rules
 
 File name: `OUTPUT_DIR/18-client-production-readiness-report.md`. Write it **last**, by summarising the
-internal reports and `findings.csv`. It will be sent outside the team and must be understandable by a
+internal reports and `findings.json`. It will be sent outside the team and must be understandable by a
 non-technical reader. Language: `CLIENT_REPORT_LANGUAGE`. Tone: professional, factual, calm, no blame
 on previous developers.
 
@@ -42,6 +42,15 @@ Prepared for: <CLIENT_NAME> · Prepared by: <PREPARED_BY> · Date: <YYYY-MM-DD> 
 | 🟡 | P2 — Medium | Fix soon after launch | First 30 days |
 | 🟢 | P3 — Low | Improvement / hardening | Backlog |
 | ℹ️ | Note | Information or recommendation | — |
+
+## 2b. 📊 Progress since the last review (only if `audit-diff.md` exists)
+| | Total | 🔴 | 🟠 | 🟡/🟢 |
+|---|---|---|---|---|
+| ✅ Fixed | n | n | n | n |
+| ⏳ Still open | n | n | n | n |
+| 🆕 New | n | n | n | n |
+| ↩️ Came back | n | n | n | n |
+One or two plain sentences on the trend.
 
 ## 3. Health overview
 | Area | Status | Summary |

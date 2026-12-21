@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/asadchaudhary79/agent-audit-skills/shared/schemas/findings.schema.json",
+  "title": "Agent Audit Skills findings",
+  "description": "Canonical machine-readable findings written to OUTPUT_DIR/findings.json. findings.csv and findings.sarif are generated from it with scripts/findings_convert.py.",
+  "type": "object",
+  "required": ["schema_version", "project", "generated_at", "findings"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "project": {
+      "type": "object",
+      "required": ["name"],
+      "properties": {
+        "name": {"type": "string"},
+        "commit": {"type": "string"},
+        "branch": {"type": "string"}
+      }
+    },
+    "generated_at": {"type": "string", "description": "ISO 8601 date-time"},
+    "generated_by": {"type": "array", "items": {"type": "string"}, "description": "Skills that contributed, e.g. security-audit@1.2.0"},
+    "findings": {"type": "array", "items": {"$ref": "#/$defs/finding"}}
+  },
+  "$defs": {
+    "finding": {
+      "type": "object",
+      "required": ["id", "title", "severity", "confidence", "area", "status", "locations"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^(SEC|PAY|DATA|ARCH|QUAL|PERF|TEST|OPS|DEP|DOC|CMP|CHG)-[0-9]{3,}$"},
+        "title": {"type": "string", "maxLength": 160},
+        "severity": {"enum": ["critical", "high", "medium", "low", "info"]},
+        "confidence": {"enum": ["confirmed-live", "confirmed-code", "possible"]},
+        "area": {"enum": ["SEC", "PAY", "DATA", "ARCH", "QUAL", "PERF", "TEST", "OPS", "DEP", "DOC", "CMP", "CHG"]},
+        "effort": {"enum": ["S", "M", "L", "XL"]},
+        "status": {"enum": ["open", "fixed", "accepted-risk", "needs-verification", "wont-fix"]},
+        "client_priority": {"enum": ["P0", "P1", "P2", "P3", "Note"]},
+        "locations": {
+          "type": "array",
+          "description": "Where the problem is. Use path relative to the repository root. An empty array is allowed only for project-wide findings (e.g. 'no tests').",
+          "items": {
+            "type": "object",
+            "required": ["path"],
+            "properties": {
+              "path": {"type": "string"},
+              "line": {"type": "integer", "minimum": 1},
+              "end_line": {"type": "integer", "minimum": 1},
+              "symbol": {"type": "string", "description": "Route, table, column, config key or function name"}
+            }
+          }
+        },
+        "evidence": {
+          "type": "object",
+          "properties": {
+            "snippet": {"type": "string", "description": "Exact code copied from the location (<= 10 lines). Never a secret value."},
+            "command": {"type": "string", "description": "Read-only command whose output proves the finding"},
+            "output": {"type": "string", "description": "Relevant command output (secrets masked)"}
+          }
+        },
+        "description": {"type": "string"},
+        "impact": {"type": "string"},
+        "fix": {"type": "string"},
+        "standards": {
+          "type": "object",
+          "properties": {
+            "cwe": {"type": "array", "items": {"type": "string", "pattern": "^CWE-[0-9]+$"}},
+            "owasp_top10_2025": {"type": "array", "items": {"type": "string", "pattern": "^A(0[1-9]|10):2025$"}},
+            "asvs_5": {"type": "array", "items": {"type": "string", "description": "e.g. v5.0.0-6.2.1"}},
+            "cvss_4_vector": {"type": "string", "pattern": "^CVSS:4\\.0/"},
+            "cvss_4_score": {"type": "number", "minimum": 0, "maximum": 10}
+          }
+        },
+        "refutation": {
+          "type": "object",
+          "description": "Result of the false-positive gate (see core rules).",
+          "properties": {
+            "attempted": {"type": "boolean"},
+            "checked": {"type": "array", "items": {"type": "string"}, "description": "Mitigations looked for, e.g. 'middleware.ts auth matcher', 'RLS policy on orders'"},
+            "result": {"enum": ["stands", "downgraded", "refuted"]}
+          }
+        },
+        "verification": {
+          "type": "object",
+          "description": "Filled in by verify_findings.py. Do not write by hand.",
+          "properties": {
+            "status": {"enum": ["verified", "location-missing", "line-out-of-range", "snippet-mismatch", "not-checked"]},
+            "detail": {"type": "string"}
+          }
+        },
+        "fingerprint": {"type": "string", "description": "Stable hash of area+path+symbol+title words; used to match findings across audits. Filled in by findings_convert.py if missing."},
+        "suppressed": {"type": "object", "properties": {"reason": {"type": "string"}, "owner": {"type": "string"}, "expires": {"type": "string"}}},
+        "first_seen": {"type": "string"},
+        "refs": {"type": "array", "items": {"type": "string"}, "description": "Related finding IDs"}
+      }
+    }
+  }
+}

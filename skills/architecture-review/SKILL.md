@@ -4,7 +4,7 @@ description: Maps and evaluates a codebase's tech stack (exact versions, outdate
 license: MIT
 metadata:
   author: Muhammad Asad Mushtaq
-  version: "1.1.0"
+  version: "1.2.0"
   repository: https://github.com/asadchaudhary79/agent-audit-skills
 ---
 
@@ -22,7 +22,7 @@ hurt in 6–12 months.
 
 ## Workflow
 
-1. **Recon.** `bash scripts/recon.sh .`, then read docs, manifests, lockfiles, config files, CI and
+1. **Recon.** `python3 scripts/recon.py . --out <OUTPUT_DIR>`, then read docs, manifests, lockfiles, config files, CI and
    infra files. Run offline install/type-check/lint/build and record results.
 2. **Tech stack (T1–T4).** Versions from lockfiles. Check latest versions and EOL dates from official
    sources if you have web access; if offline, say so and mark "latest" as unknown.
@@ -40,7 +40,7 @@ hurt in 6–12 months.
 - `OUTPUT_DIR/02-tech-stack.md` — stack table (`layer | technology | version | latest | status | configured in`), duplicated/abandoned tools.
 - `OUTPUT_DIR/03-architecture.md` — style, diagrams, layering, boundaries, data/trust flow, scalability, verdict, `ARCH-` findings.
 - `OUTPUT_DIR/04-code-structure.md` — tree, conventions, "where to add X", typing/lint stats.
-- Append to `findings.csv`; update `00-README.md`.
+- Add findings to `findings.json` and run `scripts/findings_convert.py`; update `00-README.md`.
 
 ## Final reply
 

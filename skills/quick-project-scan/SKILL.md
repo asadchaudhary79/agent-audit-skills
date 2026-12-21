@@ -4,7 +4,7 @@ description: Fast first-look scan of an unfamiliar codebase (about 15–30 minut
 license: MIT
 metadata:
   author: Muhammad Asad Mushtaq
-  version: "1.1.0"
+  version: "1.2.0"
   repository: https://github.com/asadchaudhary79/agent-audit-skills
 ---
 
@@ -20,7 +20,7 @@ every claim) and `references/findings-format.md`.
 
 ## Steps
 
-1. **Recon.** Run `bash scripts/recon.sh .` and read its output. Read README, CLAUDE.md/AGENTS.md,
+1. **Recon.** Run `python3 scripts/recon.py . --out <OUTPUT_DIR>` and read its output. Read README, CLAUDE.md/AGENTS.md,
    `docs/`, manifests, CI config.
 2. **What it is.** Product purpose, users/roles, main journeys, domain, sensitive data handled (PII,
    health, payments) — 5–10 lines.
@@ -45,7 +45,7 @@ every claim) and `references/findings-format.md`.
 ## Output
 
 Write `OUTPUT_DIR/01-project-overview.md` and `OUTPUT_DIR/17-onboarding-guide.md` (structure in
-`references/report-files.md`), add any confirmed findings to `findings.csv`, and create or update
+`references/report-files.md`), add any confirmed findings to `findings.json` (run `scripts/findings_convert.py`), and create or update
 `00-README.md` with a 5-line summary, a red-flag table (`flag | evidence | confidence | next skill`),
 and the recommended next audits.
 

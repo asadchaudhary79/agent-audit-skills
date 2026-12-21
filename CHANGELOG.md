@@ -1,5 +1,27 @@
 # Changelog
 
+## 1.2.0 — 2026-12-21
+
+Accuracy and efficiency release (Phase 2 of the [roadmap](ROADMAP.md)).
+
+- **findings.json** is now the canonical output (JSON Schema), converted to `findings.csv` and
+  **SARIF 2.1.0** for GitHub code scanning; stable fingerprints survive line moves.
+- **verify_findings.py** checks every reported `file:line` and quoted snippet against the code and
+  flags secret-looking evidence; failed findings become `needs-verification`.
+- **recon.py** builds a cached `recon.json` with stack detection, reused by every skill.
+- **prescan.py** runs scanners first: 28 local Semgrep rules (offline), gitleaks with redaction,
+  hadolint, zizmor, squawk; dependency CVE scanners only with `--allow-network`.
+- **Severity rubric** with calibration examples, CVSS 4.0 vectors, OWASP Top 10:2025 + CWE mapping,
+  a mandatory **false-positive gate** for Medium+ findings, and **accepted risks** in
+  `.audit-ignore.yml`. New security checklist section for A10:2025 exceptional conditions.
+- **Stack packs** for Next.js, Supabase, Stripe, Prisma, Django, Expo, Express and MongoDB, loaded only
+  when the stack is detected (checklist on demand).
+- **Fixtures:** `clean-shop` (precision, zero Medium+ expected) and `express-mongo-api` (21 bugs).
+- **Incremental re-audits** with `audit_diff.py` and **parallel sub-agents** with `--merge`.
+- **CI:** self-tests for every helper plus an end-to-end pipeline on all fixtures; tools-only
+  baseline published in the README.
+- Fix: prescan never stores Semgrep's matched source lines (they can contain secrets).
+
 ## 1.1.0 — 2026-12-11
 
 Phase 1 of the [roadmap](ROADMAP.md): measurable quality and trust.

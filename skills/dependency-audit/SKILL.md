@@ -4,7 +4,7 @@ description: Read-only audit of a project's third-party dependencies and supply 
 license: MIT
 metadata:
   author: Muhammad Asad Mushtaq
-  version: "1.1.0"
+  version: "1.2.0"
   repository: https://github.com/asadchaudhary79/agent-audit-skills
 ---
 
@@ -36,7 +36,7 @@ anything unless explicitly approved.
 ## Output
 
 `OUTPUT_DIR/13-dependencies.md` — TL;DR, vulnerability table, outdated table, supply-chain and licence
-findings (`DEP-` IDs), upgrade plan. Append to `findings.csv`; update `00-README.md`.
+findings (`DEP-` IDs), upgrade plan. Add findings to `findings.json` and run `scripts/findings_convert.py`; update `00-README.md`.
 
 ## Final reply
 

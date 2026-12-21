@@ -13,19 +13,24 @@ Where this project is going, in order. Each phase builds on the previous one. St
 | 1.4 | Eval runner (`scripts/run_evals.py`): with-skill vs without-skill runs, assertions, benchmark | ✅ |
 | 1.5 | Credential-safe wording (no pasted credentials, opt-in read-only DB checks) for skills.sh audits | ✅ |
 | 1.6 | Repo hygiene: SECURITY.md, CODEOWNERS, Dependabot, SHA-pinned actions, OpenSSF Scorecard | ✅ |
-| 1.7 | First published benchmark: run evals with at least two agents and publish recall per skill | ⏳ |
+| 1.7 | First published benchmark: run evals with at least two agents and publish recall per skill (tools-only baseline published in v1.2) | 🚧 |
 | 1.8 | Description tuning: 10 should-trigger / 5 should-not prompts per skill | ⏳ |
 
-## Phase 2 — Professional standards & output (v1.2) ⏳
+## Phase 2 — Accuracy, efficiency & professional output (v1.2) ✅
 
-- Map every finding to **OWASP Top 10:2025**, **ASVS 5.0** requirement IDs, **CWE** and **CVSS 4.0**;
-  add an "exceptional conditions" (A10:2025) section to the security checklist.
-- Canonical `findings.json` with a JSON Schema; generate CSV, Markdown and **SARIF 2.1.0** from it
-  (`scripts/findings_to_sarif.py`) for GitHub code scanning.
-- **False-positive gate:** a refuter step that tries to disprove each finding before it is reported.
-- `.audit-ignore.yml` for accepted risks (reason, owner, expiry).
-- **Re-audit / diff mode:** Fixed / Still open / New / Regressed against a previous run.
-- HTML report with charts, exportable to PDF, with optional company branding.
+| # | Item | Status |
+|---|---|---|
+| 2.1 | Canonical `findings.json` (JSON Schema) with CSV and SARIF 2.1.0 export | ✅ |
+| 2.2 | `verify_findings.py`: every `file:line` and snippet checked against the code; secret-looking evidence flagged | ✅ |
+| 2.3 | Cached `recon.json` with stack detection | ✅ |
+| 2.4 | Tools-first `prescan.py` with 28 local Semgrep rules, gitleaks (redacted), hadolint, zizmor, squawk; CVE scanners opt-in | ✅ |
+| 2.5 | Severity rubric (CVSS 4.0, OWASP Top 10:2025 + CWE), false-positive gate, `.audit-ignore.yml` | ✅ |
+| 2.6 | Stack packs (Next.js, Supabase, Stripe, Prisma, Django, Expo, Express, MongoDB) and checklist-on-demand | ✅ |
+| 2.7 | Fixtures `clean-shop` (precision) and `express-mongo-api` (second stack) | ✅ |
+| 2.8 | Incremental re-audits (`audit_diff.py`) and parallel sub-agents with `--merge` | ✅ |
+| 2.9 | End-to-end pipeline test and tools-only baseline | ✅ |
+| 2.10 | HTML/PDF report with charts and branding | ⏳ moved to Phase 4 |
+| 2.11 | ASVS 5.0 requirement-level mapping table | ⏳ |
 
 ## Phase 3 — New skills & platform packs (v1.3–v1.4) ⏳
 
@@ -37,6 +42,7 @@ Platform packs loaded on detection: Supabase, Firebase, Next.js, Stripe, Prisma,
 
 ## Phase 4 — Automation & integrations (v2.0) ⏳
 
+- HTML report with severity charts, exportable to PDF, with optional company branding.
 - GitHub Action: run `change-review` on PRs, upload SARIF, block on a severity threshold; skip fork
   PRs by default (prompt-injection safety).
 - Export findings to GitHub Issues / Linear / Jira with P0–P3 labels.

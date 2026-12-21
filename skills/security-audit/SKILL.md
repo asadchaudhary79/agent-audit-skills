@@ -4,7 +4,7 @@ description: Authorized, read-only application security audit of a codebase — 
 license: MIT
 metadata:
   author: Muhammad Asad Mushtaq
-  version: "1.1.0"
+  version: "1.2.0"
   repository: https://github.com/asadchaudhary79/agent-audit-skills
 ---
 
@@ -23,7 +23,7 @@ never damage data, never cost money, never notify real users and never print sec
 
 ## Workflow
 
-1. **Phase 0 — attack surface.** Run `bash scripts/recon.sh .` for env files (key names only), client
+1. **Phase 0 — attack surface.** Run `python3 scripts/recon.py . --out <OUTPUT_DIR>` for env files (key names only), client
    env vars, likely entry points and payment signals. Then enumerate **every** entry point (routes,
    server actions, RPC, GraphQL, webhooks, cron, workers, websockets, uploads, admin, middleware) with
    method, path, guard and role. Identify roles and trust boundaries.
@@ -49,7 +49,7 @@ never damage data, never cost money, never notify real users and never print sec
   standard template (most severe first), route × guard matrix, "Checked and OK ✅", "Not applicable /
   not tested", fix plan (Rotate now / This week / Hardening backlog) and deploy checklist.
 - `OUTPUT_DIR/09-secrets-and-env.md` — secrets table by **name** only and `.env.example` completeness.
-- Append findings to `findings.csv`; update `00-README.md`.
+- Add findings to `findings.json` and run `scripts/findings_convert.py`; update `00-README.md`.
 
 Follow `references/report-files.md` for headers and cross-links.
 
