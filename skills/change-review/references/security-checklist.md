@@ -1,7 +1,8 @@
 # Security Checklist
 
 Test **every** item. Record a finding, `checked — OK` (one line), or `N/A — <reason>`.
-Phase 0 (attack surface inventory) must be complete before section AZ.
+Phase 0 (attack surface inventory) must be complete before section AZ. Sections G, K, MB, E and J
+follow the "load only what applies" table in `core-rules.md`; also load the matching stack packs.
 
 ## Phase 0 — Attack surface inventory
 

@@ -79,7 +79,21 @@ used at the top of your first message**. Do not stop to ask unless a decision is
 - If your agent can run sub-agents, you may split sections across them. Every finding must still meet
   the evidence rule, and you must de-duplicate before writing.
 
-- **Then prescan (tools first).** Run `python3 scripts/prescan.py . --out <OUTPUT_DIR>`. It runs
+- **Load only what applies (checklist on demand).** Use `recon.json` to skip work that cannot apply,
+  and say so in one line (`N/A — no file uploads found: searched multer|formidable|upload|storage`):
+
+  | Section / pack | Load when |
+  |---|---|
+  | Security G (uploads) | upload libraries, `FormData`, storage buckets or `upload` routes exist |
+  | Security K (AI/LLM) | `ai-llm` in `stacks` |
+  | Security MB (mobile) | `expo` or `react-native` in `stacks` |
+  | Security E (DB/BaaS rules) | any database or `supabase`/`firebase` in `stacks` |
+  | Security J (webhooks/cron) | entry points contain `webhook`, `cron`, `jobs`, queue workers |
+  | Payments checklist | `payment_signal_files` is not empty |
+  | Stack packs (`references/packs/`) | the pack's stack is in `stacks` — see `packs/README.md` |
+
+  Everything else in a checklist is always covered. Never skip a section just to save time.
+ Run `python3 scripts/prescan.py . --out <OUTPUT_DIR>`. It runs
   whatever is installed of Semgrep (this pack's local rules, offline), gitleaks (values redacted),
   hadolint, zizmor and squawk, and writes `OUTPUT_DIR/prescan/candidates.json`. Dependency CVE
   scanners (osv-scanner, npm audit, pip-audit) send package names and versions to public databases,
