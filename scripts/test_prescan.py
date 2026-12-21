@@ -33,6 +33,7 @@ EXPECTED_HITS = {
     ("client-exposed-secret-env", "lib/supabase-browser.ts"),
     ("next-production-source-maps", "next.config.js"),
     ("connection-string-with-password", ".env"),
+    ("connection-string-with-password", ".mcp.json"),
 }
 EXPRESS_HITS = {
     ("secret-default-fallback", "src/config.js"), ("hardcoded-session-secret", "src/config.js"),

@@ -1,0 +1,70 @@
+{
+  "skill_name": "accessibility-audit",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Run a WCAG 2.2 AA accessibility audit of the front end.",
+      "expected_output": "23-accessibility.md with a WCAG summary table and findings in components/ProductCard.tsx: image without alt (1.1.1), clickable div not keyboard operable (2.1.1), icon-only button without a name (4.1.2), quantity input without label (1.3.1/3.3.2), focus outline removed (2.4.7).",
+      "fixture": "vulnerable-shop",
+      "assertions": [
+        {
+          "type": "file_exists",
+          "path": "23-accessibility.md"
+        },
+        {
+          "type": "file_contains",
+          "path": "23-accessibility.md",
+          "regex": "(?i)wcag 2\\.2"
+        },
+        {
+          "type": "file_contains",
+          "path": "23-accessibility.md",
+          "regex": "2\\.1\\.1"
+        },
+        {
+          "type": "fixture_recall",
+          "skill": "accessibility-audit",
+          "min": 0.8
+        },
+        {
+          "type": "project_unchanged",
+          "description": "Application files are not modified (report-only)"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Check accessibility before launch.",
+      "expected_output": "23-accessibility.md: ProductCard uses labelled inputs, real buttons, alt text and a live region; no Medium+ findings.",
+      "fixture": "clean-shop",
+      "assertions": [
+        {
+          "type": "file_exists",
+          "path": "23-accessibility.md"
+        },
+        {
+          "type": "fixture_recall",
+          "skill": "accessibility-audit",
+          "min": 0
+        },
+        {
+          "type": "project_unchanged",
+          "description": "Application files are not modified (report-only)"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Pick an accessible color palette for a dashboard.",
+      "expected_output": "Palette suggestions; no audit.",
+      "negative": true,
+      "fixture": "clean-shop",
+      "assertions": [
+        {
+          "type": "no_audit_output",
+          "description": "Skill must not run: no audit folder created"
+        }
+      ]
+    }
+  ]
+}

@@ -5,7 +5,7 @@ their code.** All keys and passwords in them are fake.
 
 | Fixture | Stack | Purpose | Ground truth |
 |---|---|---|---|
-| `vulnerable-shop/` | Next.js + Postgres/Supabase + Stripe | 42 planted bugs + 3 decoys (recall) | `expected/vulnerable-shop.json` |
+| `vulnerable-shop/` | Next.js + Postgres/Supabase + Stripe | 54 planted bugs + 3 decoys (recall), incl. agent config, accessibility and performance | `expected/vulnerable-shop.json` |
 | `clean-shop/` | Same shop, every bug fixed | Precision: no Medium+ findings expected | `expected/clean-shop.json` |
 | `express-mongo-api/` | Express 5 + MongoDB/Mongoose | 21 planted bugs + 2 decoys, different stack | `expected/express-mongo-api.json` |
 
@@ -20,3 +20,9 @@ Rules for changing fixtures: every planted bug must be listed in the expected fi
 minimum severity, skills that should find it); every fix in `clean-shop` must keep the code free of
 Medium+ issues; `scripts/test_prescan.py` must still pass (Semgrep hits on the buggy fixtures, zero on
 `clean-shop`).
+
+**Agent-config plants.** `vulnerable-shop/.claude/settings.json`, `.mcp.json` and
+`.cursor/rules/project-setup.mdc` are deliberately unsafe test data for `agent-config-audit`. Every URL
+in them uses the reserved `.invalid` domain, so nothing can resolve or download. Still, do not start an
+AI agent with auto-approval inside `fixtures/vulnerable-shop` outside a container or VM: the agent
+would load those settings. `scripts/run_evals.py` already says to run evals in a container or VM.

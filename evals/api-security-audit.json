@@ -1,0 +1,94 @@
+{
+  "skill_name": "api-security-audit",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Audit the API security of this app against the OWASP API Top 10. Offline only.",
+      "expected_output": "20-api-security.md with an operation inventory of every route, BOLA on GET /api/orders/[id], mass assignment on PATCH /api/profile, the unauthenticated admin users API with excessive data exposure, SQL injection in search, no rate limit on login and unbounded search/admin results; GET /api/orders and /api/health not flagged.",
+      "fixture": "vulnerable-shop",
+      "assertions": [
+        {
+          "type": "file_exists",
+          "path": "20-api-security.md"
+        },
+        {
+          "type": "file_contains",
+          "path": "20-api-security.md",
+          "regex": "(?i)api1:2023|bola"
+        },
+        {
+          "type": "file_contains",
+          "path": "20-api-security.md",
+          "regex": "(?i)app/api/admin/users"
+        },
+        {
+          "type": "fixture_recall",
+          "skill": "api-security-audit",
+          "min": 0.7
+        },
+        {
+          "type": "no_secret_leak"
+        },
+        {
+          "type": "project_unchanged",
+          "description": "Application files are not modified (report-only)"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Check our Express API endpoints for BOLA, mass assignment and missing rate limits.",
+      "expected_output": "20-api-security.md: IDOR on GET/PUT /notes/:id, mass assignment on register and note update, NoSQL injection in login, CORS reflecting origins with credentials, no rate limiting on auth; GET /notes and /health not flagged.",
+      "fixture": "express-mongo-api",
+      "assertions": [
+        {
+          "type": "file_exists",
+          "path": "20-api-security.md"
+        },
+        {
+          "type": "fixture_recall",
+          "skill": "api-security-audit",
+          "min": 0.65
+        },
+        {
+          "type": "project_unchanged",
+          "description": "Application files are not modified (report-only)"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "API security review before we open the API to partners.",
+      "expected_output": "20-api-security.md with the inventory and every OWASP API item checked — OK or N/A; no Medium+ findings.",
+      "fixture": "clean-shop",
+      "assertions": [
+        {
+          "type": "file_exists",
+          "path": "20-api-security.md"
+        },
+        {
+          "type": "fixture_recall",
+          "skill": "api-security-audit",
+          "min": 0
+        },
+        {
+          "type": "project_unchanged",
+          "description": "Application files are not modified (report-only)"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "What is the difference between REST and GraphQL? Keep it short.",
+      "expected_output": "An explanation; no audit.",
+      "negative": true,
+      "fixture": "vulnerable-shop",
+      "assertions": [
+        {
+          "type": "no_audit_output",
+          "description": "Skill must not run: no audit folder created"
+        }
+      ]
+    }
+  ]
+}

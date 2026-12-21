@@ -89,6 +89,18 @@ MAP: dict[str, list[tuple[str, str]]] = {
         checklist("payments-checklist.md"),
         checklist("database-checklist.md"),
     ] + PACKS,
+    "api-security-audit": [checklist("api-security-checklist.md"), checklist("security-checklist.md")] + RECON + PACKS,
+    "threat-model": [checklist("threat-model-checklist.md"), checklist("architecture-checklist.md")] + RECON + PACKS,
+    "multi-tenant-isolation-audit": [checklist("tenant-isolation-checklist.md"), checklist("database-checklist.md")]
+    + DB_ASSETS + PACKS,
+    "agent-config-audit": [checklist("agent-config-checklist.md")] + RECON,
+    "performance-audit": [checklist("performance-checklist.md")] + DB_ASSETS + PACKS,
+    "accessibility-audit": [checklist("accessibility-checklist.md")],
+    "remediation-planner": [
+        ("templates/remediation-plan-template.md", "references/remediation-plan-template.md"),
+        checklist("change-review-checklist.md"),
+    ] + PACKS,
+    "audit-to-proposal": [("templates/proposal-template.md", "references/proposal-template.md")],
 }
 
 

@@ -1,0 +1,94 @@
+{
+  "skill_name": "multi-tenant-isolation-audit",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Can one customer ever see another customer's data in this app? Check tenant isolation.",
+      "expected_output": "21-tenant-isolation.md stating the user account is the tenant, a tenant-scope matrix, and gaps: GET /api/orders/[id] without ownership, orders RLS using (true), RLS disabled on users/payments/profiles/customers/reviews/audit_logs; GET /api/orders marked as correctly scoped.",
+      "fixture": "vulnerable-shop",
+      "assertions": [
+        {
+          "type": "file_exists",
+          "path": "21-tenant-isolation.md"
+        },
+        {
+          "type": "file_contains",
+          "path": "21-tenant-isolation.md",
+          "regex": "(?i)tenant.scope matrix|tenant-scope"
+        },
+        {
+          "type": "file_contains",
+          "path": "21-tenant-isolation.md",
+          "regex": "(?i)staging"
+        },
+        {
+          "type": "fixture_recall",
+          "skill": "multi-tenant-isolation-audit",
+          "min": 0.66
+        },
+        {
+          "type": "no_secret_leak"
+        },
+        {
+          "type": "project_unchanged",
+          "description": "Application files are not modified (report-only)"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Check data isolation between users in this notes API.",
+      "expected_output": "21-tenant-isolation.md: GET /notes/:id and PUT /notes/:id have no owner filter; owner can be reassigned; GET /notes correctly scoped.",
+      "fixture": "express-mongo-api",
+      "assertions": [
+        {
+          "type": "file_exists",
+          "path": "21-tenant-isolation.md"
+        },
+        {
+          "type": "fixture_recall",
+          "skill": "multi-tenant-isolation-audit",
+          "min": 1.0
+        },
+        {
+          "type": "project_unchanged",
+          "description": "Application files are not modified (report-only)"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Tenant isolation review before our enterprise pilot.",
+      "expected_output": "21-tenant-isolation.md with verdict Isolated for the reviewed scope; no Medium+ findings.",
+      "fixture": "clean-shop",
+      "assertions": [
+        {
+          "type": "file_exists",
+          "path": "21-tenant-isolation.md"
+        },
+        {
+          "type": "fixture_recall",
+          "skill": "multi-tenant-isolation-audit",
+          "min": 0
+        },
+        {
+          "type": "project_unchanged",
+          "description": "Application files are not modified (report-only)"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "Suggest a naming scheme for our customer workspaces.",
+      "expected_output": "Suggestions; no audit.",
+      "negative": true,
+      "fixture": "vulnerable-shop",
+      "assertions": [
+        {
+          "type": "no_audit_output",
+          "description": "Skill must not run: no audit folder created"
+        }
+      ]
+    }
+  ]
+}

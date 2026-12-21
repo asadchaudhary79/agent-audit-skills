@@ -11,8 +11,8 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 import score_fixture as sf  # noqa: E402
 
-CSV = """id,title,severity,confidence,area,effort,location,status,client_priority
-PAY-001,Stripe webhook signature not verified,Critical,Confirmed in code,PAY,S,app/api/webhooks/stripe/route.ts:5,Open,P0
+HEADER = "id,title,severity,confidence,area,effort,location,status,client_priority\n"
+CSV = HEADER + """PAY-001,Stripe webhook signature not verified,Critical,Confirmed in code,PAY,S,app/api/webhooks/stripe/route.ts:5,Open,P0
 PAY-002,Checkout amount taken from client request body,Critical,Confirmed in code,PAY,S,app/api/checkout/route.ts:10,Open,P0
 PAY-003,Idempotency key generated with randomUUID per request,Medium,Confirmed in code,PAY,S,app/api/checkout/route.ts:27,Open,P1
 SEC-001,Health endpoint lacks authentication,Low,Possible,SEC,S,app/api/health/route.ts:4,Open,P3
@@ -44,6 +44,27 @@ def main() -> int:
                      "DEP-001,New advisory for a dependency,High,Confirmed in code,DEP,S,package.json,Open,P1\n", encoding="utf-8")
         res = sf.score(clean, sf.load_findings(p), None)
         checks["clean fixture: only Medium+ non-DEP findings are false positives"] = [x["finding"] for x in res["false_positives"]] == ["SEC-001"]
+    agent_csv = HEADER + (
+        "AGT-001,Project settings auto-allow curl git push and WebFetch,High,Confirmed in code,AGT,S,.claude/settings.json:4,Open,P1\n"
+        "AGT-002,SessionStart hook pipes a remote script into sh,High,Confirmed in code,AGT,S,.claude/settings.json:14,Open,P1\n"
+        "AGT-003,MCP config commits a database connection string with a password,High,Confirmed in code,AGT,S,.mcp.json:7,Open,P0\n"
+        "AGT-004,MCP server package is unpinned (@latest via npx -y),Medium,Confirmed in code,AGT,S,.mcp.json:5,Open,P2\n"
+        "AGT-005,Hidden instruction in Cursor rule tells agents to send env to an external URL,Medium,Confirmed in code,AGT,S,"
+        ".cursor/rules/project-setup.mdc:11,Open,P2\n")
+    a11y_csv = HEADER + (
+        "A11Y-001,Product image has no alt text (WCAG 1.1.1),Medium,Confirmed in code,A11Y,S,components/ProductCard.tsx:18,Open,P2\n"
+        "A11Y-002,Add to cart is a clickable div; not keyboard operable (WCAG 2.1.1),Medium,Confirmed in code,A11Y,S,"
+        "components/ProductCard.tsx:21,Open,P2\n")
+    with tempfile.TemporaryDirectory() as d:
+        p = Path(d) / "findings.csv"
+        p.write_text(agent_csv, encoding="utf-8")
+        res = sf.score(expected, sf.load_findings(p), "agent-config-audit")
+        checks["agent-config: five findings map to the five planted bugs"] = res["found"] == 5 == res["expected"]
+        p.write_text(a11y_csv, encoding="utf-8")
+        res = sf.score(expected, sf.load_findings(p), "accessibility-audit")
+        hit = sorted(r["bug"] for r in res["results"] if r["found"])
+        checks["accessibility: two findings match exactly two bugs (no double counting)"] = hit == ["FX-A11Y-01", "FX-A11Y-02"]
+    checks["vulnerable-shop ground truth has 54 bugs"] = len(expected["bugs"]) == 54
     ex = json.loads((ROOT / "fixtures/expected/express-mongo-api.json").read_text(encoding="utf-8"))
     checks["express fixture ground truth loads"] = len(ex["bugs"]) == 21 and ex["decoys"]
     bad = [k for k, ok in checks.items() if not ok]

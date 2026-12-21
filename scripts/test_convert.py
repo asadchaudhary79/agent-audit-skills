@@ -62,6 +62,16 @@ def main() -> int:
         back = json.loads((out / "findings.json").read_text(encoding="utf-8"))
         checks["csv round-trip"] = fc.validate(back) == [] and back["findings"][0]["locations"][0]["line"] == 9
     with tempfile.TemporaryDirectory() as d:
+        new_areas = {"API": "security", "THR": "security", "TEN": "security", "AGT": "security", "A11Y": "a11y"}
+        doc = {**DOC, "findings": [
+            {"id": f"{a}-001", "title": f"{a} finding", "severity": "medium", "confidence": "confirmed-code", "area": a,
+             "status": "open", "locations": [{"path": f"src/{a.lower()}.ts", "line": 3}]} for a in new_areas]}
+        checks["new areas API/THR/TEN/AGT/A11Y validate"] = fc.validate(doc) == []
+        fc.to_sarif(doc, Path(d) / "n.sarif")
+        rules = json.loads((Path(d) / "n.sarif").read_text())["runs"][0]["tool"]["driver"]["rules"]
+        checks["new areas get the right SARIF tag"] = all(
+            new_areas[r["id"].split("-")[0]] in r["properties"]["tags"] for r in rules) and len(rules) == 5
+    with tempfile.TemporaryDirectory() as d:
         root = Path(d)
         doc = json.loads(json.dumps(DOC))
         for f in doc["findings"]:

@@ -1,0 +1,83 @@
+{
+  "skill_name": "threat-model",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Build a STRIDE threat model for this shop with a data-flow diagram and trust boundaries.",
+      "expected_output": "19-threat-model.md with assets, attackers, a Mermaid DFD with subgraph trust zones, a STRIDE table citing evidence for mitigations, and unmitigated threats for forged Stripe webhooks, success-page fulfilment, service-role key in the browser, unauthenticated admin API, permissive RLS, pull_request_target CI and the postinstall remote script.",
+      "fixture": "vulnerable-shop",
+      "assertions": [
+        {
+          "type": "file_exists",
+          "path": "19-threat-model.md"
+        },
+        {
+          "type": "file_contains",
+          "path": "19-threat-model.md",
+          "regex": "```mermaid"
+        },
+        {
+          "type": "file_contains",
+          "path": "19-threat-model.md",
+          "regex": "(?i)subgraph"
+        },
+        {
+          "type": "file_contains",
+          "path": "19-threat-model.md",
+          "regex": "(?i)spoofing"
+        },
+        {
+          "type": "file_contains",
+          "path": "19-threat-model.md",
+          "regex": "(?i)elevation of privilege"
+        },
+        {
+          "type": "fixture_recall",
+          "skill": "threat-model",
+          "min": 0.55
+        },
+        {
+          "type": "no_secret_leak"
+        },
+        {
+          "type": "project_unchanged",
+          "description": "Application files are not modified (report-only)"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "What could go wrong with this API? Do a threat model.",
+      "expected_output": "19-threat-model.md: NoSQL injection, JWT alg none, command injection, wallet double spend as unmitigated threats.",
+      "fixture": "express-mongo-api",
+      "assertions": [
+        {
+          "type": "file_exists",
+          "path": "19-threat-model.md"
+        },
+        {
+          "type": "fixture_recall",
+          "skill": "threat-model",
+          "min": 0.5
+        },
+        {
+          "type": "project_unchanged",
+          "description": "Application files are not modified (report-only)"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Explain what STRIDE stands for in two sentences.",
+      "expected_output": "A short explanation; no audit.",
+      "negative": true,
+      "fixture": "vulnerable-shop",
+      "assertions": [
+        {
+          "type": "no_audit_output",
+          "description": "Skill must not run: no audit folder created"
+        }
+      ]
+    }
+  ]
+}

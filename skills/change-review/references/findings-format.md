@@ -27,6 +27,9 @@ OWASP Top 10:2025 / CWE mapping.
 | `ARCH-` | Architecture & tech stack | `DEP-` | Dependencies & supply chain |
 | `QUAL-` | Code quality & tech debt | `DOC-` | Documentation |
 | `CMP-` | Compliance & privacy | `CHG-` | Change/PR review |
+| `API-` | API security (OWASP API Top 10) | `THR-` | Threat model (unmitigated threats) |
+| `TEN-` | Multi-tenant isolation | `AGT-` | AI agent configuration (hooks, MCP, instructions) |
+| `A11Y-` | Accessibility (WCAG 2.2 AA) | | |
 
 Number sequentially per prefix (`SEC-001`, `SEC-002`…). Never reuse an ID for a different issue.
 

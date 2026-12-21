@@ -9,7 +9,7 @@ Where this project is going, in order. Each phase builds on the previous one. St
 |---|---|---|
 | 1.1 | Intentionally vulnerable fixture app (`fixtures/vulnerable-shop`) with 40+ planted bugs and decoys | ✅ |
 | 1.2 | Ground truth (`fixtures/expected/vulnerable-shop.json`) and scorer (`scripts/score_fixture.py`): recall, decoy false positives, under-rated severity, secret-leak check | ✅ |
-| 1.3 | Evals for all 12 skills (`evals/<skill>.json`): positive cases on the fixture + negative trigger cases | ✅ |
+| 1.3 | Evals for all skills (`evals/<skill>.json`): positive cases on the fixture + negative trigger cases | ✅ |
 | 1.4 | Eval runner (`scripts/run_evals.py`): with-skill vs without-skill runs, assertions, benchmark | ✅ |
 | 1.5 | Credential-safe wording (no pasted credentials, opt-in read-only DB checks) for skills.sh audits | ✅ |
 | 1.6 | Repo hygiene: SECURITY.md, CODEOWNERS, Dependabot, SHA-pinned actions, OpenSSF Scorecard | ✅ |
@@ -32,13 +32,22 @@ Where this project is going, in order. Each phase builds on the previous one. St
 | 2.10 | HTML/PDF report with charts and branding | ⏳ moved to Phase 4 |
 | 2.11 | ASVS 5.0 requirement-level mapping table | ⏳ |
 
-## Phase 3 — New skills & platform packs (v1.3–v1.4) ⏳
+## Phase 3 — New skills & platform packs (v1.3–v1.4) 🚧
 
-`ai-agent-security-audit` (OWASP Top 10 for Agentic Applications 2026) · `api-security-audit`
-(OWASP API Top 10) · `threat-model` (STRIDE + data-flow diagram) · `mobile-app-audit` ·
-`remediation-planner` (fix PRs one by one with tests) · `audit-to-proposal` (findings → SOW with
-estimates) · `accessibility-audit` (WCAG 2.2 AA) · `performance-audit`.
-Platform packs loaded on detection: Supabase, Firebase, Next.js, Stripe, Prisma, Django.
+| # | Item | Status |
+|---|---|---|
+| 3.1 | `api-security-audit` (OWASP API Security Top 10:2023, GraphQL, shadow/zombie APIs) | ✅ v1.3 |
+| 3.2 | `threat-model` (STRIDE per element, Mermaid data-flow diagram with trust boundaries) | ✅ v1.3 |
+| 3.3 | `multi-tenant-isolation-audit` (tenant-scope matrix, RLS, caches, storage, jobs) | ✅ v1.3 |
+| 3.4 | `agent-config-audit` (Claude Code/Cursor/Copilot/Codex configs, hooks, MCP servers, prompt injection) | ✅ v1.3 |
+| 3.5 | `performance-audit` (N+1, unbounded queries, indexes, bundle, rendering) | ✅ v1.3 |
+| 3.6 | `accessibility-audit` (WCAG 2.2 AA from code) | ✅ v1.3 |
+| 3.7 | `remediation-planner` (ordered fix plan; fix one finding per branch, test first) | ✅ v1.3 |
+| 3.8 | `audit-to-proposal` (findings → SOW with phases, hours and acceptance criteria) | ✅ v1.3 |
+| 3.9 | `ai-agent-security-audit` (OWASP Top 10 for Agentic Applications 2026, for apps that ship agents) | ⏳ |
+| 3.10 | `mobile-app-audit` | ⏳ |
+| 3.11 | Packs for detected stacks without one: Firebase, NestJS, FastAPI, Flask, Drizzle, SvelteKit, Nuxt | ⏳ |
+| 3.12 | Languages beyond JS/Python: Laravel/PHP, Rails, Spring Boot, Go, .NET (recon, packs, Semgrep rules) | ⏳ |
 
 ## Phase 4 — Automation & integrations (v2.0) ⏳
 

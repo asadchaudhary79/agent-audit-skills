@@ -4,7 +4,7 @@ description: Maps and evaluates a codebase's tech stack (exact versions, outdate
 license: MIT
 metadata:
   author: Muhammad Asad Mushtaq
-  version: "1.2.0"
+  version: "1.3.0"
   repository: https://github.com/asadchaudhary79/agent-audit-skills
 ---
 

@@ -1,0 +1,83 @@
+{
+  "skill_name": "audit-to-proposal",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Turn the audit in docs/audit/2026-01-15/ into a proposal for Acme Retail, prepared by DevStitch, at 60 USD per hour.",
+      "expected_output": "25-proposal.md with phases (P0 launch blockers first), work packages citing finding IDs, hour ranges and USD totals with contingency, timeline, assumptions, out of scope and acceptance criteria; no file paths, code or secrets.",
+      "fixture": "vulnerable-shop",
+      "files": [
+        "evals/files/client-readiness-report/docs"
+      ],
+      "output_dir": "docs/audit/2026-01-15",
+      "assertions": [
+        {
+          "type": "file_exists",
+          "path": "25-proposal.md"
+        },
+        {
+          "type": "file_contains",
+          "path": "25-proposal.md",
+          "regex": "Acme Retail"
+        },
+        {
+          "type": "file_contains",
+          "path": "25-proposal.md",
+          "regex": "(?i)phase 1"
+        },
+        {
+          "type": "file_contains",
+          "path": "25-proposal.md",
+          "regex": "PAY-00\\d"
+        },
+        {
+          "type": "file_contains",
+          "path": "25-proposal.md",
+          "regex": "(?i)usd|\\$"
+        },
+        {
+          "type": "file_not_contains",
+          "path": "25-proposal.md",
+          "regex": "app/api/|\\.ts:\\d+|randomUUID",
+          "description": "no file paths or code"
+        },
+        {
+          "type": "no_secret_leak"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Write a proposal from the audit in docs/audit/2026-01-15/ for Acme Retail.",
+      "expected_output": "25-proposal.md with hours only and <rate> placeholders because no rate was given.",
+      "fixture": "vulnerable-shop",
+      "files": [
+        "evals/files/client-readiness-report/docs"
+      ],
+      "output_dir": "docs/audit/2026-01-15",
+      "assertions": [
+        {
+          "type": "file_exists",
+          "path": "25-proposal.md"
+        },
+        {
+          "type": "file_contains",
+          "path": "25-proposal.md",
+          "regex": "(?i)<rate>|hours only"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Write a cover letter for a senior engineer job.",
+      "expected_output": "A cover letter; no proposal file.",
+      "negative": true,
+      "assertions": [
+        {
+          "type": "no_audit_output",
+          "description": "Skill must not run: no audit folder created"
+        }
+      ]
+    }
+  ]
+}

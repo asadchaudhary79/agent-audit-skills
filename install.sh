@@ -7,7 +7,7 @@
 #   --agent <name>   claude | codex | cursor | gemini | copilot | opencode | goose | agents | all
 #                    (repeatable; default: every agent whose home folder exists, plus ~/.agents/skills)
 #   --project        install into the current project (./.claude/skills etc.) instead of your home folder
-#   --skill <name>   install only this skill (repeatable; default: all 12)
+#   --skill <name>   install only this skill (repeatable; default: all skills)
 #   --ref <branch>   git branch or tag to install from (default: main)
 #   --uninstall      remove the skills installed by this script
 #

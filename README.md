@@ -3,13 +3,14 @@
 [![validate](https://github.com/asadchaudhary79/agent-audit-skills/actions/workflows/validate.yml/badge.svg)](https://github.com/asadchaudhary79/agent-audit-skills/actions/workflows/validate.yml)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/asadchaudhary79/agent-audit-skills/badge)](https://scorecard.dev/viewer/?uri=github.com/asadchaudhary79/agent-audit-skills)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Agent Skills](https://img.shields.io/badge/Agent%20Skills-12-8A2BE2)](https://agentskills.io)
+[![Agent Skills](https://img.shields.io/badge/Agent%20Skills-20-8A2BE2)](https://agentskills.io)
 [![Semgrep rules](https://img.shields.io/badge/Semgrep%20rules-28-0F766E)](shared/semgrep/agent-audit.yml)
 
 **Read-only audit skills for AI coding agents.** Point your agent at any codebase and get
-evidence-backed Markdown reports covering security, the database, payments and idempotency,
-architecture, code quality, dependencies, DevOps and compliance. You also get an action plan and a
-plain-language production-readiness report you can send to a client.
+evidence-backed Markdown reports covering security, APIs, the database, payments and idempotency,
+tenant isolation, threat models, architecture, code quality, performance, accessibility, dependencies,
+DevOps, AI agent configuration and compliance. You also get an action plan, a fix plan, a client
+proposal and a plain-language production-readiness report you can send to a client.
 
 The skills follow the open [Agent Skills](https://agentskills.io) standard (`SKILL.md`), so they work in
 **Claude Code, OpenAI Codex, Cursor, Gemini CLI, GitHub Copilot, OpenCode, Goose** and other agents
@@ -40,9 +41,17 @@ that support skills. For a plain chat tool, use the single-prompt version in [`p
 | [`compliance-gap-audit`](skills/compliance-gap-audit/SKILL.md) | You build healthcare, fintech or EU products and need a HIPAA/PCI/GDPR/SOC 2 gap analysis | `14-compliance-privacy.md` |
 | [`client-readiness-report`](skills/client-readiness-report/SKILL.md) | You need to tell a client what must happen **before production**, with priorities and icons | `18-client-production-readiness-report.md` |
 | [`change-review`](skills/change-review/SKILL.md) | You want a branch or PR reviewed before merge or deploy | `change-review-<branch>.md` with a verdict |
+| [`api-security-audit`](skills/api-security-audit/SKILL.md) | You expose an API (REST, GraphQL, RPC) and want the **OWASP API Top 10** checked operation by operation | `20-api-security.md` with an operation inventory |
+| [`threat-model`](skills/threat-model/SKILL.md) | You need a **STRIDE** threat model with a data-flow diagram and trust boundaries, backed by code evidence | `19-threat-model.md` with Mermaid DFD and top risks |
+| [`multi-tenant-isolation-audit`](skills/multi-tenant-isolation-audit/SKILL.md) | You run a SaaS and need to know if **one customer can see another's data** | `21-tenant-isolation.md` with a tenant-scope matrix |
+| [`agent-config-audit`](skills/agent-config-audit/SKILL.md) | You want to know if a repo is **safe to open with an AI agent**: permissions, hooks, MCP servers, hidden instructions | `22-agent-config.md` with a capability matrix |
+| [`performance-audit`](skills/performance-audit/SKILL.md) | The app is slow or about to scale: N+1 queries, unbounded results, indexes, bundle size | `10-performance.md` with the top 5 wins |
+| [`accessibility-audit`](skills/accessibility-audit/SKILL.md) | You need a **WCAG 2.2 AA** review of the UI from the code | `23-accessibility.md` with a WCAG summary table |
+| [`remediation-planner`](skills/remediation-planner/SKILL.md) | You have findings and need an ordered **fix plan** — or want them fixed one branch at a time, test first | `24-remediation-plan.md` (+ fix branches on request) |
+| [`audit-to-proposal`](skills/audit-to-proposal/SKILL.md) | You need a client **proposal / SOW** with phases, hours and acceptance criteria from the findings | `25-proposal.md` |
 
 All skills write into one folder (`docs/audit/<date>/` by default) and share finding IDs (`SEC-001`,
-`DATA-004`, `PAY-002`…) and a `findings.csv`, so you can run them separately or together.
+`DATA-004`, `PAY-002`, `API-003`, `TEN-001`…) and a `findings.csv`, so you can run them separately or together.
 
 ---
 
@@ -64,7 +73,7 @@ curl -fsSL https://raw.githubusercontent.com/asadchaudhary79/agent-audit-skills/
 irm https://raw.githubusercontent.com/asadchaudhary79/agent-audit-skills/main/install.ps1 | iex
 ```
 
-This installs all 12 skills for every agent it finds on your machine (Claude Code, Codex, Cursor,
+This installs all 20 skills for every agent it finds on your machine (Claude Code, Codex, Cursor,
 Gemini CLI, Copilot, OpenCode, Goose), plus the shared `~/.agents/skills` folder. Restart your agent
 afterwards. To narrow it down:
 
@@ -160,6 +169,10 @@ Security audit, offline only, don't touch production.
 Review this PR against main before I merge.
 Write the client production-readiness report. Client is Acme Health, prepared by DevStitch.
 Full audit, write the report in Roman Urdu, client report in English, compliance HIPAA.
+Can one customer see another customer's data? Check tenant isolation.
+Is this repo safe to open with Claude Code? Review the agent and MCP config.
+Plan the fixes from docs/audit/2026-12-21/, then fix SEC-001 on its own branch.
+Turn the audit into a proposal for Acme at 60 USD per hour.
 ```
 
 ### Options you can say in the request
@@ -187,6 +200,12 @@ Full audit, write the report in Roman Urdu, client report in English, compliance
 | **Every pull request** | `change-review` |
 | **Planning a refactor** | `architecture-review` → `code-quality-audit` |
 | **Monthly hygiene** | `dependency-audit` + `devops-audit` |
+| **SaaS / B2B before enterprise customers** | `multi-tenant-isolation-audit` → `api-security-audit` → `threat-model` |
+| **Public or partner API** | `api-security-audit` → `threat-model` → `performance-audit` |
+| **Adopting a third-party repo, skill pack or MCP server** | `agent-config-audit` → `dependency-audit` |
+| **Slow app / traffic spike coming** | `performance-audit` → `database-audit` |
+| **Public launch, public sector or EU (EAA)** | `accessibility-audit` → `client-readiness-report` |
+| **After any audit: from findings to fixes and a signed scope** | `remediation-planner` → `audit-to-proposal` |
 
 For big repositories, ask for one phase or one skill per session. Every skill keeps
 `AUDIT_PROGRESS.md`, so you can resume with *"Read `docs/audit/<date>/AUDIT_PROGRESS.md` and
@@ -218,6 +237,13 @@ docs/audit/2026-12-10/
 ├── 16-action-plan.md                    # Rotate now · This week · 2–4 weeks · Backlog
 ├── 17-onboarding-guide.md
 ├── 18-client-production-readiness-report.md   # 🛑/⚠️/✅ go-live status, 🔴🟠🟡🟢 priorities
+├── 19-threat-model.md                   # STRIDE table, data-flow diagram, trust boundaries
+├── 20-api-security.md                   # OWASP API Top 10, operation inventory
+├── 21-tenant-isolation.md               # tenant-scope matrix, cross-tenant scenarios
+├── 22-agent-config.md                   # agent permissions, hooks, MCP servers
+├── 23-accessibility.md                  # WCAG 2.2 AA summary
+├── 24-remediation-plan.md               # ordered fix units, test first
+├── 25-proposal.md                       # client scope of work with hours
 ├── findings.csv                         # import into Jira / Linear / Sheets
 └── AUDIT_PROGRESS.md
 ```
@@ -263,7 +289,7 @@ Skills are only useful if they find real problems, so this repository measures t
 
 | Fixture | Stack | What it measures |
 |---|---|---|
-| [`vulnerable-shop`](fixtures/vulnerable-shop/) | Next.js + Postgres/Supabase + Stripe | Recall on **42 planted bugs**, plus 3 decoys that must not be flagged |
+| [`vulnerable-shop`](fixtures/vulnerable-shop/) | Next.js + Postgres/Supabase + Stripe | Recall on **54 planted bugs** (incl. agent config, accessibility, performance), plus 3 decoys that must not be flagged |
 | [`express-mongo-api`](fixtures/express-mongo-api/) | Express 5 + MongoDB | Recall on **21 planted bugs** on a second stack, plus 2 decoys |
 | [`clean-shop`](fixtures/clean-shop/) | The fixed twin of vulnerable-shop | Precision: **no Medium+ findings** expected |
 
@@ -273,7 +299,7 @@ Ground truth lives in [`fixtures/expected/`](fixtures/expected/). All keys in fi
 
 | Fixture | Bugs found | False positives |
 |---|---|---|
-| vulnerable-shop | 14 / 42 | 0 |
+| vulnerable-shop | 15 / 54 | 0 |
 | express-mongo-api | 11 / 21 | 0 |
 | clean-shop | — | 0 |
 
@@ -308,7 +334,7 @@ See [ROADMAP.md](ROADMAP.md) for what is next.
 
 ```text
 .
-├── skills/                 # 12 installable skills (each one self-contained)
+├── skills/                 # 20 installable skills (each one self-contained)
 │   └── <skill>/
 │       ├── SKILL.md
 │       ├── references/     # copied from shared/ by scripts/sync_shared.py
