@@ -36,7 +36,7 @@ anything unless explicitly approved.
 ## Output
 
 `OUTPUT_DIR/13-dependencies.md` — TL;DR, vulnerability table, outdated table, supply-chain and licence
-findings (`DEP-` IDs), upgrade plan. Append to `findings.csv`; update `00-README.md`.
+findings (`DEP-` IDs), upgrade plan. Add findings to `findings.json` and run `scripts/findings_convert.py`; update `00-README.md`.
 
 ## Final reply
 

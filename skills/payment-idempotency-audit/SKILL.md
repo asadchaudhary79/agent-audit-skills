@@ -53,7 +53,7 @@ You are a senior payments engineer. Your job is to answer, with evidence, for **
 - Flow inventory with diagrams; the **payment flow matrix** (columns in the checklist); every `PAY-`
   finding in the standard template; `checked — OK` items; staging test plan; not tested.
 
-Append findings to `findings.csv`; update `00-README.md`. Double charge / double fulfilment / free
+Add findings to `findings.json` and run `scripts/findings_convert.py`; update `00-README.md`. Double charge / double fulfilment / free
 product / wrong amount risks are 🔴 Critical or High.
 
 ## Final reply

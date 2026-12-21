@@ -98,7 +98,7 @@ def find_output_dir(project: Path, ev: dict) -> Path | None:
         return p if p.exists() else None
     cands = [Path(p) for p in glob.glob(str(project / "docs" / "audit" / "*")) if Path(p).is_dir()]
     if not cands:
-        cands = [p.parent for p in project.rglob("findings.csv") if "node_modules" not in p.parts]
+        cands = [p.parent for pat in ("findings.json", "findings.csv") for p in project.rglob(pat) if "node_modules" not in p.parts]
     return max(cands, key=lambda p: p.stat().st_mtime) if cands else None
 
 
@@ -123,13 +123,15 @@ def grade(ev: dict, skill: str, project: Path, out: Path | None, before_hash: st
                 n = len(list(csv.DictReader(p.open(encoding="utf-8-sig")))) if p and p.exists() else 0
                 ok, detail = n >= a["min"], f"{n} rows"
             elif t == "fixture_recall":
-                p = out / "findings.csv" if out else None
+                p = None
+                if out:
+                    p = out / "findings.json" if (out / "findings.json").exists() else out / "findings.csv"
                 if p and p.exists():
                     res = score_fixture.score(expected, score_fixture.load_findings(p), a["skill"])
                     ok = res["recall"] is not None and res["recall"] >= a["min"] and not res["false_positives"]
                     detail = f"recall {res['found']}/{res['expected']}, decoy FPs {len(res['false_positives'])}"
                 else:
-                    detail = "findings.csv missing"
+                    detail = "findings.json / findings.csv missing"
             elif t == "no_secret_leak":
                 leaks = score_fixture.leak_check(expected, out) if out else []
                 ok, detail = not leaks, "; ".join(leaks)

@@ -50,7 +50,7 @@ safe migrations. You never write to any database.
 
 `OUTPUT_DIR/06-data-and-database.md` with: TL;DR, database health score (1–5), inventory, ER
 diagram(s), per-table matrix, confusion list, one section per D-area with findings (`DATA-` IDs, standard
-template) or `checked — OK`, verdict, migration plan, not tested. Append findings to `findings.csv`
+template) or `checked — OK`, verdict, migration plan, not tested. Add findings to `findings.json` and run `scripts/findings_convert.py`
 (debt-type items also to `15-tech-debt-register.md`); update `00-README.md`.
 
 ## Final reply

@@ -22,7 +22,7 @@ language, prioritise honestly, and keep the document safe to send outside the te
 
 ## Workflow
 
-1. **Gather findings.** Read `OUTPUT_DIR/findings.csv` and the internal reports in `OUTPUT_DIR`
+1. **Gather findings.** Read `OUTPUT_DIR/findings.json` (or `findings.csv` if only that exists) and the internal reports in `OUTPUT_DIR`
    (`00-README.md`, `08-security-audit.md`, `08b-payments-and-idempotency.md`, `06-data-and-database.md`
    and the rest that exist).
    - If no audit has been run yet, tell the user and offer two options: run `quick-project-scan` or the

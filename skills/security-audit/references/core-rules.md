@@ -79,8 +79,9 @@ so they can run in any order or separately.
 
 - If a target file already exists (from an earlier skill run), **update it**: merge by finding ID,
   keep existing findings, update their Status, add new ones. Do not overwrite another skill's sections.
-- Always append your findings to `OUTPUT_DIR/findings.csv` (create it with the header if missing, see
-  `findings-format.md`). One row per finding ID; update the row if the ID exists.
+- Always write your findings to `OUTPUT_DIR/findings.json` (schema in `findings.schema.json`, rules in
+  `findings-format.md`), merging by ID, then run `python3 scripts/findings_convert.py <OUTPUT_DIR>` to
+  regenerate `findings.csv` and `findings.sarif`.
 - Update `OUTPUT_DIR/00-README.md` index (create a minimal one if missing) with a link to your file and
   your severity counts.
 

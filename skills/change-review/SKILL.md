@@ -38,7 +38,7 @@ double charges, broken deploys, missing tests — over style nits.
 
 `OUTPUT_DIR/change-review-<branch-or-pr>.md` with verdict (✅ Approve · ⚠️ Approve with changes · ❌
 Request changes), findings table (`CHG-` IDs, severity, `file:line`, issue, fix), deploy notes
-(migrations, env vars, order, rollback). Append to `findings.csv`.
+(migrations, env vars, order, rollback). Add findings to `findings.json` and run `scripts/findings_convert.py`.
 
 ## Final reply
 

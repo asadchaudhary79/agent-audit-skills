@@ -36,8 +36,8 @@ responses if allowed). Never deploy, never change infrastructure, never trigger 
 ## Output
 
 `OUTPUT_DIR/12-devops-ci-observability.md` — TL;DR, local setup reality check, CI table, environments,
-containers/IaC, observability, resilience, `OPS-` findings, first-day developer guide. Append to
-`findings.csv`; update `00-README.md`.
+containers/IaC, observability, resilience, `OPS-` findings, first-day developer guide. Add findings to
+`findings.json` and run `scripts/findings_convert.py`; update `00-README.md`.
 
 ## Final reply
 

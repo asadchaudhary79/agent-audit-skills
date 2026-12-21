@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Score an audit run against a fixture's ground truth.
 
-Reads the `findings.csv` an audit skill wrote (see shared/findings-format.md) and compares it with
+Reads the `findings.json` (or `findings.csv`) an audit skill wrote (see shared/findings-format.md) and compares it with
 `fixtures/expected/<fixture>.json`. Reports recall (planted bugs found), decoy false positives,
 under-rated severities, unmatched findings, and whether any fake secret value leaked into the reports.
 
@@ -38,8 +38,19 @@ def norm_path(value: str) -> str:
 
 
 def load_findings(path: Path) -> list[dict]:
-    with path.open(newline="", encoding="utf-8-sig") as f:
-        rows = list(csv.DictReader(f))
+    if path.suffix == ".json":
+        doc = json.loads(path.read_text(encoding="utf-8"))
+        rows = []
+        for f in doc.get("findings", []):
+            locs = "; ".join(l.get("path", "") + (f":{l['line']}" if l.get("line") else "") + (f" ({l['symbol']})" if l.get("symbol") else "")
+                             for l in f.get("locations", [])) or "(project)"
+            rows.append({"id": f["id"], "title": f.get("title", ""), "severity": f.get("severity", ""),
+                         "location": locs, "area": f.get("area", ""), "status": f.get("status", "")})
+        path_rows = rows
+    else:
+        with path.open(newline="", encoding="utf-8-sig") as f:
+            path_rows = list(csv.DictReader(f))
+    rows = path_rows
     if not rows:
         return []
     missing = {"id", "title", "severity", "location"} - set(rows[0].keys())

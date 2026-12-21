@@ -40,7 +40,7 @@ file as soon as its phase is done.
 | 3a | Security | `references/security-checklist.md` | `07`, `08`, `09` |
 | 3b | Payments & idempotency (mandatory if any money flow exists) | `references/payments-checklist.md` | `08b-payments-and-idempotency.md` |
 | 3c | Compliance & privacy | `references/compliance-checklist.md` | `14-compliance-privacy.md` |
-| 4 | Scoring & prioritisation | `references/findings-format.md` | `findings.csv`, scorecard |
+| 4 | Scoring & prioritisation | `references/findings-format.md` | `findings.json` (+ csv, sarif), scorecard |
 | 5 | Summary, plan, onboarding | `references/report-files.md` | `00-README.md`, `16-action-plan.md`, `17-onboarding-guide.md` |
 | 6 | Client report (last) | `references/client-report-template.md` | `18-client-production-readiness-report.md` |
 
@@ -55,7 +55,7 @@ file as soon as its phase is done.
   `references/core-rules.md`.
 - **Phase 3b:** if no money flows exist, the file says `N/A` with the search evidence. If they do, the
   file must answer "Is idempotency implemented? Yes / Partly / No — and where it breaks."
-- **Phase 4:** give every finding severity, confidence, effort and an ID; fill `findings.csv`; score
+- **Phase 4:** give every finding severity, confidence, effort and an ID; fill `findings.json` and run `scripts/findings_convert.py`; score
   every scorecard area 1–5 with justification; pick the overall verdict: *Safe to build on* / *Build
   on after fixing X* / *Needs significant rework first*.
 - **Phase 5:** never write `00-README.md` before the findings exist. `16-action-plan.md` groups items

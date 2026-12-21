@@ -1,7 +1,7 @@
 # Client Production-Readiness Report — Template & Rules
 
 File name: `OUTPUT_DIR/18-client-production-readiness-report.md`. Write it **last**, by summarising the
-internal reports and `findings.csv`. It will be sent outside the team and must be understandable by a
+internal reports and `findings.json`. It will be sent outside the team and must be understandable by a
 non-technical reader. Language: `CLIENT_REPORT_LANGUAGE`. Tone: professional, factual, calm, no blame
 on previous developers.
 

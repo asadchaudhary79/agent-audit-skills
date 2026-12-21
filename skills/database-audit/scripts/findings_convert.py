@@ -1,0 +1,218 @@
+#!/usr/bin/env python3
+"""Validate OUTPUT_DIR/findings.json and generate findings.csv and findings.sarif from it.
+
+findings.json is the single source of truth for an audit (schema: findings.schema.json). This script:
+  * checks required fields and allowed values (no third-party packages needed);
+  * adds a stable `fingerprint` to findings that have none (used to compare audits over time);
+  * writes findings.csv (for spreadsheets / Jira import) and findings.sarif (SARIF 2.1.0 for
+    GitHub code scanning).
+
+Usage:
+    python3 findings_convert.py <OUTPUT_DIR>              # json -> csv + sarif
+    python3 findings_convert.py <OUTPUT_DIR> --from-csv   # build a minimal findings.json from findings.csv
+    python3 findings_convert.py <OUTPUT_DIR> --check      # validate only; exit 1 on errors
+
+Read-only for everything outside OUTPUT_DIR. No network.
+"""
+from __future__ import annotations
+
+import csv
+import datetime as dt
+import hashlib
+import json
+import re
+import sys
+from pathlib import Path
+
+SEVERITIES = ["info", "low", "medium", "high", "critical"]
+CONFIDENCE = {"confirmed-live": "Confirmed live (read-only)", "confirmed-code": "Confirmed in code",
+              "possible": "Possible — needs verification"}
+STATUS = {"open": "Open", "fixed": "Fixed", "accepted-risk": "Accepted risk",
+          "needs-verification": "Needs verification", "wont-fix": "Won't fix"}
+AREAS = {"SEC", "PAY", "DATA", "ARCH", "QUAL", "PERF", "TEST", "OPS", "DEP", "DOC", "CMP", "CHG"}
+PRIORITY = {"critical": "P0", "high": "P1", "medium": "P2", "low": "P3", "info": "Note"}
+SARIF_LEVEL = {"critical": "error", "high": "error", "medium": "warning", "low": "note", "info": "note"}
+SECURITY_SEVERITY = {"critical": "9.5", "high": "8.0", "medium": "5.5", "low": "2.5", "info": "0.0"}
+ID_RE = re.compile(r"^(SEC|PAY|DATA|ARCH|QUAL|PERF|TEST|OPS|DEP|DOC|CMP|CHG)-\d{3,}$")
+CSV_HEADER = ["id", "title", "severity", "confidence", "area", "effort", "location", "status", "client_priority"]
+TOOL_URI = "https://github.com/asadchaudhary79/agent-audit-skills"
+
+
+def fingerprint(f: dict) -> str:
+    """Stable across re-audits: area + first path + symbol + normalised title words (no line numbers)."""
+    loc = (f.get("locations") or [{}])[0]
+    words = " ".join(sorted(set(re.findall(r"[a-z0-9]{3,}", f.get("title", "").lower()))))
+    raw = "|".join([f.get("area", ""), loc.get("path", ""), loc.get("symbol", ""), words])
+    return hashlib.sha256(raw.encode()).hexdigest()[:16]
+
+
+def validate(doc: dict) -> list[str]:
+    errs = []
+    for key in ("schema_version", "project", "generated_at", "findings"):
+        if key not in doc:
+            errs.append(f"top-level: missing '{key}'")
+    seen = set()
+    for i, f in enumerate(doc.get("findings", [])):
+        tag = f.get("id", f"#{i}")
+        for key in ("id", "title", "severity", "confidence", "area", "status", "locations"):
+            if key not in f:
+                errs.append(f"{tag}: missing '{key}'")
+        if "id" in f:
+            if not ID_RE.match(f["id"]):
+                errs.append(f"{tag}: id must look like SEC-001")
+            if f["id"] in seen:
+                errs.append(f"{tag}: duplicate id")
+            seen.add(f["id"])
+        if f.get("severity") not in SEVERITIES:
+            errs.append(f"{tag}: severity must be one of {SEVERITIES}")
+        if f.get("confidence") not in CONFIDENCE:
+            errs.append(f"{tag}: confidence must be one of {list(CONFIDENCE)}")
+        if f.get("status") not in STATUS:
+            errs.append(f"{tag}: status must be one of {list(STATUS)}")
+        if f.get("area") not in AREAS:
+            errs.append(f"{tag}: area must be one of {sorted(AREAS)}")
+        for loc in f.get("locations", []):
+            if not isinstance(loc, dict) or not loc.get("path"):
+                errs.append(f"{tag}: every location needs a 'path'")
+            elif loc["path"].startswith("/") or re.match(r"^[A-Za-z]:\\", loc["path"]):
+                errs.append(f"{tag}: location path must be relative to the repo root ({loc['path']})")
+        cvss = (f.get("standards") or {}).get("cvss_4_vector")
+        if cvss and not cvss.startswith("CVSS:4.0/"):
+            errs.append(f"{tag}: cvss_4_vector must start with CVSS:4.0/")
+    return errs
+
+
+def location_text(f: dict) -> str:
+    locs = f.get("locations") or []
+    if not locs:
+        return "(project)"
+    parts = []
+    for loc in locs[:3]:
+        s = loc["path"] + (f":{loc['line']}" if loc.get("line") else "")
+        if loc.get("symbol"):
+            s += f" ({loc['symbol']})"
+        parts.append(s)
+    return "; ".join(parts)
+
+
+def to_csv(doc: dict, path: Path) -> None:
+    with path.open("w", newline="", encoding="utf-8") as fh:
+        w = csv.writer(fh)
+        w.writerow(CSV_HEADER)
+        for f in doc["findings"]:
+            w.writerow([f["id"], f["title"], f["severity"].capitalize(), CONFIDENCE[f["confidence"]], f["area"],
+                        f.get("effort", ""), location_text(f), STATUS[f["status"]],
+                        f.get("client_priority") or PRIORITY[f["severity"]]])
+
+
+def to_sarif(doc: dict, path: Path) -> int:
+    rules, results, skipped = [], [], 0
+    for f in doc["findings"]:
+        if f["status"] in ("fixed", "wont-fix") or f.get("suppressed"):
+            continue
+        locs = [l for l in f.get("locations", []) if l.get("path")]
+        if not locs:
+            skipped += 1
+            continue
+        std = f.get("standards") or {}
+        tags = ["security"] if f["area"] in ("SEC", "PAY", "CMP", "DEP") else [f["area"].lower()]
+        tags += [f"external/cwe/{c.lower()}" for c in std.get("cwe", [])]
+        tags += [f"owasp-{o}" for o in std.get("owasp_top10_2025", [])]
+        rules.append({
+            "id": f["id"],
+            "name": re.sub(r"[^A-Za-z0-9]+", "", f["title"].title())[:60] or f["id"],
+            "shortDescription": {"text": f["title"]},
+            "fullDescription": {"text": f.get("description") or f["title"]},
+            "help": {"text": f.get("fix") or "See the audit report.", "markdown": f.get("fix") or "See the audit report."},
+            "properties": {"tags": tags, "precision": "high" if f["confidence"] != "possible" else "medium",
+                           "security-severity": str(std.get("cvss_4_score", SECURITY_SEVERITY[f["severity"]]))},
+        })
+        sarif_locs = []
+        for l in locs:
+            region = {}
+            if l.get("line"):
+                region = {"startLine": l["line"], **({"endLine": l["end_line"]} if l.get("end_line") else {})}
+            pl = {"artifactLocation": {"uri": l["path"]}}
+            if region:
+                pl["region"] = region
+            sarif_locs.append({"physicalLocation": pl})
+        results.append({
+            "ruleId": f["id"],
+            "level": SARIF_LEVEL[f["severity"]],
+            "message": {"text": f"{f['title']}. {f.get('impact', '')}".strip()},
+            "locations": sarif_locs,
+            "partialFingerprints": {"agentAuditFingerprint/v1": f.get("fingerprint") or fingerprint(f)},
+            "properties": {"confidence": f["confidence"], "status": f["status"]},
+        })
+    sarif = {
+        "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+        "version": "2.1.0",
+        "runs": [{
+            "tool": {"driver": {"name": "agent-audit-skills", "informationUri": TOOL_URI,
+                                "version": "1.2.0", "rules": rules}},
+            "results": results,
+            "properties": {"project": doc.get("project", {})},
+        }],
+    }
+    path.write_text(json.dumps(sarif, indent=2, ensure_ascii=False), encoding="utf-8")
+    return skipped
+
+
+def from_csv(csv_path: Path) -> dict:
+    sev_back = {s: s for s in SEVERITIES}
+    conf_back = {v.lower(): k for k, v in CONFIDENCE.items()} | {"confirmed in code": "confirmed-code"}
+    stat_back = {v.lower(): k for k, v in STATUS.items()}
+    findings = []
+    with csv_path.open(newline="", encoding="utf-8-sig") as fh:
+        for r in csv.DictReader(fh):
+            locs = []
+            for part in (r.get("location") or "").split(";"):
+                m = re.match(r"\s*([^:()\s]+)(?::(\d+))?", part)
+                if m and m.group(1) not in ("(project)", "-"):
+                    locs.append({"path": m.group(1), **({"line": int(m.group(2))} if m.group(2) else {})})
+            sev = re.sub(r"[^a-z]", "", (r.get("severity") or "").lower())
+            findings.append({
+                "id": r["id"], "title": r["title"], "severity": sev_back.get(sev, "medium"),
+                "confidence": conf_back.get((r.get("confidence") or "").lower().split(" (")[0], "possible"),
+                "area": (r.get("area") or r["id"].split("-")[0]).upper(), "effort": r.get("effort") or "M",
+                "status": stat_back.get((r.get("status") or "open").lower(), "open"),
+                "client_priority": r.get("client_priority") or None, "locations": locs,
+            })
+    for f in findings:
+        if not f["client_priority"]:
+            f.pop("client_priority")
+    return {"schema_version": "1.0", "project": {"name": csv_path.parent.name},
+            "generated_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"), "findings": findings}
+
+
+def main() -> int:
+    if len(sys.argv) < 2 or sys.argv[1] in ("-h", "--help"):
+        print(__doc__)
+        return 0
+    out = Path(sys.argv[1])
+    jpath = out / "findings.json"
+    if "--from-csv" in sys.argv:
+        doc = from_csv(out / "findings.csv")
+        jpath.write_text(json.dumps(doc, indent=2, ensure_ascii=False), encoding="utf-8")
+        print(f"wrote {jpath} ({len(doc['findings'])} findings)")
+        return 0
+    doc = json.loads(jpath.read_text(encoding="utf-8"))
+    errs = validate(doc)
+    if errs:
+        print("\n".join(f"✗ {e}" for e in errs))
+        return 1
+    if "--check" in sys.argv:
+        print(f"✓ {len(doc['findings'])} findings valid")
+        return 0
+    for f in doc["findings"]:
+        f.setdefault("fingerprint", fingerprint(f))
+    jpath.write_text(json.dumps(doc, indent=2, ensure_ascii=False), encoding="utf-8")
+    to_csv(doc, out / "findings.csv")
+    skipped = to_sarif(doc, out / "findings.sarif")
+    print(f"✓ {len(doc['findings'])} findings → findings.csv, findings.sarif"
+          + (f" ({skipped} project-wide findings without a file location are not in SARIF)" if skipped else ""))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

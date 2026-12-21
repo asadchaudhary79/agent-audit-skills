@@ -43,7 +43,7 @@ output or `file:line`. The goal is a short list of high-leverage improvements, n
 - `OUTPUT_DIR/10-performance.md` — `PERF-` findings, top 5 wins.
 - `OUTPUT_DIR/11-testing.md` — inventory, results, coverage, critical-flow table, test plan, `TEST-` findings.
 - `OUTPUT_DIR/15-tech-debt-register.md` — the register (merge with existing rows by ID).
-- Documentation gaps as `DOC-` findings in `05-code-quality.md`. Append all to `findings.csv`; update
+- Documentation gaps as `DOC-` findings in `05-code-quality.md`. Add findings to `findings.json` and run `scripts/findings_convert.py`; update
   `00-README.md`.
 
 ## Final reply

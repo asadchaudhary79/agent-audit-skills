@@ -45,7 +45,7 @@ every claim) and `references/findings-format.md`.
 ## Output
 
 Write `OUTPUT_DIR/01-project-overview.md` and `OUTPUT_DIR/17-onboarding-guide.md` (structure in
-`references/report-files.md`), add any confirmed findings to `findings.csv`, and create or update
+`references/report-files.md`), add any confirmed findings to `findings.json` (run `scripts/findings_convert.py`), and create or update
 `00-README.md` with a 5-line summary, a red-flag table (`flag | evidence | confidence | next skill`),
 and the recommended next audits.
 

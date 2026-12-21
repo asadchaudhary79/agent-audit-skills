@@ -46,16 +46,50 @@ Number sequentially per prefix (`SEC-001`, `SEC-002`…). Never reuse an ID for 
 For sections with no issues write: `✅ <Section> — checked — OK: <one line of what you verified>`.
 For sections that do not apply: `N/A — <reason>`.
 
-## findings.csv
+## findings.json (canonical) → findings.csv + findings.sarif
 
-Header (exactly):
+Every skill writes its findings to **`OUTPUT_DIR/findings.json`**, following
+`references/findings.schema.json`. Merge by `id`: keep other skills' findings, update yours. Then run:
+
+```bash
+python3 scripts/findings_convert.py <OUTPUT_DIR>
+```
+
+It validates the file, adds a stable `fingerprint` to each finding, and regenerates
+`findings.csv` (spreadsheets, Jira/Linear import) and `findings.sarif` (SARIF 2.1.0 for GitHub code
+scanning). Never edit `findings.csv` or `findings.sarif` by hand. If Python is not available, write
+`findings.csv` directly with the header below and say so in the final reply.
+
+Minimal finding:
+
+```json
+{
+  "id": "SEC-003",
+  "title": "Order API returns any user's order (IDOR)",
+  "severity": "high",
+  "confidence": "confirmed-code",
+  "area": "SEC",
+  "effort": "S",
+  "status": "open",
+  "locations": [{"path": "app/api/orders/[id]/route.ts", "line": 9, "symbol": "GET /api/orders/[id]"}],
+  "evidence": {"snippet": "const rows = await query(\"SELECT * FROM orders WHERE id = $1\", [params.id]);"},
+  "impact": "Any signed-in user can read every order, including other customers' addresses.",
+  "fix": "Add `AND user_id = $2` with the session user id; return 404 when no row matches.",
+  "standards": {"cwe": ["CWE-639"], "owasp_top10_2025": ["A01:2025"], "cvss_4_score": 7.1},
+  "refutation": {"attempted": true, "checked": ["middleware.ts matcher", "RLS on orders"], "result": "stands"}
+}
+```
+
+Rules: `locations[].path` is relative to the repo root; `line` points at the line that shows the
+problem; `evidence.snippet` is copied **exactly** from that location (it is checked by
+`verify_findings.py`) and never contains a secret value. Use `"locations": []` only for project-wide
+findings such as "no tests".
+
+CSV header (generated):
 
 ```csv
 id,title,severity,confidence,area,effort,location,status,client_priority
 ```
-
-- `location`: `file:line` or route/table; quote the field if it contains commas.
-- `client_priority`: `P0`/`P1`/`P2`/`P3`/`Note` (mapping below).
 
 ## Client priority mapping
 

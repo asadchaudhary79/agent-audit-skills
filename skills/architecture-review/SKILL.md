@@ -40,7 +40,7 @@ hurt in 6–12 months.
 - `OUTPUT_DIR/02-tech-stack.md` — stack table (`layer | technology | version | latest | status | configured in`), duplicated/abandoned tools.
 - `OUTPUT_DIR/03-architecture.md` — style, diagrams, layering, boundaries, data/trust flow, scalability, verdict, `ARCH-` findings.
 - `OUTPUT_DIR/04-code-structure.md` — tree, conventions, "where to add X", typing/lint stats.
-- Append to `findings.csv`; update `00-README.md`.
+- Add findings to `findings.json` and run `scripts/findings_convert.py`; update `00-README.md`.
 
 ## Final reply
 

@@ -49,7 +49,7 @@ never damage data, never cost money, never notify real users and never print sec
   standard template (most severe first), route × guard matrix, "Checked and OK ✅", "Not applicable /
   not tested", fix plan (Rotate now / This week / Hardening backlog) and deploy checklist.
 - `OUTPUT_DIR/09-secrets-and-env.md` — secrets table by **name** only and `.env.example` completeness.
-- Append findings to `findings.csv`; update `00-README.md`.
+- Add findings to `findings.json` and run `scripts/findings_convert.py`; update `00-README.md`.
 
 Follow `references/report-files.md` for headers and cross-links.
 
