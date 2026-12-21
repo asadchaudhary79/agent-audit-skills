@@ -999,9 +999,6 @@ const footCols: { title: string; links: [string, string][] }[] = [
           .fromTo('.demo-pane:not([hidden]) .demo-h, .demo-pane:not([hidden]) .demo-row', { autoAlpha: 0, y: 14 }, { ...show, stagger: .08, duration: .7 }, 1.8)
           .fromTo('.demo-tabs > *', { autoAlpha: 0, y: 10 }, { ...show, stagger: .06, duration: .6 }, 2);
 
-        // gentle parallax on the demo while the hero scrolls away
-        gsap.to('.demo', { yPercent: -6, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
-
         // stats: cells rise in, numbers count up
         gsap.fromTo('.stat-cell', { autoAlpha: 0, y: 24 }, {
           ...show, duration: .9, stagger: .09, ease: EASE,
@@ -1026,7 +1023,7 @@ const footCols: { title: string; links: [string, string][] }[] = [
           SplitText.create(h, {
             type: 'lines', mask: 'lines', linesClass: 'split-line', autoSplit: true,
             onSplit: (self) => gsap.from(self.lines, {
-              yPercent: 105, duration: 1.1, stagger: .1, ease: EASE,
+              yPercent: 100, duration: .9, stagger: .08, ease: EASE,
               scrollTrigger: { trigger: h, start: 'top 88%', once: true },
             }),
           });
@@ -1036,28 +1033,28 @@ const footCols: { title: string; links: [string, string][] }[] = [
         ScrollTrigger.batch('.reveal', {
           start: 'top 88%', once: true,
           onEnter: (els) => {
-            gsap.fromTo(els, { autoAlpha: 0, y: 32 }, { ...show, duration: 1, stagger: .1, ease: EASE, overwrite: true });
+            gsap.fromTo(els, { autoAlpha: 0, y: 14 }, { ...show, duration: .8, stagger: .08, ease: EASE, overwrite: true });
             els.forEach((el) => {
               const kids = el.querySelectorAll('.cell, .int, .guide, .proof-card, .pb, .trust > div');
-              if (kids.length) gsap.fromTo(kids, { autoAlpha: 0, y: 18 }, { ...show, duration: .7, stagger: .035, ease: 'power2.out', delay: .15 });
+              if (kids.length) gsap.fromTo(kids, { autoAlpha: 0 }, { autoAlpha: 1, duration: .6, stagger: .03, ease: 'power1.out', delay: .1 });
             });
           },
         });
 
         // use-case cards and numbered feature rows
-        gsap.fromTo('.uc', { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, stagger: .1, duration: .8, ease: EASE, scrollTrigger: { trigger: '.uc-grid', start: 'top 85%', once: true } });
-        gsap.fromTo('.term-demo', { autoAlpha: 0, x: 40 }, { autoAlpha: 1, x: 0, duration: 1, ease: EASE, scrollTrigger: { trigger: '.term-demo', start: 'top 85%', once: true } });
+        gsap.fromTo('.uc', { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, stagger: .1, duration: .8, ease: EASE, scrollTrigger: { trigger: '.uc-grid', start: 'top 85%', once: true } });
+        gsap.fromTo('.term-demo', { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, duration: 1, ease: EASE, scrollTrigger: { trigger: '.term-demo', start: 'top 85%', once: true } });
         document.querySelectorAll<HTMLElement>('.feat').forEach((f) => {
           const tl = gsap.timeline({ scrollTrigger: { trigger: f, start: 'top 80%', once: true }, defaults: { ease: EASE } });
-          tl.fromTo(f.querySelectorAll('.feat-copy > *'), { autoAlpha: 0, y: 22 }, { autoAlpha: 1, y: 0, stagger: .07, duration: .8 })
-            .fromTo(f.querySelector('.vis-card'), { autoAlpha: 0, y: 40, rotateX: 8 }, { autoAlpha: 1, y: 0, rotateX: 0, duration: 1.1 }, .1)
-            .fromTo(f.querySelectorAll('.vis-row'), { autoAlpha: 0, x: 16 }, { autoAlpha: 1, x: 0, stagger: .08, duration: .5 }, .45);
+          tl.fromTo(f.querySelectorAll('.feat-copy > *'), { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, stagger: .06, duration: .7 })
+            .fromTo(f.querySelector('.vis-card'), { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: .9 }, .1)
+            .fromTo(f.querySelectorAll('.vis-row'), { autoAlpha: 0 }, { autoAlpha: 1, stagger: .06, duration: .4 }, .45);
         });
-        gsap.fromTo('.pipe-item', { autoAlpha: 0, x: -16 }, { autoAlpha: 1, x: 0, stagger: .06, duration: .6, ease: EASE, scrollTrigger: { trigger: '.pipe-list', start: 'top 85%', once: true } });
-        gsap.fromTo('.pipe-stage', { autoAlpha: 0, y: 40 }, { autoAlpha: 1, y: 0, duration: 1.1, ease: EASE, scrollTrigger: { trigger: '.pipe-stage', start: 'top 85%', once: true } });
-        gsap.fromTo('.upd', { autoAlpha: 0, x: -14 }, { autoAlpha: 1, x: 0, stagger: .1, duration: .6, ease: EASE, scrollTrigger: { trigger: '.updates', start: 'top 85%', once: true } });
+        gsap.fromTo('.pipe-item', { autoAlpha: 0 }, { autoAlpha: 1, stagger: .06, duration: .6, ease: EASE, scrollTrigger: { trigger: '.pipe-list', start: 'top 85%', once: true } });
+        gsap.fromTo('.pipe-stage', { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 1.1, ease: EASE, scrollTrigger: { trigger: '.pipe-stage', start: 'top 85%', once: true } });
+        gsap.fromTo('.upd', { autoAlpha: 0 }, { autoAlpha: 1, stagger: .1, duration: .6, ease: EASE, scrollTrigger: { trigger: '.updates', start: 'top 85%', once: true } });
         gsap.fromTo('.faq-list details', { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, stagger: .05, duration: .5, ease: 'power2.out', scrollTrigger: { trigger: '.faq-list', start: 'top 85%', once: true } });
-        gsap.fromTo('.foot-main > *', { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, stagger: .08, duration: .7, ease: EASE, scrollTrigger: { trigger: '.footer', start: 'top 92%', once: true } });
+        gsap.fromTo('.foot-main > *', { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, stagger: .08, duration: .7, ease: EASE, scrollTrigger: { trigger: '.footer', start: 'top 92%', once: true } });
 
         // nav gets a shadow once the page scrolls
         ScrollTrigger.create({ start: 8, end: 'max', toggleClass: { targets: '.nav', className: 'scrolled' } });
@@ -1151,17 +1148,11 @@ const footCols: { title: string; links: [string, string][] }[] = [
         (e.currentTarget as HTMLElement).setAttribute('aria-pressed', String(on));
       });
 
-      // ---------- blueprint frame: active corners, travelling beam, hatch progress ----------
+      // ---------- blueprint frame: active corners, hatch progress ----------
       if (motion) {
         document.querySelectorAll<HTMLElement>('.section').forEach((sec) => {
           ScrollTrigger.create({ trigger: sec, start: 'top 65%', end: 'bottom 65%', toggleClass: 'on' });
         });
-        const beam = document.createElement('div');
-        beam.className = 'beam'; beam.setAttribute('aria-hidden', 'true');
-        beam.innerHTML = '<i class="beam-l"></i><i class="beam-r"></i>';
-        document.body.appendChild(beam);
-        gsap.fromTo('.beam-l', { y: 0 }, { y: () => window.innerHeight - 180, ease: 'none', scrollTrigger: { trigger: 'main', start: 'top top', end: 'bottom bottom', scrub: .6, invalidateOnRefresh: true } });
-        gsap.fromTo('.beam-r', { y: () => window.innerHeight - 180 }, { y: 0, ease: 'none', scrollTrigger: { trigger: 'main', start: 'top top', end: 'bottom bottom', scrub: .6, invalidateOnRefresh: true } });
         document.querySelectorAll<HTMLElement>('.hatch').forEach((h) => {
           const prev = h.previousElementSibling as HTMLElement | null;
           gsap.fromTo(h.querySelector('.hatch-bar'), { scaleX: 0 }, { scaleX: 1, ease: 'none', scrollTrigger: { trigger: prev || h, start: 'top top', end: 'bottom top', scrub: true } });
