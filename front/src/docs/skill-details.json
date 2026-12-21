@@ -1,0 +1,232 @@
+{
+  "architecture-review": {
+    "description": "Maps and evaluates a codebase's tech stack (exact versions, outdated/EOL, duplicated tools), architecture (style, layers, boundaries, coupling, data flow, scalability limits) and code structure (folder layout, conventions, typing strictness), with Mermaid system/container/sequence/ER diagrams and a keep/change/risk verdict. Use when asked how a project is built, what technologies it uses, to explain or document the architecture, review the folder structure, or judge whether the codebase is a good foundation before adding features.",
+    "files": [
+      "02-tech-stack.md",
+      "03-architecture.md",
+      "04-code-structure.md"
+    ],
+    "related": [
+      "code-quality-audit",
+      "database-audit"
+    ],
+    "steps": [
+      "Recon",
+      "Tech stack",
+      "Architecture",
+      "Diagrams",
+      "Code structure",
+      "Verdict"
+    ]
+  },
+  "change-review": {
+    "description": "Pre-merge review of a branch, diff or pull request focused on what can break production — security of new routes and inputs, authorization, secrets, database migration safety (locks, destructive changes, constraints, indexes), payment idempotency, correctness, tests and deploy order — ending in an approve / approve-with-changes / request-changes verdict. Use when asked to review a PR, review changes before merge, check a diff, or \"is this safe to deploy\".",
+    "files": [
+      "change-review-<branch>.md"
+    ],
+    "related": [
+      "security-audit",
+      "database-audit"
+    ],
+    "steps": [
+      "Identify the change (branch, diff or PR)",
+      "Understand the intent",
+      "Review security, data, migrations, payments and tests",
+      "Classify each issue",
+      "Give a merge verdict"
+    ]
+  },
+  "client-readiness-report": {
+    "description": "Turns technical audit findings into a client-facing production-readiness report in plain language — go-live status (not ready / ready with conditions / ready), priority icons P0–P3, health overview by area, what must be done before production with business impact and effort, pre-launch checklist, client decisions needed and a suggested timeline — with no secrets, exploit details or file paths. Use after an audit when asked for a client report, a stakeholder summary, \"what needs to happen before launch\", or a shareable pre-production report.",
+    "files": [
+      "18-client-production-readiness-report.md"
+    ],
+    "related": [
+      "project-audit"
+    ],
+    "steps": [
+      "Gather findings",
+      "Map priorities",
+      "Decide go-live status",
+      "Write the report",
+      "Safety pass"
+    ]
+  },
+  "code-quality-audit": {
+    "description": "Measures code quality and maintainability of a codebase — hotspots (churn × complexity), duplication, dead code, TODO/FIXME debt, error handling, typing escape hatches, frontend patterns, performance bottlenecks, test coverage and untested critical flows, documentation gaps — and produces a prioritised tech-debt register with a refactor plan. Use when asked about code quality, technical debt, what to refactor, test coverage, performance problems, or maintainability of a project.",
+    "files": [
+      "05-code-quality.md",
+      "10-performance.md",
+      "11-testing.md",
+      "15-tech-debt-register.md"
+    ],
+    "related": [
+      "architecture-review",
+      "dependency-audit"
+    ],
+    "steps": [
+      "Baseline",
+      "Measure",
+      "Read the hotspots",
+      "Performance",
+      "Testing",
+      "Tech-debt register"
+    ]
+  },
+  "compliance-gap-audit": {
+    "description": "Engineering gap analysis of a codebase against HIPAA, PCI-DSS, GDPR/UK GDPR and SOC 2 (and others when relevant) — data map of personal/health/payment data, third-party processors, encryption, access control, audit logging, retention, consent, data export/deletion, PHI/PII leaks into logs, analytics and AI providers — with a control-by-control evidence and gap table. Use for healthcare, fintech or EU-facing products, or when asked \"are we HIPAA/GDPR/PCI compliant\", for a privacy review, or for compliance readiness before launch. Not legal advice.",
+    "files": [
+      "14-compliance-privacy.md"
+    ],
+    "related": [
+      "security-audit",
+      "database-audit"
+    ],
+    "steps": [
+      "Decide regimes",
+      "Data map",
+      "Controls",
+      "Privacy engineering",
+      "Before-launch list"
+    ]
+  },
+  "database-audit": {
+    "description": "Deep, read-only database and schema review, table by table — primary keys, foreign keys and ON DELETE rules, normalization, naming confusion and duplicate tables, data types (money, timestamps), constraints, indexes vs real queries, N+1, multi-tenancy, soft-delete/audit columns, sensitive columns, RLS, migrations and drift — with an ER diagram, a confusion list and a ranked migration plan. Works with Postgres/Supabase, MySQL, SQLite, MongoDB and ORMs (Prisma, Drizzle, TypeORM, Sequelize, SQLAlchemy, Django, Rails). Use when asked to review the database, schema, table structure, data model, migrations, or \"is the DB designed correctly\".",
+    "files": [
+      "06-data-and-database.md"
+    ],
+    "related": [
+      "payment-idempotency-audit",
+      "architecture-review"
+    ],
+    "steps": [
+      "Find every source of truth (migrations, ORM, SQL)",
+      "Live introspection only if you ask",
+      "Inventory every table",
+      "Check keys, relations, types, constraints and indexes",
+      "Write the confusion list",
+      "Draw ER diagrams",
+      "Verdict and migration plan"
+    ]
+  },
+  "dependency-audit": {
+    "description": "Read-only audit of a project's third-party dependencies and supply chain — known vulnerabilities (npm/pnpm/yarn audit, pip-audit, cargo audit, govulncheck, bundle audit, composer audit), outdated and end-of-life frameworks and runtimes, lockfile hygiene, install scripts, typosquats, unpinned CDN scripts, licence risks and unused packages — with a safe upgrade plan. Use when asked to check dependencies, packages, CVEs, outdated libraries, npm audit results, supply-chain risk or licences.",
+    "files": [
+      "13-dependencies.md"
+    ],
+    "related": [
+      "devops-audit",
+      "security-audit"
+    ],
+    "steps": [
+      "Inventory",
+      "Vulnerabilities",
+      "Outdated and EOL",
+      "Supply chain, licences, unused/duplicates"
+    ]
+  },
+  "devops-audit": {
+    "description": "Reviews a project's delivery and operations setup from repository config — local developer setup, CI/CD pipelines (GitHub Actions, GitLab CI, etc.), secrets in CI, environments and preview deployments, Dockerfiles and compose, Kubernetes/Terraform/platform config, logging, error tracking, monitoring, alerting, backups and resilience. Use when asked to review CI/CD, deployment, Docker, infrastructure config, observability, \"is this ready to deploy\", or why setup/deploys are painful.",
+    "files": [
+      "12-devops-ci-observability.md"
+    ],
+    "related": [
+      "dependency-audit",
+      "security-audit"
+    ],
+    "steps": [
+      "Local setup",
+      "CI",
+      "Environments and releases",
+      "Containers and IaC",
+      "Observability and resilience",
+      "First-day guide"
+    ]
+  },
+  "payment-idempotency-audit": {
+    "description": "Audits every payment and money flow for duplicate charges and double fulfilment — outbound idempotency keys to Stripe/PayPal/Paddle/Razorpay etc., inbound dedupe of double-clicks and retries, webhook event dedupe and ordering, exactly-once fulfilment, unique constraints, race conditions, server-side amounts, webhook signatures, refunds, payouts and subscriptions — and states per flow whether idempotency is implemented, implemented with issues, or missing. Use when the project takes payments, credits, wallets, refunds or payouts, or when asked \"is idempotency implemented\", \"can users be charged twice\", or for a payment/checkout/webhook review.",
+    "files": [
+      "08b-payments-and-idempotency.md"
+    ],
+    "related": [
+      "security-audit",
+      "database-audit"
+    ],
+    "steps": [
+      "Find every money flow",
+      "Trace each flow end to end",
+      "Check idempotency, webhooks, races and constraints",
+      "Check tests for duplicate charges",
+      "Propose fixes"
+    ]
+  },
+  "project-audit": {
+    "description": "Full onboarding audit of an existing codebase before starting work on it — tech stack, architecture, code structure, code quality, database design, security, payments/idempotency, dependencies, DevOps, compliance, tech debt — producing a folder of detailed Markdown reports, an action plan and a client-facing production-readiness report. Use when taking over a new or inherited project, before a launch, or when asked for a \"complete audit\", \"full project review\", \"codebase health check\" or \"audit everything\".",
+    "files": [
+      "00-README.md",
+      "01 … 17 (all report files)",
+      "16-action-plan.md",
+      "18-client-production-readiness-report.md"
+    ],
+    "related": [
+      "quick-project-scan",
+      "client-readiness-report"
+    ],
+    "steps": [
+      "Recon and inventory (recon.py, prescan.py, offline build and tests)",
+      "Tech stack, architecture and code structure",
+      "Code quality, performance, testing and docs",
+      "Database, table by table",
+      "DevOps, CI/CD and observability",
+      "Dependencies and supply chain",
+      "Security",
+      "Payments and idempotency (if any money flows)",
+      "Compliance and privacy",
+      "Scoring and prioritisation",
+      "Summary, action plan and onboarding guide",
+      "Client report (last)"
+    ]
+  },
+  "quick-project-scan": {
+    "description": "Fast first-look scan of an unfamiliar codebase (about 15–30 minutes of agent work) — what the project does, tech stack, folder structure, how to run it, and the top risks worth a deeper audit. Use when someone says \"I just got this repo\", \"give me an overview\", \"onboard me\", \"what is this project\", or wants a quick triage before deciding which full audits to run.",
+    "files": [
+      "01-project-overview.md",
+      "17-onboarding-guide.md",
+      "00-README.md (index)"
+    ],
+    "related": [
+      "project-audit",
+      "architecture-review"
+    ],
+    "steps": [
+      "Recon",
+      "What the project is",
+      "Stack",
+      "Structure",
+      "How to run it",
+      "Red flags (sampled)",
+      "Recommend next audits"
+    ]
+  },
+  "security-audit": {
+    "description": "Authorized, read-only application security audit of a codebase — secrets and .env, authentication, sessions/JWT, authorization (IDOR, privilege escalation, route-by-route guard matrix), database RLS and storage, injection/XSS/SSRF, uploads, business logic, CORS/CSRF/headers, webhooks/cron, AI/LLM features, dependencies, infrastructure and privacy — with evidence-backed findings and fixes. Use when asked for a security audit, security review, pentest-style code review, \"is this app secure\", OWASP check, or pre-launch security check.",
+    "files": [
+      "07-api-and-integrations.md",
+      "08-security-audit.md",
+      "09-secrets-and-env.md"
+    ],
+    "related": [
+      "payment-idempotency-audit",
+      "dependency-audit",
+      "compliance-gap-audit"
+    ],
+    "steps": [
+      "Map the attack surface",
+      "Work through the security checklist",
+      "Check authorization on every route",
+      "Read-only live checks (only if allowed)",
+      "Money flows",
+      "List secrets to rotate now"
+    ]
+  }
+}

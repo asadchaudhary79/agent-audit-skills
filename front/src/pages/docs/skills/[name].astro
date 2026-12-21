@@ -1,0 +1,50 @@
+---
+import DocsLayout from '../../../layouts/DocsLayout.astro';
+import { skills, REPO, GITHUB } from '../../../data';
+import details from '../../../docs/skill-details.json';
+
+export function getStaticPaths() {
+  return skills.map((s) => ({ params: { name: s.name } }));
+}
+const { name } = Astro.params as { name: string };
+const s = skills.find((x) => x.name === name)!;
+const d = (details as Record<string, { description: string; files: string[]; related: string[]; steps: string[] }>)[name];
+const headings = [
+  { depth: 2, slug: 'when-to-use-it', text: 'When to use it' },
+  { depth: 2, slug: 'ask-for-it', text: 'Ask for it' },
+  { depth: 2, slug: 'what-it-does', text: 'What it does' },
+  { depth: 2, slug: 'what-you-get', text: 'What you get' },
+  { depth: 2, slug: 'install-only-this-skill', text: 'Install only this skill' },
+  { depth: 2, slug: 'related-skills', text: 'Related skills' },
+];
+---
+<DocsLayout title={s.name} description={s.when} headings={headings} editPath={`/skills/${s.name}/SKILL.md`}>
+  <h2 id="when-to-use-it">When to use it</h2>
+  <p>{d.description}</p>
+
+  <h2 id="ask-for-it">Ask for it</h2>
+  <p>Open your agent at the root of the project and say:</p>
+  <pre><code>{s.ask}</code></pre>
+  <p>Or name it directly: <em>“Use the <code>{s.name}</code> skill.”</em> Add <a href="/docs/usage/#options-you-can-say">options</a> such as the report language or “offline only” in the same sentence.</p>
+
+  <h2 id="what-it-does">What it does</h2>
+  <ol>{d.steps.map((st) => <li>{st}</li>)}</ol>
+  <p>Like every skill, it then runs the <a href="/docs/verification/">false-positive gate and verification</a> and writes <code>findings.json</code>, <code>findings.csv</code> and <code>findings.sarif</code>.</p>
+
+  <h2 id="what-you-get">What you get</h2>
+  <p>{s.output}. In <code>docs/audit/&lt;date&gt;/</code>:</p>
+  <ul>{d.files.map((f) => <li><code>{f}</code></li>)}<li><code>findings.json</code>, <code>findings.csv</code>, <code>findings.sarif</code></li></ul>
+  <p>See <a href="/docs/reports/">Reading the reports</a> for what each file contains.</p>
+
+  <h2 id="install-only-this-skill">Install only this skill</h2>
+  <pre><code>npx skills add {REPO} --skill {s.name}</code></pre>
+  <p>Read the full instructions the agent follows in <a href={`${GITHUB}/blob/main/skills/${s.name}/SKILL.md`} target="_blank" rel="noopener">skills/{s.name}/SKILL.md</a>.</p>
+
+  <h2 id="related-skills">Related skills</h2>
+  <div class="cards two">
+    {d.related.map((r) => {
+      const x = skills.find((k) => k.name === r)!;
+      return <a class="card" href={`/docs/skills/${r}/`}><b><code>{r}</code></b><span>{x.when}</span></a>;
+    })}
+  </div>
+</DocsLayout>
