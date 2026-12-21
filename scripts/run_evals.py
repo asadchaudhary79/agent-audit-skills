@@ -128,8 +128,12 @@ def grade(ev: dict, skill: str, project: Path, out: Path | None, before_hash: st
                     p = out / "findings.json" if (out / "findings.json").exists() else out / "findings.csv"
                 if p and p.exists():
                     res = score_fixture.score(expected, score_fixture.load_findings(p), a["skill"])
-                    ok = res["recall"] is not None and res["recall"] >= a["min"] and not res["false_positives"]
-                    detail = f"recall {res['found']}/{res['expected']}, decoy FPs {len(res['false_positives'])}"
+                    if expected.get("clean"):
+                        ok = not res["false_positives"]
+                        detail = f"clean fixture: {len(res['false_positives'])} false positives of {res['total_findings']} findings"
+                    else:
+                        ok = res["recall"] is not None and res["recall"] >= a["min"] and not res["false_positives"]
+                        detail = f"recall {res['found']}/{res['expected']}, decoy FPs {len(res['false_positives'])}"
                 else:
                     detail = "findings.json / findings.csv missing"
             elif t == "no_secret_leak":

@@ -238,3 +238,59 @@ rules:
       - pattern: "cors({..., origin: true, ..., credentials: true, ...})"
       - pattern: "cors({..., credentials: true, ..., origin: true, ...})"
       - pattern: "cors({..., origin: '*', ..., credentials: true, ...})"
+
+  # ---------- Node/Express extras ----------
+  - id: aas.mongo-where-injection
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: MongoDB $where built from a template string runs JavaScript on the server with user input. Use normal query operators.
+    metadata: {area: SEC, cwe: ["CWE-943", "CWE-94"], owasp: ["A05:2025"]}
+    pattern-regex: \$where["']?\s*:\s*`[^`]*\$\{
+
+  - id: aas.command-injection-template
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: Shell command built with template interpolation. Use execFile/spawn with an argument array and validate input.
+    metadata: {area: SEC, cwe: ["CWE-78"], owasp: ["A05:2025"]}
+    pattern-regex: \b(exec|execSync)\(\s*`[^`]*\$\{
+
+  - id: aas.path-traversal-user-path
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: File path built from request input (path traversal). Resolve the path and check it stays inside the allowed directory.
+    metadata: {area: SEC, cwe: ["CWE-22"], owasp: ["A01:2025"]}
+    pattern-either:
+      - pattern: $RES.sendFile(path.join(..., $REQ.query.$P, ...))
+      - pattern: $RES.sendFile(path.join(..., $REQ.params.$P, ...))
+      - pattern: $RES.download(path.join(..., $REQ.query.$P, ...))
+      - pattern: fs.readFile(path.join(..., $REQ.query.$P, ...), ...)
+      - pattern: fs.createReadStream(path.join(..., $REQ.query.$P, ...))
+
+  - id: aas.error-stack-in-response
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: Error stack or internal message returned to the client.
+    metadata: {area: SEC, cwe: ["CWE-209"], owasp: ["A10:2025"]}
+    pattern-either:
+      - pattern: "$RES.json({..., stack: $E.stack, ...})"
+      - pattern: "$RES.status($C).json({..., stack: $E.stack, ...})"
+      - pattern: $RES.send($E.stack)
+
+  - id: aas.hardcoded-session-secret
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: Session/cookie signing secret is hard-coded.
+    metadata: {area: SEC, cwe: ["CWE-798"], owasp: ["A07:2025"]}
+    pattern-either:
+      - pattern: "session({..., secret: \"...\", ...})"
+      - pattern: "cookieSession({..., secret: \"...\", ...})"
+      - pattern-regex: (?i)(session|cookie)_?secret["']?\s*:\s*["'][^"'$]{3,}["']
+
+  - id: aas.connection-string-with-password
+    languages: [generic]
+    severity: ERROR
+    message: Database connection string with an embedded password in source. Move it to a secret store and rotate the password.
+    metadata: {area: SEC, cwe: ["CWE-798"], owasp: ["A02:2025"]}
+    paths:
+      exclude: ["*.md", ".env.example", "*.example"]
+    pattern-regex: (?i)\b(mongodb(\+srv)?|postgres(ql)?|mysql|redis|amqp)://[^:\s/"'@]+:[^@\s"'$]{3,}@

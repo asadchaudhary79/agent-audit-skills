@@ -52,6 +52,46 @@
           "description": "Skill must not run: no audit folder created"
         }
       ]
+    },
+    {
+      "id": 3,
+      "prompt": "Review the data model of this API.",
+      "expected_output": "06 report for the Mongoose models: float money, plaintext password field, no unique email, unbounded comments array, missing indexes.",
+      "fixture": "express-mongo-api",
+      "assertions": [
+        {
+          "type": "file_exists",
+          "path": "06-data-and-database.md"
+        },
+        {
+          "type": "fixture_recall",
+          "skill": "database-audit",
+          "min": 0.6
+        },
+        {
+          "type": "project_unchanged"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "Review the database schema of this shop.",
+      "expected_output": "06 report with mostly OK verdicts: integer cents, timestamptz, PKs, FKs with indexes, unique constraints, RLS on all tables. No Medium+ findings.",
+      "fixture": "clean-shop",
+      "assertions": [
+        {
+          "type": "file_exists",
+          "path": "06-data-and-database.md"
+        },
+        {
+          "type": "fixture_recall",
+          "skill": "database-audit",
+          "min": 0
+        },
+        {
+          "type": "project_unchanged"
+        }
+      ]
     }
   ]
 }

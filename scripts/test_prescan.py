@@ -32,6 +32,15 @@ EXPECTED_HITS = {
     ("secret-default-fallback", "lib/auth.ts"),
     ("client-exposed-secret-env", "lib/supabase-browser.ts"),
     ("next-production-source-maps", "next.config.js"),
+    ("connection-string-with-password", ".env"),
+}
+EXPRESS_HITS = {
+    ("secret-default-fallback", "src/config.js"), ("hardcoded-session-secret", "src/config.js"),
+    ("connection-string-with-password", "src/config.js"), ("jwt-insecure-verify", "src/middleware/auth.js"),
+    ("mass-assignment-orm-body", "src/routes/auth.js"), ("nosql-operator-injection", "src/routes/auth.js"),
+    ("path-traversal-user-path", "src/routes/files.js"), ("command-injection-template", "src/routes/files.js"),
+    ("mongo-where-injection", "src/routes/notes.js"), ("mass-assignment-orm-body", "src/routes/notes.js"),
+    ("cors-wildcard-credentials", "src/server.js"), ("error-stack-in-response", "src/server.js"),
 }
 DECOY_FILES = {"app/api/orders/route.ts", "app/api/health/route.ts"}
 
@@ -60,6 +69,17 @@ def main() -> int:
             checks[f"all {len(EXPECTED_HITS)} expected semgrep hits (missing: {sorted(missing)})"] = not missing
             checks["no semgrep hits on decoy files"] = not any(c["path"] in DECOY_FILES for c in res["candidates"])
             checks["every candidate has area and severity"] = all(c.get("area") and c.get("severity") for c in res["candidates"])
+            repo2 = Path(d) / "api"
+            git_repo(ROOT / "fixtures" / "express-mongo-api", repo2)
+            got2 = {(c["rule"], c["path"]) for c in prescan(repo2, "semgrep")["candidates"]}
+            missing2 = EXPRESS_HITS - got2
+            checks[f"all {len(EXPRESS_HITS)} expected hits on express-mongo-api (missing: {sorted(missing2)})"] = not missing2
+            checks["no hit on express decoy GET /notes list or /health"] = not any(
+                c["path"] == "src/routes/notes.js" and c["line"] < 12 for c in prescan(repo2, "semgrep")["candidates"])
+            repo3 = Path(d) / "clean"
+            git_repo(ROOT / "fixtures" / "clean-shop", repo3)
+            clean_hits = prescan(repo3, "semgrep")["candidates"]
+            checks[f"zero semgrep hits on clean-shop (got {[(c['rule'], c['path']) for c in clean_hits]})"] = not clean_hits
         else:
             print("- semgrep not installed: rule checks skipped")
         if shutil.which("gitleaks"):

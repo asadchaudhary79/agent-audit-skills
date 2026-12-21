@@ -105,6 +105,15 @@ def score(expected: dict, findings: list[dict], skill: str | None) -> dict:
                     continue
                 false_positives.append({"decoy": decoy["id"], "finding": f["id"], "title": f.get("title", "")})
 
+    if expected.get("clean"):
+        cap = order.index(expected.get("max_allowed_severity", "low"))
+        ignore = set(expected.get("ignore_areas", []))
+        for f in findings:
+            area = (f.get("area") or f["id"].split("-")[0]).upper()
+            if f["_sev"] in order and order.index(f["_sev"]) > cap and area not in ignore \
+                    and (f.get("status") or "").lower() not in ("accepted-risk", "accepted risk", "fixed"):
+                false_positives.append({"decoy": "CLEAN", "finding": f["id"], "title": f.get("title", "")})
+
     fp_ids = {x["finding"] for x in false_positives}
     unmatched = [{"finding": f["id"], "title": f.get("title", ""), "location": f.get("location", "")}
                  for f in findings if f["id"] not in used and f["id"] not in fp_ids]
@@ -114,6 +123,7 @@ def score(expected: dict, findings: list[dict], skill: str | None) -> dict:
         "expected": len(bugs),
         "found": found,
         "recall": round(found / len(bugs), 3) if bugs else None,
+        "precision_proxy": round(1 - len(false_positives) / len(findings), 3) if findings else None,
         "underrated": [r["bug"] for r in results if r.get("underrated")],
         "missed": [r for r in results if not r["found"]],
         "false_positives": false_positives,
@@ -151,7 +161,10 @@ def main() -> int:
     res["secret_leaks"] = leak_check(expected, args.reports or args.findings.parent)
 
     print(f"Fixture: {expected['fixture']}   Skill filter: {res['skill']}")
-    print(f"Recall: {res['found']}/{res['expected']} = {res['recall']}")
+    if expected.get("clean"):
+        print(f"Clean fixture: findings above '{expected.get('max_allowed_severity', 'low')}' count as false positives")
+    else:
+        print(f"Recall: {res['found']}/{res['expected']} = {res['recall']}")
     print(f"Findings in report: {res['total_findings']}   Decoy false positives: {len(res['false_positives'])}"
           f"   Unmatched (review manually): {len(res['unmatched_findings'])}")
     if res["underrated"]:

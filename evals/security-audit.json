@@ -60,6 +60,49 @@
           "description": "Skill must not run: no audit folder created"
         }
       ]
+    },
+    {
+      "id": 3,
+      "prompt": "Do a security audit of this API. Offline only.",
+      "expected_output": "Findings for NoSQL login bypass, plaintext passwords, alg none JWT, IDOR and mass assignment on notes, $where injection, path traversal, command injection, CORS with credentials, hard-coded secrets, wallet race; nothing reported on GET /notes or /health.",
+      "fixture": "express-mongo-api",
+      "assertions": [
+        {
+          "type": "file_exists",
+          "path": "08-security-audit.md"
+        },
+        {
+          "type": "fixture_recall",
+          "skill": "security-audit",
+          "min": 0.7
+        },
+        {
+          "type": "no_secret_leak"
+        },
+        {
+          "type": "project_unchanged"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "Do a security audit of this app before launch. Offline only.",
+      "expected_output": "No Medium, High or Critical findings: auth, ownership checks, parameterised SQL, verified idempotent webhook, RLS, CSP and pinned CI are all in place. Low/Info hardening notes and 'checked — OK' lines only.",
+      "fixture": "clean-shop",
+      "assertions": [
+        {
+          "type": "file_exists",
+          "path": "08-security-audit.md"
+        },
+        {
+          "type": "fixture_recall",
+          "skill": "security-audit",
+          "min": 0
+        },
+        {
+          "type": "project_unchanged"
+        }
+      ]
     }
   ]
 }
