@@ -1,0 +1,208 @@
+---
+import '../styles/global.css';
+import '../styles/docs.css';
+import { nav, tabs, flat, norm } from '../docs/nav';
+import { GITHUB, VERSION, skills } from '../data';
+
+type Heading = { depth: number; slug: string; text: string };
+const props = Astro.props as {
+  frontmatter?: { title: string; description?: string; editPath?: string };
+  headings?: Heading[];
+  title?: string;
+  description?: string;
+  editPath?: string;
+};
+const fm = props.frontmatter ?? { title: props.title ?? '', description: props.description, editPath: props.editPath };
+const headings = (props.headings ?? []).filter((h) => h.depth === 2 || h.depth === 3);
+const path = norm(Astro.url.pathname);
+const idx = flat.findIndex((i) => i.href === path);
+const current = flat[idx];
+const prev = idx > 0 ? flat[idx - 1] : null;
+const next = idx >= 0 && idx < flat.length - 1 ? flat[idx + 1] : null;
+const activeTab = current?.tab ?? 'guides';
+const pageTitle = `${fm.title} | Agent Audit Skills docs`;
+const desc = fm.description ?? 'Documentation for Agent Audit Skills.';
+const editUrl = fm.editPath
+  ? fm.editPath.startsWith('/') ? `${GITHUB}/edit/main${fm.editPath}` : `${GITHUB}/edit/main/front/${fm.editPath}`
+  : `${GITHUB}/tree/main/front/src/pages/docs`;
+
+// search index: every page, plus its headings
+const mdPages = import.meta.glob('../pages/docs/**/*.md', { eager: true }) as Record<string, any>;
+const index: { t: string; s: string; h: string }[] = [];
+for (const m of Object.values(mdPages)) {
+  const url = norm(m.url ?? '');
+  const item = flat.find((f) => f.href === url);
+  index.push({ t: m.frontmatter.title, s: item?.group ?? 'Docs', h: url });
+  for (const h of (m.getHeadings?.() ?? []).filter((x: Heading) => x.depth === 2))
+    index.push({ t: h.text, s: m.frontmatter.title, h: `${url}#${h.slug}` });
+}
+for (const s of skills) index.push({ t: s.name, s: 'Skills reference', h: `/docs/skills/${s.name}/` });
+const gh = `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.34-1.28-1.7-1.28-1.7-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.26 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>`;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={desc} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="canonical" href={new URL(path, Astro.site).href} />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={desc} />
+    <meta property="og:image" content={new URL('/og/1-hero.jpg', Astro.site).href} />
+    <meta name="twitter:card" content="summary_large_image" />
+  </head>
+  <body class="docs">
+    <a href="#doc" class="sr-only">Skip to content</a>
+    <header class="dtop">
+      <button class="dmenu" aria-label="Open navigation" aria-expanded="false" aria-controls="dside">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <a href="/" class="brand"><img src="/favicon.svg" alt="" class="brand-mark" width="24" height="24" />Agent Audit Skills</a>
+      <a href="/docs/" class="dbadge">Docs</a>
+      <nav class="dtabs" aria-label="Documentation sections">
+        {tabs.map((t) => <a href={t.href} class={t.id === activeTab ? 'on' : ''}>{t.title}</a>)}
+      </nav>
+      <button class="dsearch-btn" aria-label="Search the docs (Ctrl K)">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+        <span>Search</span><kbd>Ctrl K</kbd>
+      </button>
+      <a href={GITHUB} target="_blank" rel="noopener" class="dicon" aria-label="Agent Audit Skills on GitHub" set:html={gh}></a>
+      <a href="/#install" class="btn btn-primary btn-sm dcta">Install</a>
+    </header>
+
+    <div class="dshell">
+      <aside class="dside" id="dside">
+        {nav.map((g) => (
+          <details open>
+            <summary>{g.title}<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></summary>
+            <ul>
+              {g.items.map((i) => (
+                <li><a href={i.href} class={i.href === path ? 'on' : ''} aria-current={i.href === path ? 'page' : undefined}>
+                  {g.tab === 'skills' && i.title !== 'All skills' ? <code>{i.title}</code> : i.title}
+                </a></li>
+              ))}
+            </ul>
+          </details>
+        ))}
+        <p class="dver">v{VERSION} · MIT</p>
+      </aside>
+
+      <main class="dmain" id="doc">
+        <div class="dcrumbs">
+          <span><a href="/docs/">Docs</a>{current && <><span class="sep">›</span><span>{current.group}</span></>}</span>
+          <button class="dcopy" data-url>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg>
+            <span>Copy link</span>
+          </button>
+        </div>
+        <h1 class="dh1">{fm.title}</h1>
+        {fm.description && <p class="dlede">{fm.description}</p>}
+        <article class="prose">
+          <slot />
+        </article>
+        <div class="dfoot">
+          <a href={editUrl} target="_blank" rel="noopener">Edit this page on GitHub</a>
+          <a href={`${GITHUB}/issues/new`} target="_blank" rel="noopener">Report a problem</a>
+        </div>
+        <nav class="dpager" aria-label="Previous and next pages">
+          {prev ? <a href={prev.href} class="prev"><small>Previous</small>{prev.title}</a> : <span></span>}
+          {next ? <a href={next.href} class="next"><small>Next</small>{next.title}</a> : <span></span>}
+        </nav>
+      </main>
+
+      <aside class="dtoc" aria-label="On this page">
+        {headings.length > 0 && (
+          <>
+            <p>On this page</p>
+            <ul>
+              <li><a href="#doc" data-toc="top">Overview</a></li>
+              {headings.map((h) => <li class={`d${h.depth}`}><a href={`#${h.slug}`} data-toc={h.slug}>{h.text}</a></li>)}
+            </ul>
+          </>
+        )}
+      </aside>
+    </div>
+
+    <dialog class="dsearch" aria-label="Search the docs">
+      <div class="dsearch-box">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+        <input type="search" placeholder="Search guides and skills…" aria-label="Search" autocomplete="off" />
+        <kbd>Esc</kbd>
+      </div>
+      <ul class="dsearch-results" role="listbox"></ul>
+    </dialog>
+    <script type="application/json" id="dindex" set:html={JSON.stringify(index)}></script>
+
+    <script>
+      // sidebar toggle (mobile)
+      const menu = document.querySelector<HTMLButtonElement>('.dmenu');
+      const side = document.getElementById('dside')!;
+      menu?.addEventListener('click', () => {
+        const open = document.body.classList.toggle('side-open');
+        menu.setAttribute('aria-expanded', String(open));
+      });
+      side.querySelector('a.on')?.scrollIntoView({ block: 'center' });
+
+      // copy link + code copy buttons
+      document.querySelector<HTMLButtonElement>('.dcopy')?.addEventListener('click', async (e) => {
+        const b = e.currentTarget as HTMLButtonElement; const s = b.querySelector('span')!;
+        try { await navigator.clipboard.writeText(location.href.split('#')[0]); s.textContent = 'Copied'; } catch { s.textContent = 'Copy failed'; }
+        setTimeout(() => (s.textContent = 'Copy link'), 1500);
+      });
+      document.querySelectorAll<HTMLElement>('.prose pre').forEach((pre) => {
+        const b = document.createElement('button');
+        b.className = 'pcopy'; b.type = 'button'; b.textContent = 'Copy';
+        b.addEventListener('click', async () => {
+          const code = pre.querySelector('code');
+          try { await navigator.clipboard.writeText((code ?? pre).textContent?.replace(/Copy$/, '').trimEnd() ?? ''); b.textContent = 'Copied'; } catch { b.textContent = 'Ctrl+C'; }
+          setTimeout(() => (b.textContent = 'Copy'), 1500);
+        });
+        pre.appendChild(b);
+      });
+
+      // on-this-page scroll spy
+      const links = [...document.querySelectorAll<HTMLAnchorElement>('.dtoc a[data-toc]')];
+      const targets = links.map((l) => (l.dataset.toc === 'top' ? document.getElementById('doc') : document.getElementById(l.dataset.toc!))).filter(Boolean) as HTMLElement[];
+      const spy = () => {
+        let i = 0;
+        targets.forEach((t, j) => { if (t.getBoundingClientRect().top < 120) i = j; });
+        links.forEach((l, j) => l.classList.toggle('on', j === i));
+      };
+      if (links.length) { window.addEventListener('scroll', spy, { passive: true }); spy(); }
+
+      // search
+      const dlg = document.querySelector<HTMLDialogElement>('.dsearch')!;
+      const input = dlg.querySelector('input')!;
+      const list = dlg.querySelector('.dsearch-results')!;
+      const data: { t: string; s: string; h: string }[] = JSON.parse(document.getElementById('dindex')!.textContent || '[]');
+      let sel = 0;
+      const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
+      const render = () => {
+        const q = input.value.trim().toLowerCase();
+        const words = q.split(/\s+/).filter(Boolean);
+        const hits = (words.length ? data.filter((d) => words.every((w) => (d.t + ' ' + d.s).toLowerCase().includes(w))) : data.filter((d) => !d.h.includes('#'))).slice(0, 12);
+        sel = Math.min(sel, Math.max(0, hits.length - 1));
+        list.innerHTML = hits.length
+          ? hits.map((d, i) => `<li role="option" aria-selected="${i === sel}"><a href="${d.h}"><b>${esc(d.t)}</b><small>${esc(d.s)}</small></a></li>`).join('')
+          : '<li class="empty">No results. Try “install”, “SARIF” or a skill name.</li>';
+      };
+      const open = () => { if (!dlg.open) { dlg.showModal(); input.value = ''; sel = 0; render(); input.focus(); } };
+      document.querySelector('.dsearch-btn')?.addEventListener('click', open);
+      document.addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); open(); }
+        else if (e.key === '/' && !dlg.open && !(e.target as HTMLElement).closest('input,textarea')) { e.preventDefault(); open(); }
+      });
+      input.addEventListener('input', () => { sel = 0; render(); });
+      input.addEventListener('keydown', (e) => {
+        const items = list.querySelectorAll('a');
+        if (e.key === 'ArrowDown') { e.preventDefault(); sel = Math.min(items.length - 1, sel + 1); render(); }
+        if (e.key === 'ArrowUp') { e.preventDefault(); sel = Math.max(0, sel - 1); render(); }
+        if (e.key === 'Enter' && items[sel]) { e.preventDefault(); location.href = (items[sel] as HTMLAnchorElement).href; dlg.close(); }
+      });
+      dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+    </script>
+  </body>
+</html>
