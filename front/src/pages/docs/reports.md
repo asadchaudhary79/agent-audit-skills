@@ -1,0 +1,61 @@
+---
+layout: ../../layouts/DocsLayout.astro
+title: Reading the reports
+description: Every skill writes into one folder. This page explains each file and where to start.
+editPath: src/pages/docs/reports.md
+---
+
+By default the reports go to `docs/audit/<YYYY-MM-DD>/` in the audited project. Say *"save to audits/"* to change it.
+
+## Where to start
+
+1. **`00-README.md`**: the verdict (*Safe to build on*, *Build on after fixing X*, or *Needs significant rework first*), a health scorecard, severity counts and the top 10 findings with links.
+2. **`16-action-plan.md`**: what to do *now*, *this week*, in the *next 2 to 4 weeks*, and *later*.
+3. The detailed file for the area you care about.
+
+## The file map
+
+| File | Written by | Contents |
+|---|---|---|
+| `00-README.md` | every skill (`project-audit` writes the full one) | Verdict, scorecard, top findings, index |
+| `01-project-overview.md` | `project-audit`, `quick-project-scan` | Purpose, users and roles, journeys, regulated data |
+| `02-tech-stack.md` | `architecture-review` | Stack with versions, latest versions, outdated or duplicated tools |
+| `03-architecture.md` | `architecture-review` | Style, Mermaid diagrams, boundaries, data flow, scalability |
+| `04-code-structure.md` | `architecture-review` | Annotated tree, conventions, "where to add X" |
+| `05-code-quality.md` | `code-quality-audit` | Hotspots, duplication, dead code, error handling |
+| `06-data-and-database.md` | `database-audit` | ER diagram, per-table matrix, confusion list, migration plan |
+| `07-api-and-integrations.md` | `security-audit` | Endpoint inventory, third-party integrations |
+| `08-security-audit.md` | `security-audit` | Security findings, route × guard matrix |
+| `08b-payments-and-idempotency.md` | `payment-idempotency-audit` | Payment flow matrix ✅ ⚠️ ❌ ❓, "Is idempotency implemented?" |
+| `09-secrets-and-env.md` | `security-audit` | Secret **names only**, never values; `.env.example` gaps |
+| `10-performance.md` | `code-quality-audit` | Performance findings, top 5 wins |
+| `11-testing.md` | `code-quality-audit` | Test results, coverage, untested critical flows |
+| `12-devops-ci-observability.md` | `devops-audit` | CI, environments, containers, logging and monitoring |
+| `13-dependencies.md` | `dependency-audit` | Vulnerabilities, outdated packages, licences, upgrade plan |
+| `14-compliance-privacy.md` | `compliance-gap-audit` | Data map, control tables, privacy gaps |
+| `15-tech-debt-register.md` | `code-quality-audit` | Debt items sorted by impact ÷ effort |
+| `16-action-plan.md` | `project-audit` | Prioritised plan with effort and owner placeholders |
+| `17-onboarding-guide.md` | `project-audit`, `quick-project-scan` | How to run it locally, glossary, gotchas |
+| `18-client-production-readiness-report.md` | `client-readiness-report` | The client-facing report |
+| `change-review-<branch>.md` | `change-review` | Pre-merge review with a verdict |
+| `findings.json` | every skill | Canonical findings (see [Findings and severity](/docs/findings/)) |
+| `findings.csv` · `findings.sarif` | `findings_convert.py` | Spreadsheet import and GitHub code scanning |
+| `recon.json` · `prescan/` | helper scripts | Repository map and scanner candidates |
+| `audit-diff.md` | `audit_diff.py` | Fixed, still open, new and regressed since last audit |
+| `AUDIT_PROGRESS.md` | every skill | Working checklist, so you can resume |
+
+## The health scorecard
+
+`00-README.md` scores each area from 1 to 5, with a one-line reason: Security, Payments and idempotency, Database design, Architecture, Code quality, Type safety, Performance, Testing, CI/CD and ops, Observability, Documentation, Dependency health and Compliance readiness.
+
+`5` excellent · `4` good, minor issues · `3` acceptable, needs work · `2` poor, real risk · `1` critical.
+
+## "Checked", "N/A" and "Not tested"
+
+Reports also show what is fine, so you know it was looked at:
+
+- `✅ <Section> — checked — OK: <what was verified>`
+- `N/A — <reason>`, for example no payments in the project
+- **Not tested**, for anything that would need live access the agent didn't have
+
+<div class="callout note"><b>Review before sharing</b><p>Internal reports contain file paths and evidence. Share the <a href="/docs/client-report/">client report</a> outside your team instead; it leaves those out on purpose.</p></div>
