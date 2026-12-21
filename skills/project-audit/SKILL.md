@@ -31,7 +31,7 @@ file as soon as its phase is done.
 
 | Phase | What | Checklist | Output files |
 |---|---|---|---|
-| 0 | Recon & inventory: run `scripts/recon.sh`, read docs, run offline install/type-check/lint/build/tests | `references/architecture-checklist.md` (Recon) | `01-project-overview.md` |
+| 0 | Recon & inventory: run `scripts/recon.py`, read docs, run offline install/type-check/lint/build/tests | `references/architecture-checklist.md` (Recon) | `01-project-overview.md` |
 | 1 | Tech stack, architecture, code structure | `references/architecture-checklist.md` | `02`, `03`, `04` |
 | 2a | Code quality, performance, testing, docs | `references/quality-checklist.md` | `05`, `10`, `11`, `15` |
 | 2b | Database, table by table | `references/database-checklist.md` + `assets/introspection-*` | `06-data-and-database.md` |
@@ -46,7 +46,7 @@ file as soon as its phase is done.
 
 ### Phase notes
 
-- **Phase 0:** run `bash scripts/recon.sh .` (read-only; prints env key names, never values). Then read
+- **Phase 0:** run `python3 scripts/recon.py . --out <OUTPUT_DIR>` (read-only; prints env key names, never values). Then read
   README/CLAUDE.md/AGENTS.md/docs and build the entry-point inventory and roles list. Run only offline
   commands; record exact commands and pass/fail counts.
 - **Phase 2b:** build the schema from migrations/ORM and mark live drift as **Not tested**. Compare

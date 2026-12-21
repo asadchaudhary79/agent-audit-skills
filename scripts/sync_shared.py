@@ -28,6 +28,7 @@ COMMON = [
     ("schemas/findings.schema.json", "references/findings.schema.json"),
     ("scripts/findings_convert.py", "scripts/findings_convert.py"),
     ("scripts/verify_findings.py", "scripts/verify_findings.py"),
+    ("scripts/recon.py", "scripts/recon.py"),
 ]
 
 RECON = [("scripts/recon.sh", "scripts/recon.sh")]

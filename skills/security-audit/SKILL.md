@@ -23,7 +23,7 @@ never damage data, never cost money, never notify real users and never print sec
 
 ## Workflow
 
-1. **Phase 0 — attack surface.** Run `bash scripts/recon.sh .` for env files (key names only), client
+1. **Phase 0 — attack surface.** Run `python3 scripts/recon.py . --out <OUTPUT_DIR>` for env files (key names only), client
    env vars, likely entry points and payment signals. Then enumerate **every** entry point (routes,
    server actions, RPC, GraphQL, webhooks, cron, workers, websockets, uploads, admin, middleware) with
    method, path, guard and role. Identify roles and trust boundaries.

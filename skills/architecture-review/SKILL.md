@@ -22,7 +22,7 @@ hurt in 6–12 months.
 
 ## Workflow
 
-1. **Recon.** `bash scripts/recon.sh .`, then read docs, manifests, lockfiles, config files, CI and
+1. **Recon.** `python3 scripts/recon.py . --out <OUTPUT_DIR>`, then read docs, manifests, lockfiles, config files, CI and
    infra files. Run offline install/type-check/lint/build and record results.
 2. **Tech stack (T1–T4).** Versions from lockfiles. Check latest versions and EOL dates from official
    sources if you have web access; if offline, say so and mark "latest" as unknown.

@@ -20,7 +20,7 @@ every claim) and `references/findings-format.md`.
 
 ## Steps
 
-1. **Recon.** Run `bash scripts/recon.sh .` and read its output. Read README, CLAUDE.md/AGENTS.md,
+1. **Recon.** Run `python3 scripts/recon.py . --out <OUTPUT_DIR>` and read its output. Read README, CLAUDE.md/AGENTS.md,
    `docs/`, manifests, CI config.
 2. **What it is.** Product purpose, users/roles, main journeys, domain, sensitive data handled (PII,
    health, payments) — 5–10 lines.

@@ -62,6 +62,13 @@ used at the top of your first message**. Do not stop to ask unless a decision is
 
 ## 3. Working method
 
+- **Start with recon (cached).** Run `python3 scripts/recon.py . --out <OUTPUT_DIR>` from the repository
+  root. It writes `OUTPUT_DIR/recon.json` (stacks, manifests, entry points, env key names, payment
+  files, churn, markers) and reuses it if another skill already ran it on the same commit and
+  working tree. Read `recon.json` instead of re-scanning the repository. Use its `stacks` list to
+  decide which checklist sections and stack packs apply. If Python is unavailable, use
+  `bash scripts/recon.sh .` where the skill ships it.
+
 - Create `OUTPUT_DIR/AUDIT_PROGRESS.md` first: a checklist of the sections you will cover. Tick items as
   you finish. Write findings to their target file **immediately**; do not hold them in memory. If the
   session is interrupted, the next session resumes from `AUDIT_PROGRESS.md`.
