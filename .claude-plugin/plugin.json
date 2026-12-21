@@ -1,7 +1,7 @@
 {
   "name": "agent-audit-skills",
-  "version": "1.2.0",
-  "description": "Read-only audit skills for any codebase: full project audit, quick scan, security, database, payments & idempotency, architecture, code quality, dependencies, DevOps, compliance, PR review and a client-facing production-readiness report.",
+  "version": "1.3.0",
+  "description": "Read-only audit skills for any codebase: full project audit, quick scan, security, API security, threat model, multi-tenant isolation, database, payments & idempotency, architecture, code quality, performance, accessibility, dependencies, DevOps, AI agent configuration, compliance, PR review, remediation planning, client proposals and a client-facing production-readiness report.",
   "author": {
     "name": "Muhammad Asad Mushtaq",
     "url": "https://github.com/asadchaudhary79"
@@ -9,5 +9,5 @@
   "homepage": "https://github.com/asadchaudhary79/agent-audit-skills",
   "repository": "https://github.com/asadchaudhary79/agent-audit-skills",
   "license": "MIT",
-  "keywords": ["audit", "security", "database", "payments", "idempotency", "code-review", "architecture", "compliance", "skills"]
+  "keywords": ["audit", "security", "api-security", "threat-model", "multi-tenant", "database", "payments", "idempotency", "performance", "accessibility", "mcp", "code-review", "architecture", "compliance", "skills"]
 }

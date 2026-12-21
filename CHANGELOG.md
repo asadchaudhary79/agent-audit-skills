@@ -1,5 +1,40 @@
 # Changelog
 
+## 1.3.0 — 2026-12-21
+
+Eight new skills (Phase 3 of the [roadmap](ROADMAP.md)), for 20 in total.
+
+- **`api-security-audit`**: OWASP API Security Top 10:2023 operation by operation. It covers BOLA,
+  BOPLA, resource limits, BFLA, sensitive flows, SSRF, GraphQL, and shadow and zombie APIs.
+  Writes `20-api-security.md`, prefix `API-`.
+- **`threat-model`**: STRIDE per element and data flow, a Mermaid data-flow diagram with trust
+  boundaries, abuse cases and ranked risks. Every mitigation cites evidence. Writes `19-threat-model.md`,
+  prefix `THR-`.
+- **`multi-tenant-isolation-audit`**: tenancy model, a tenant-scope matrix, RLS and ORM scope bypasses,
+  caches, storage, search and jobs, with two-tenant staging tests. Writes `21-tenant-isolation.md`,
+  prefix `TEN-`.
+- **`agent-config-audit`**: Claude Code, Cursor, Copilot, Codex and Gemini configs, hooks, MCP
+  servers, instruction files with hidden prompt injection, and AI steps in CI. Writes
+  `22-agent-config.md`, prefix `AGT-`.
+- **`performance-audit`**: N+1 queries, unbounded results, indexes, pooling, blocking work, bundle and
+  rendering. Writes the full `10-performance.md` with the top 5 wins.
+- **`accessibility-audit`**: WCAG 2.2 AA from the code, with a criterion-by-criterion summary. Writes
+  `23-accessibility.md`, prefix `A11Y-`.
+- **`remediation-planner`**: ordered fix units with a test written first. In fix mode it changes one
+  finding per branch and never pushes. Writes `24-remediation-plan.md`.
+- **`audit-to-proposal`**: client-facing statement of work with phases, hour ranges, contingency and
+  acceptance criteria. It prices only with the rate the user gives. Writes `25-proposal.md`.
+- **Schema and converter:** new areas `API`, `THR`, `TEN`, `AGT`, `A11Y`. Security-type areas are
+  tagged `security` in SARIF.
+- **recon.py:** new `agent_config_files`, `api_spec_files` and `tenant_signal_files` fields.
+- **Fixtures:** `vulnerable-shop` now has unsafe agent configuration (`.claude/settings.json`,
+  `.mcp.json`, a Cursor rule with a hidden instruction) and an inaccessible `ProductCard`. Their safe
+  twins are in `clean-shop`. Ground truth grows from 42 to 54 bugs, and existing bugs are tagged for
+  the new skills. The tools-only baseline is now 15/54.
+- **Evals** for all eight skills, covering positive cases, precision on `clean-shop` and negative
+  triggers.
+- **Fix:** `prescan.py` now stores repo-relative POSIX paths on Windows (Semgrep reported `app\api\…`).
+
 ## 1.2.0 — 2026-12-21
 
 Accuracy and efficiency release (Phase 2 of the [roadmap](ROADMAP.md)).
