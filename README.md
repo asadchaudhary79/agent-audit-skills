@@ -22,6 +22,8 @@ that support skills. For a plain chat tool, use the single-prompt version in [`p
 
 ---
 
+**Website:** https://agent-audit-skills.vercel.app · step-by-step install and usage guide.
+
 ## Skills
 
 | Skill | Use it when… | Main output |
