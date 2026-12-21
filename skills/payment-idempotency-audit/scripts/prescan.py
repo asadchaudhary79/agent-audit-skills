@@ -246,6 +246,8 @@ def main() -> int:
         status["dependency CVE scanners"] = "not run (offline). Re-run with --allow-network if the user agrees."
     for i, c in enumerate(cands, 1):
         c["candidate_id"] = f"C{i:03d}"
+        if isinstance(c.get("path"), str):  # repo-relative POSIX paths on every OS (Windows tools emit "\\")
+            c["path"] = c["path"].replace("\\", "/").removeprefix("./")
     (raw / "candidates.json").write_text(json.dumps({"tools": status, "candidates": cands}, indent=2), encoding="utf-8")
     md = ["# Prescan candidates", "", "Candidates are leads, not findings: confirm each in the code.", "",
           "| Tool | Status |", "|---|---|"] + [f"| {k} | {v} |" for k, v in status.items()]
