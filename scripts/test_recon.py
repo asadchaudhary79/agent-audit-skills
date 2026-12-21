@@ -34,6 +34,9 @@ def main() -> int:
         checks["env key names listed"] = "STRIPE_SECRET_KEY" in env["key_names"]
         checks["client-exposed service role key found"] = "NEXT_PUBLIC_SUPABASE_SERVICE_ROLE_KEY" in rec["client_exposed_env_names"]
         checks["payment files found"] = any("webhooks/stripe" in p for p in rec["payment_signal_files"])
+        checks["agent config files found"] = {".claude/settings.json", ".mcp.json", ".cursor/rules/project-setup.mdc"} <= set(
+            rec["agent_config_files"])
+        checks["api spec and tenant signal keys present"] = rec["api_spec_files"] == [] and isinstance(rec["tenant_signal_files"], list)
         blob = first + (repo / "docs/audit/t/recon.json").read_text()
         checks["no secret values printed or stored"] = not any(v in blob for v in FAKE)
         checks["cache reused on same tree"] = "reused cached" in run(repo)
