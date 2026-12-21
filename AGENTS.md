@@ -16,7 +16,11 @@ This repository is a collection of audit skills in the Agent Skills format. It i
 - After changing anything in `shared/` or adding a skill, run:
   - `python3 scripts/sync_shared.py` to copy shared files (update `MAP` there for new skills);
   - `python3 scripts/validate.py` to check the Agent Skills spec (name matches folder, description
-    ≤ 1024 chars, SKILL.md < 500 lines, referenced files exist).
+    ≤ 1024 chars, SKILL.md < 500 lines, referenced files exist);
+  - every `scripts/test_*.py` (Semgrep must be installed for the prescan and pipeline tests).
+- Helper scripts in `shared/scripts/` must stay standard-library-only, read-only outside
+  `OUTPUT_DIR`, offline by default, and must never store a secret value.
+- New Semgrep rules go in `shared/semgrep/agent-audit.yml` and must not hit `fixtures/clean-shop`.
 - If you change what a skill does, update its `evals/<skill>.json` and run
   `python3 scripts/validate_evals.py`. Never edit `fixtures/vulnerable-shop` without updating
   `fixtures/expected/vulnerable-shop.json` and `scripts/test_scorer.py`.

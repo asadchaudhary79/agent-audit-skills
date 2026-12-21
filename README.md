@@ -4,6 +4,7 @@
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/asadchaudhary79/agent-audit-skills/badge)](https://scorecard.dev/viewer/?uri=github.com/asadchaudhary79/agent-audit-skills)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Agent Skills](https://img.shields.io/badge/Agent%20Skills-12-8A2BE2)](https://agentskills.io)
+[![Semgrep rules](https://img.shields.io/badge/Semgrep%20rules-28-0F766E)](shared/semgrep/agent-audit.yml)
 
 **Read-only audit skills for AI coding agents.** Point your agent at any codebase and get
 evidence-backed Markdown reports covering security, the database, payments and idempotency,
@@ -224,26 +225,71 @@ Severity: 🔴 Critical · 🔴 High · 🟠 Medium · 🟢 Low · ℹ️ Info. 
 
 ---
 
+## How a skill run works
+
+Every skill follows the same accuracy pipeline. The helper scripts ship inside each skill folder and
+use only the Python standard library (plus the scanners you already have installed).
+
+```text
+recon.py ──► prescan.py ──► agent review ──► false-positive gate ──► verify_findings.py ──► findings_convert.py
+ (cached)    (tools first)   (logic bugs)     (refute Medium+)        (file:line + snippet)    (CSV + SARIF)
+```
+
+| Step | What it does |
+|---|---|
+| `recon.py` | Maps the repo once (stacks, entry points, env key names, payment files, churn) and caches `recon.json`, so later skills do not re-scan. Detects Next.js, Supabase, Stripe, Prisma, Django, Expo, Express, MongoDB and more to load the right **stack packs**. |
+| `prescan.py` | Runs installed scanners first: Semgrep with **28 local rules** (offline), gitleaks (values redacted), hadolint, zizmor, squawk. CVE scanners only with `--allow-network`. Results are *candidates* the agent must confirm or reject. |
+| Agent review | Spends its time where tools are blind: authorization and ownership, idempotency and races, business logic, the data model. |
+| False-positive gate | Every Medium+ finding lists the controls that would make it false and checks them in the code (`stands` / `downgraded` / `refuted`). Severity follows a rubric with CVSS 4.0 and OWASP Top 10:2025 mapping. |
+| `verify_findings.py` | Opens every reported `file:line` and checks the quoted code really is there; flags evidence that looks like a secret. Stops hallucinated findings. |
+| `findings_convert.py` | Validates `findings.json`, applies accepted risks from `.audit-ignore.yml`, writes `findings.csv` and **`findings.sarif`** for the GitHub Security tab. `--merge` combines results from parallel sub-agents. |
+| `audit_diff.py` | Re-audits: only changed files are reviewed again, and `audit-diff.md` shows Fixed / Still open / New / Regressed. |
+
+Upload SARIF to GitHub code scanning:
+
+```yaml
+- uses: github/codeql-action/upload-sarif@v4
+  with:
+    sarif_file: docs/audit/<date>/findings.sarif
+```
+
+---
+
 ## Quality: fixtures, evals and benchmarks
 
 Skills are only useful if they find real problems, so this repository measures them.
 
-- **[`fixtures/vulnerable-shop`](fixtures/vulnerable-shop/)** is a small Next.js + Postgres/Supabase +
-  Stripe shop with **42 planted bugs** (security, payments/idempotency, database, DevOps, supply
-  chain, privacy) and **decoys**: correct code that must *not* be flagged. All keys in it are fake.
-- **[`fixtures/expected/vulnerable-shop.json`](fixtures/expected/vulnerable-shop.json)** is the ground
-  truth: which skill should find which bug, and the minimum severity.
-- **[`scripts/score_fixture.py`](scripts/score_fixture.py)** scores any audit's `findings.csv`:
-  recall, decoy false positives, under-rated severities, and a check that no secret value leaked into
-  the reports.
-- **[`evals/`](evals/)** holds positive and negative (should-not-trigger) evals for every skill, in the
-  [Agent Skills eval format](https://agentskills.io/skill-creation/evaluating-skills).
+| Fixture | Stack | What it measures |
+|---|---|---|
+| [`vulnerable-shop`](fixtures/vulnerable-shop/) | Next.js + Postgres/Supabase + Stripe | Recall on **42 planted bugs**, plus 3 decoys that must not be flagged |
+| [`express-mongo-api`](fixtures/express-mongo-api/) | Express 5 + MongoDB | Recall on **21 planted bugs** on a second stack, plus 2 decoys |
+| [`clean-shop`](fixtures/clean-shop/) | The fixed twin of vulnerable-shop | Precision: **no Medium+ findings** expected |
+
+Ground truth lives in [`fixtures/expected/`](fixtures/expected/). All keys in fixtures are fake.
+
+**Tools-only baseline** (Semgrep rules + gitleaks, no agent reasoning, from `scripts/test_pipeline.py`):
+
+| Fixture | Bugs found | False positives |
+|---|---|---|
+| vulnerable-shop | 14 / 42 | 0 |
+| express-mongo-api | 11 / 21 | 0 |
+| clean-shop | — | 0 |
+
+A skill run with an agent must beat this baseline; the remaining bugs (IDOR, double spend, race
+conditions, schema design, compliance) need reasoning. Agent benchmarks per skill will be published
+in releases.
+
+- **[`scripts/score_fixture.py`](scripts/score_fixture.py)** scores any audit's `findings.json`:
+  recall, decoy and clean-fixture false positives, under-rated severities, leaked secret values.
+- **[`evals/`](evals/)** holds positive, negative (should-not-trigger) and clean-fixture evals for every
+  skill, in the [Agent Skills eval format](https://agentskills.io/skill-creation/evaluating-skills).
 - **[`scripts/run_evals.py`](scripts/run_evals.py)** runs each eval **with and without** the skill in a
   fresh workspace, checks the assertions and writes a benchmark.
 
 ```bash
-# Score an audit you ran yourself on the fixture
-python3 scripts/score_fixture.py --findings path/to/docs/audit/<date>/findings.csv --skill security-audit
+# Score an audit you ran yourself on a fixture
+python3 scripts/score_fixture.py --findings path/to/docs/audit/<date>/findings.json \
+    --expected fixtures/expected/vulnerable-shop.json --skill security-audit
 
 # Run evals with Claude Code (uses API credits; run in a container or VM)
 python3 scripts/run_evals.py --skill payment-idempotency-audit --mode both
@@ -264,10 +310,11 @@ See [ROADMAP.md](ROADMAP.md) for what is next.
 │   └── <skill>/
 │       ├── SKILL.md
 │       ├── references/     # copied from shared/ by scripts/sync_shared.py
-│       ├── assets/         # e.g. read-only DB introspection SQL
-│       └── scripts/        # e.g. read-only recon.sh
-├── shared/                 # single source of truth for rules, checklists, templates
-├── fixtures/               # intentionally vulnerable test app + ground truth
+│       ├── assets/         # read-only DB introspection SQL, Semgrep rules
+│       └── scripts/        # recon.py, prescan.py, verify_findings.py, findings_convert.py, audit_diff.py
+├── shared/                 # single source of truth: rules, rubric, checklists, packs, templates,
+│                           #   schemas, helper scripts, Semgrep rules
+├── fixtures/               # vulnerable-shop, express-mongo-api, clean-shop + ground truth
 ├── evals/                  # evals for every skill (positive + negative)
 ├── prompts/                # single-prompt version for chat tools
 ├── install.sh / install.ps1  # one-command installers
@@ -275,8 +322,9 @@ See [ROADMAP.md](ROADMAP.md) for what is next.
 │   ├── sync_shared.py      # copy shared/ files into skills
 │   ├── validate.py         # validate skills against the Agent Skills spec
 │   ├── validate_evals.py   # validate eval files
-│   ├── score_fixture.py    # score an audit against the fixture ground truth
-│   └── run_evals.py        # run evals with/without skills and benchmark
+│   ├── score_fixture.py    # score an audit against fixture ground truth
+│   ├── run_evals.py        # run evals with/without skills and benchmark
+│   └── test_*.py           # CI self-tests (scorer, converter, verifier, recon, prescan, diff, pipeline)
 └── .claude-plugin/         # Claude Code marketplace + plugin manifest
 ```
 
@@ -288,7 +336,7 @@ Edit files in `shared/`, never the copies inside `skills/*/references`. Then run
 python3 scripts/sync_shared.py
 python3 scripts/validate.py
 python3 scripts/validate_evals.py
-python3 scripts/test_scorer.py
+for t in scripts/test_*.py; do python3 "$t"; done   # Semgrep needed for prescan/pipeline tests
 ```
 
 CI runs all of these on every push. If you change a skill's behaviour, run its evals
