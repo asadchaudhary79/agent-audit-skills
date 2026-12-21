@@ -10,9 +10,53 @@ const title = 'Agent Audit Skills: open-source audit skills for AI coding agents
 const description =
   'Twenty open-source skills that turn Claude Code, Codex, Cursor and other AI agents into careful auditors of security, APIs, databases, payments, tenancy, performance and accessibility. Scanners first, every finding verified against the code.';
 
-const headline: { t: string; hl?: boolean }[] = [
-  { t: 'Audit' }, { t: 'any' }, { t: 'codebase' }, { t: 'for' },
-  { t: 'security,', hl: true }, { t: 'database', hl: true }, { t: 'and' }, { t: 'payment', hl: true }, { t: 'bugs.' },
+const headline: { t: string; hl?: boolean; br?: boolean }[] = [
+  { t: 'Audit' }, { t: 'any', br: true }, { t: 'codebase', hl: true, br: true }, { t: 'with' }, { t: 'your' }, { t: 'AI.' },
+];
+
+// Hero demo: real findings from the vulnerable-shop test fixture.
+type Tone = 'red' | 'amber' | 'green' | 'gray';
+const demos: { label: string; skill: string; prompt: string; heading: string; file: string; rows: [string, string, string, Tone][] }[] = [
+  {
+    label: 'Payments', skill: 'payment-idempotency-audit',
+    prompt: 'Can users be charged twice? Check payment idempotency.',
+    heading: 'Payment flow matrix', file: '08b-payments.md',
+    rows: [
+      ['Checkout session', 'idempotencyKey: randomUUID()', '❌ New key per retry', 'red'],
+      ['Stripe webhook', 'no event.id dedupe', '❌ Double credit', 'red'],
+      ['Amount source', 'amount read from request body', '❌ Client sets price', 'red'],
+      ['Order status', 'check-then-update, no lock', '⚠️ Race', 'amber'],
+    ],
+  },
+  {
+    label: 'Security', skill: 'security-audit',
+    prompt: 'Security audit, offline only. Don’t touch production.',
+    heading: 'Verified findings', file: '08-security-audit.md',
+    rows: [
+      ['Service-role key in the browser', 'lib/supabase-browser.ts · NEXT_PUBLIC_*', '🔴 Critical', 'red'],
+      ['IDOR on GET /api/orders/[id]', 'no ownership check', '🔴 High', 'red'],
+      ['SQL injection in search', 'q and ORDER BY concatenated', '🔴 High', 'red'],
+      ['Open redirect in auth callback', 'next param not validated', '🟠 Medium', 'amber'],
+    ],
+  },
+  {
+    label: 'Database', skill: 'database-audit',
+    prompt: 'Audit the database. Where are the tables confusing?',
+    heading: 'Schema review', file: '06-data-and-database.md',
+    rows: [
+      ['Money as double precision', 'orders.amount, payments.amount', '🔴 High', 'red'],
+      ['No UNIQUE on payment intent id', 'duplicate payment rows possible', '🔴 High', 'red'],
+      ['RLS policy using (true)', 'orders readable by everyone', '🔴 High', 'red'],
+      ['users / profiles / customers', 'three identity tables, email ×3', '🟠 Medium', 'amber'],
+    ],
+  },
+];
+const heroStats: [string, string, string][] = [
+  ['20', 'Audit skills', 'layers'],
+  ['7+', 'AI agents', 'bot'],
+  ['28', 'Semgrep rules', 'shield'],
+  ['75', 'Planted bugs', 'target'],
+  ['0', 'False positives', 'check'],
 ];
 
 const groups = ['All', 'Start here', 'Deep audits', 'Ship & report', 'Fix & sell'] as const;
@@ -56,10 +100,36 @@ const ghIcon = `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentCol
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:image" content={new URL('/og/1-hero.jpg', Astro.site).href} />
     <meta name="theme-color" content="#ffffff" />
-    <script is:inline>document.documentElement.classList.remove('no-js')</script>
+    <script is:inline>
+      (function () {
+        var d = document.documentElement;
+        d.classList.remove('no-js');
+        // Hide animated elements only if motion is allowed; GSAP reveals them.
+        // Safety net: if the animation script never runs, show everything after 2.5s.
+        if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          d.classList.add('js-anim');
+          setTimeout(function () { if (!d.classList.contains('anim-ready')) d.classList.remove('js-anim'); }, 2500);
+        }
+      })();
+    </script>
   </head>
-  <body>
+  <body class="home">
     <a href="#main" class="sr-only">Skip to content</a>
+
+    <div class="announce">
+      <div class="wrap">
+        <a class="announce-msg" href={`${GITHUB}/releases/tag/v${VERSION}`} target="_blank" rel="noopener">
+          <span class="announce-chip">v{VERSION}</span>
+          <span>Eight new skills: API security, threat model, tenancy, agent config, performance, accessibility and more <span aria-hidden="true">→</span></span>
+        </a>
+        <nav class="announce-links" aria-label="Project links">
+          <a href={`${GITHUB}/blob/main/CHANGELOG.md`} target="_blank" rel="noopener">Changelog</a>
+          <a href={`${GITHUB}/blob/main/ROADMAP.md`} target="_blank" rel="noopener">Roadmap</a>
+          <a href={`${GITHUB}/issues`} target="_blank" rel="noopener">Issues</a>
+          <a href={GITHUB} target="_blank" rel="noopener" aria-label="GitHub" class="announce-gh" set:html={ghIcon}></a>
+        </nav>
+      </div>
+    </div>
 
     <header class="nav">
       <div class="wrap">
@@ -81,7 +151,7 @@ const ghIcon = `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentCol
           <a href={GITHUB} target="_blank" rel="noopener" class="nav-gh" aria-label="Star agent-audit-skills on GitHub">
             <span class="nav-gh-ico" set:html={ghIcon}></span><span>Star on GitHub</span>
           </a>
-          <a href="#install" class="btn btn-primary btn-sm nav-cta">Install</a>
+          <a href="#install" class="btn btn-primary btn-sm nav-cta">Install skills <Icon name="arrow" size={14} /></a>
         </nav>
       </div>
     </header>
@@ -89,113 +159,77 @@ const ghIcon = `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentCol
     <main id="main">
       <!-- HERO -->
       <section class="hero">
+        <div class="wrap hero-grid">
+          <div class="hero-copy">
+            <a class="eyebrow eyebrow-link fade-up" href="/docs/">Open-source audit skills <Icon name="arrow" size={13} /></a>
+            <h1 aria-label={headline.map((w) => w.t).join(' ')}>
+              {headline.map((w, i) => (
+                <>
+                  <span class="w" aria-hidden="true"><span class={w.hl ? 'hl' : ''} style={`--i:${i}`}>{w.t}</span></span>{w.br ? <br /> : ' '}
+                </>
+              ))}
+            </h1>
+            <p class="lede fade-up" style="--d:500ms">
+              Twenty skills that turn Claude Code, Codex, Cursor and other agents into careful auditors.
+              Scanners run first, every finding is checked against the real code, and the report is one a client can read.
+            </p>
+            <div class="hero-ctas fade-up" style="--d:650ms">
+              <a href="#install" class="btn btn-primary">Install free <Icon name="arrow" /></a>
+              <a href="#how" class="btn btn-ghost"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1.2v9.6L10.4 6z" fill="currentColor"/></svg> See a skill run</a>
+            </div>
+            <div class="checks fade-up" style="--d:800ms">
+              <span><Icon name="check" size={14} /> Read-only by default</span>
+              <span><Icon name="check" size={14} /> Every file:line verified</span>
+              <span><Icon name="check" size={14} /> MIT licensed</span>
+            </div>
+          </div>
+
+          <div class="demo fade-up" style="--d:700ms" aria-label="Demo: an AI agent running audit skills on the vulnerable-shop test app">
+            <div class="demo-top">
+              <div class="demo-ask">
+                <div class="demo-ask-h"><span class="demo-ask-who"><Icon name="terminal" size={15} /> Your agent</span><span class="demo-ask-tag">Demo</span></div>
+                {demos.map((d, i) => <p class="demo-ask-t" data-demo={i} hidden={i !== 0}>{d.prompt}</p>)}
+                <span class="demo-ask-send" aria-hidden="true"><Icon name="arrow" size={14} /></span>
+              </div>
+              <div class="demo-link" aria-hidden="true"><i></i></div>
+              <div class="demo-badge"><img src="/favicon.svg" alt="" width="22" height="22" /> Agent Audit<i class="demo-drop" aria-hidden="true"></i></div>
+            </div>
+            <div class="demo-win">
+              <div class="demo-bar">
+                <span><b>vulnerable-shop</b> <span class="sl">/</span> {demos.map((d, i) => <span data-demo={i} hidden={i !== 0}>{d.skill}</span>)}</span>
+                <span class="demo-state"><i></i> report-only</span>
+              </div>
+              <div class="demo-body">
+                {demos.map((d, i) => (
+                  <div class="demo-pane" data-demo={i} hidden={i !== 0}>
+                    <div class="demo-h"><span>{d.heading}</span><code>{d.file}</code></div>
+                    {d.rows.map(([t, s, tag, tone]) => (
+                      <div class="demo-row"><div>{t}<small>{s}</small></div><span class={`tag tag-${tone}`}>{tag}</span></div>
+                    ))}
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div class="demo-tabs" role="tablist" aria-label="Demo audits">
+              {demos.map((d, i) => (
+                <button role="tab" class={i === 0 ? 'on' : ''} aria-selected={i === 0 ? 'true' : 'false'} data-demo-tab={i}><i></i>{d.label}</button>
+              ))}
+              <button class="demo-pause" aria-label="Pause demo" aria-pressed="false">
+                <svg class="p" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 2h2v8H3zM7 2h2v8H7z" fill="currentColor"/></svg>
+                <svg class="r" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.5v9L10 6z" fill="currentColor"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
         <div class="wrap">
-          <a class="pill fade-up" href={`${GITHUB}/releases/tag/v${VERSION}`} target="_blank" rel="noopener">
-            <span class="dot"></span>
-            <span>Open source under MIT</span>
-            <span class="sep"></span>
-            <span class="muted">v{VERSION} released</span>
-            <Icon name="chevron" size={14} />
-          </a>
-          <h1 aria-label={headline.map((w) => w.t).join(' ')}>
-            {headline.map((w, i) => (
-              <>
-                <span class="w" aria-hidden="true"><span class={w.hl ? 'hl' : ''} style={`--i:${i}`}>{w.t}</span></span>{' '}
-              </>
+          <div class="stats-row">
+            {heroStats.map(([n, l, ic]) => (
+              <div class="stat-cell"><b>{n}</b><span><Icon name={ic} size={13} /> {l}</span></div>
             ))}
-          </h1>
-          <p class="lede fade-up" style="--d:500ms">
-            Twenty open-source skills for Claude Code, Codex, Cursor and other AI agents. Scanners run first,
-            every finding is checked against the real code, and you get reports a client can read.
-          </p>
-          <div class="hero-ctas fade-up" style="--d:650ms">
-            <a href="#install" class="btn btn-primary">Install the skills <Icon name="arrow" /></a>
-            <a href="/docs/quickstart/" class="btn btn-ghost">Read the docs</a>
-            <a href={GITHUB} target="_blank" rel="noopener" class="btn btn-ghost">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.34-1.28-1.7-1.28-1.7-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.26 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>
-              View on GitHub
-            </a>
           </div>
-          <div class="checks fade-up" style="--d:800ms">
-            <span><Icon name="check" size={14} /> Every file:line verified</span>
-            <span><Icon name="check" size={14} /> SARIF for GitHub</span>
-            <span><Icon name="check" size={14} /> Client-ready reports</span>
-            <span><Icon name="check" size={14} /> Read-only by default</span>
-          </div>
-        </div>
-
-        <div class="stage fade-up" style="--d:900ms">
-          <div class="float f-prescan" style="--d:1300ms">
-            <h5>Prescan <span class="tag tag-blue">15 candidates</span></h5>
-            <div class="row"><span>semgrep</span><span>15 hits</span></div>
-            <div class="row"><span>gitleaks</span><span>0 · redacted</span></div>
-            <div class="row"><span>hadolint · zizmor</span><span>skipped</span></div>
-            <div class="row"><span>CVE scanners</span><span>offline</span></div>
-          </div>
-          <div class="float f-verify" style="--d:1700ms">
-            <div class="t">verify_findings.py</div>
-            <div class="fn">PAY-002 checkout/route.ts:27</div>
-            <div class="ck">✓ file exists</div>
-            <div class="ck">✓ line in range</div>
-            <div class="ck">✓ snippet matches code</div>
-            <div class="ck">✓ no secret in evidence</div>
-          </div>
-          <div class="float f-sev" style="--d:1500ms">
-            <h5>Findings <span class="tag tag-gray">sample</span></h5>
-            <div class="bar"><div class="bar-l"><span>🔴 Critical</span><b>4</b></div><div class="bar-t"><i style="--w:38%;background:var(--red)"></i></div></div>
-            <div class="bar"><div class="bar-l"><span>🔴 High</span><b>9</b></div><div class="bar-t"><i style="--w:72%;background:#e0574f"></i></div></div>
-            <div class="bar"><div class="bar-l"><span>🟠 Medium</span><b>11</b></div><div class="bar-t"><i style="--w:88%;background:#e5a400"></i></div></div>
-            <div class="bar"><div class="bar-l"><span>🟢 Low</span><b>6</b></div><div class="bar-t"><i style="--w:50%;background:var(--green)"></i></div></div>
-          </div>
-          <div class="float f-live" style="--d:1900ms">
-            <h5>Go-live status <span class="tag tag-amber">⚠️ Conditions</span></h5>
-            <p>3 blockers before production. The client report explains each one in plain language.</p>
-          </div>
-
-          <div class="app" role="img" aria-label="Illustration of an AI agent running the payment idempotency audit skill">
-            <div class="app-bar"><span>my-shop / <b>Agent</b></span><span class="badge">report-only</span></div>
-            <div class="app-side">
-              <div class="side-h">Skills</div>
-              <div class="side-i"><Icon name="layers" size={14} /> project-audit</div>
-              <div class="side-i"><Icon name="shield" size={14} /> security-audit</div>
-              <div class="side-i"><Icon name="db" size={14} /> database-audit</div>
-              <div class="side-i on"><Icon name="card" size={14} /> payment-idempot…</div>
-              <div class="side-i"><Icon name="git" size={14} /> change-review</div>
-              <div class="side-i"><Icon name="flag" size={14} /> client-readiness</div>
-              <div class="side-h" style="margin-top:10px">Output</div>
-              <div class="side-i"><Icon name="folder" size={14} /> docs/audit/</div>
-            </div>
-            <div class="app-chat">
-              <div class="msg-user">Can users be charged twice? Check payment idempotency.</div>
-              <div class="msg-agent">
-                <div class="who"><img src="/favicon.svg" alt="" /> payment-idempotency-audit</div>
-                <div class="run">
-                  <div style="--i:0"><span class="ok">✓</span> recon.json cached · Next.js, Stripe</div>
-                  <div style="--i:1"><span class="ok">✓</span> prescan: 15 candidates</div>
-                  <div style="--i:2"><span class="ok">✓</span> traced 3 money flows</div>
-                  <div style="--i:3"><span class="ok">✓</span> false-positive gate: 2 refuted</div>
-                  <div style="--i:4"><span class="spin"></span> verifying file:line evidence…</div>
-                </div>
-              </div>
-              <div class="composer"><span class="caret">Ask your agent</span><span class="send"><Icon name="arrow" size={14} /></span></div>
-            </div>
-            <div class="app-doc">
-              <div class="doc-name">08b-payments-and-idempotency.md</div>
-              <div class="doc-h">Payment flow matrix</div>
-              <div class="flow">
-                <div class="flow-row"><div>Checkout session<small>idempotencyKey: randomUUID()</small></div><span class="tag tag-red">❌ New key per retry</span></div>
-                <div class="flow-row"><div>Stripe webhook<small>no event.id dedupe</small></div><span class="tag tag-red">❌ Double credit</span></div>
-                <div class="flow-row"><div>Amount source<small>amount read from request body</small></div><span class="tag tag-red">❌ Client sets price</span></div>
-                <div class="flow-row"><div>Order status<small>check-then-update, no lock</small></div><span class="tag tag-amber">⚠️ Race</span></div>
-                <div class="flow-row"><div>Refunds<small>not implemented</small></div><span class="tag tag-gray">❓ Unknown</span></div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="strip">
-          <div class="wrap">
-            <p>Works with the agents you already use, and the scanners you already trust</p>
+          <div class="works">
+            <span class="works-l">Works with</span>
             <div class="marquee" aria-label={`Agents: ${agents.join(', ')}. Scanners: ${scanners.join(', ')}.`}>
               <div class="marquee-track" aria-hidden="true">
                 {[...marquee, ...marquee].map((m) => <span class={m.mono ? 'mono' : ''}>{m.t}</span>)}
@@ -683,6 +717,13 @@ const ghIcon = `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentCol
     </footer>
 
     <script>
+      import { gsap } from 'gsap';
+      import { ScrollTrigger } from 'gsap/ScrollTrigger';
+      import { SplitText } from 'gsap/SplitText';
+      gsap.registerPlugin(ScrollTrigger, SplitText);
+      const motion = document.documentElement.classList.contains('js-anim');
+      const EASE = 'expo.out';
+
       // mobile nav
       const toggle = document.querySelector<HTMLButtonElement>('.nav-toggle');
       const links = document.getElementById('nav-links');
@@ -740,11 +781,120 @@ const ghIcon = `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentCol
         cards.forEach((k) => { k.hidden = g !== 'All' && k.dataset.group !== g; });
       }));
 
-      // reveal on scroll
-      const io = new IntersectionObserver((entries) => {
-        entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
-      }, { rootMargin: '0px 0px -8% 0px' });
-      document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
+      // hero demo: tabs rotate every few seconds unless paused or reduced motion
+      const demo = document.querySelector<HTMLElement>('.demo');
+      if (demo) {
+        const dTabs = [...demo.querySelectorAll<HTMLButtonElement>('[data-demo-tab]')];
+        const pause = demo.querySelector<HTMLButtonElement>('.demo-pause')!;
+        const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        let cur = 0;
+        let timer = 0;
+        const show = (i: number) => {
+          cur = i;
+          demo.querySelectorAll<HTMLElement>('[data-demo]').forEach((el) => { el.hidden = el.dataset.demo !== String(i); });
+          if (motion) {
+            const pane = demo.querySelector(`.demo-pane[data-demo="${i}"]`);
+            gsap.fromTo(demo.querySelector(`.demo-ask-t[data-demo="${i}"]`), { autoAlpha: 0, y: 8 }, { autoAlpha: 1, y: 0, duration: .5, ease: 'power2.out' });
+            gsap.fromTo(pane?.querySelectorAll('.demo-h, .demo-row') ?? [], { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: .6, stagger: .07, ease: EASE, overwrite: true });
+          }
+          dTabs.forEach((t, j) => {
+            t.classList.toggle('on', j === i);
+            t.setAttribute('aria-selected', String(j === i));
+            const bar = t.querySelector('i')!;
+            bar.style.animation = 'none';
+            void (bar as HTMLElement).offsetWidth; // restart the progress bar
+            bar.style.animation = '';
+          });
+        };
+        const stop = () => { clearInterval(timer); timer = 0; demo.classList.add('paused'); pause.setAttribute('aria-pressed', 'true'); pause.setAttribute('aria-label', 'Play demo'); };
+        const play = () => { stop(); demo.classList.remove('paused'); pause.setAttribute('aria-pressed', 'false'); pause.setAttribute('aria-label', 'Pause demo'); timer = window.setInterval(() => show((cur + 1) % dTabs.length), 5200); };
+        dTabs.forEach((t, j) => t.addEventListener('click', () => { show(j); if (timer) play(); }));
+        pause.addEventListener('click', () => (timer ? stop() : play()));
+        if (reduce) stop(); else play();
+      }
+
+      // ---------- GSAP motion (skipped entirely for reduced motion) ----------
+      if (motion) {
+        document.documentElement.classList.add('anim-ready');
+        const show = { autoAlpha: 1, y: 0, x: 0, scale: 1 };
+
+        // hero entrance
+        const hero = gsap.timeline({ defaults: { ease: EASE, duration: 1 } });
+        hero
+          .fromTo('.hero .eyebrow', { autoAlpha: 0, y: 12 }, { ...show, duration: .7 })
+          .fromTo('.hero h1 .w > span', { autoAlpha: 0, yPercent: 110 }, { autoAlpha: 1, yPercent: 0, stagger: .08, duration: 1.1 }, '-=.4')
+          .fromTo(['.hero .lede', '.hero-ctas', '.hero .checks'], { autoAlpha: 0, y: 18 }, { ...show, stagger: .1 }, '-=.75')
+          .fromTo('.demo', { autoAlpha: 0, y: 36 }, { ...show, duration: 1.2 }, .3)
+          .fromTo('.demo-ask', { autoAlpha: 0, x: -24 }, { ...show, duration: .8 }, .55)
+          .fromTo('.demo-link', { scaleX: 0 }, { scaleX: 1, duration: .5, ease: 'power2.inOut' }, .95)
+          .fromTo('.demo-badge', { autoAlpha: 0, scale: .85 }, { ...show, duration: .7, ease: 'back.out(2)' }, 1.15)
+          .fromTo('.demo-drop', { scaleY: 0 }, { scaleY: 1, duration: .4, ease: 'power2.inOut' }, 1.45)
+          .fromTo('.demo-win', { autoAlpha: 0, y: 24 }, { ...show, duration: .9 }, 1.55)
+          .fromTo('.demo-pane:not([hidden]) .demo-h, .demo-pane:not([hidden]) .demo-row', { autoAlpha: 0, y: 14 }, { ...show, stagger: .08, duration: .7 }, 1.8)
+          .fromTo('.demo-tabs > *', { autoAlpha: 0, y: 10 }, { ...show, stagger: .06, duration: .6 }, 2);
+
+        // gentle parallax on the demo while the hero scrolls away
+        gsap.to('.demo', { yPercent: -6, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
+
+        // stats: cells rise in, numbers count up
+        gsap.fromTo('.stat-cell', { autoAlpha: 0, y: 24 }, {
+          ...show, duration: .9, stagger: .09, ease: EASE,
+          scrollTrigger: { trigger: '.stats-row', start: 'top 88%', once: true },
+        });
+        document.querySelectorAll<HTMLElement>('.stat-cell b').forEach((b) => {
+          const m = (b.textContent || '').match(/^(\d+)(.*)$/);
+          if (!m) return;
+          const target = Number(m[1]);
+          const suffix = m[2];
+          const o = { v: 0 };
+          b.textContent = `0${suffix}`;
+          gsap.to(o, {
+            v: target, duration: 1.6, ease: 'power2.out',
+            scrollTrigger: { trigger: b, start: 'top 90%', once: true },
+            onUpdate: () => { b.textContent = `${Math.round(o.v)}${suffix}`; },
+          });
+        });
+
+        // section headings: masked line reveal
+        document.querySelectorAll<HTMLElement>('.section .h2, .closing h2').forEach((h) => {
+          SplitText.create(h, {
+            type: 'lines', mask: 'lines', linesClass: 'split-line', autoSplit: true,
+            onSplit: (self) => gsap.from(self.lines, {
+              yPercent: 105, duration: 1.1, stagger: .1, ease: EASE,
+              scrollTrigger: { trigger: h, start: 'top 88%', once: true },
+            }),
+          });
+        });
+
+        // everything marked .reveal: batch fade-up, then stagger any cards inside
+        ScrollTrigger.batch('.reveal', {
+          start: 'top 88%', once: true,
+          onEnter: (els) => {
+            gsap.fromTo(els, { autoAlpha: 0, y: 32 }, { ...show, duration: 1, stagger: .1, ease: EASE, overwrite: true });
+            els.forEach((el) => {
+              const kids = el.querySelectorAll('.cell, .prompt, .way, .tree-row, .stat, details, .pb');
+              if (kids.length) gsap.fromTo(kids, { autoAlpha: 0, y: 18 }, { ...show, duration: .7, stagger: .035, ease: 'power2.out', delay: .15 });
+            });
+          },
+        });
+
+        // nav gets a shadow once the page scrolls
+        ScrollTrigger.create({ start: 8, end: 'max', toggleClass: { targets: '.nav', className: 'scrolled' } });
+
+        // magnetic primary buttons (mouse only)
+        if (window.matchMedia('(pointer: fine)').matches) {
+          document.querySelectorAll<HTMLElement>('.btn-primary').forEach((btn) => {
+            const xTo = gsap.quickTo(btn, 'x', { duration: .4, ease: 'power3.out' });
+            const yTo = gsap.quickTo(btn, 'y', { duration: .4, ease: 'power3.out' });
+            btn.addEventListener('mousemove', (e) => {
+              const r = btn.getBoundingClientRect();
+              xTo((e.clientX - r.left - r.width / 2) * .18);
+              yTo((e.clientY - r.top - r.height / 2) * .3);
+            });
+            btn.addEventListener('mouseleave', () => { xTo(0); yTo(0); });
+          });
+        }
+      }
 
       // pinned tour
       const track = document.querySelector<HTMLElement>('.tour-track');
@@ -762,7 +912,7 @@ const ghIcon = `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentCol
       const onScroll = () => {
         if (!track || !pinned()) return;
         const r = track.getBoundingClientRect();
-        const total = r.height - (window.innerHeight - 61);
+        const total = r.height - (window.innerHeight - 68);
         const prog = Math.min(1, Math.max(0, -r.top / Math.max(1, total)));
         const pos = prog * n;
         setActive(Math.min(n - 1, Math.floor(pos)));
@@ -771,7 +921,7 @@ const ghIcon = `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentCol
       tabs.forEach((t, j) => t.addEventListener('click', () => {
         if (!track) return;
         const r = track.getBoundingClientRect();
-        const total = r.height - (window.innerHeight - 61);
+        const total = r.height - (window.innerHeight - 68);
         window.scrollTo({ top: window.scrollY + r.top + ((j + 0.35) / n) * total, behavior: 'smooth' });
       }));
       let ticking = false;
