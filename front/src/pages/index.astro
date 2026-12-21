@@ -1,0 +1,737 @@
+---
+import '../styles/global.css';
+import Icon from '../components/Icon.astro';
+import {
+  REPO, GITHUB, VERSION, skills, agents, scanners, steps, extras, installTabs,
+  agentFolders, options, playbooks, reportTree, faq,
+} from '../data';
+
+const title = 'Agent Audit Skills: open-source audit skills for AI coding agents';
+const description =
+  'Twelve open-source skills that turn Claude Code, Codex, Cursor and other AI agents into careful auditors of security, databases, payments and architecture. Scanners first, every finding verified against the code.';
+
+const headline: { t: string; hl?: boolean }[] = [
+  { t: 'Audit' }, { t: 'any' }, { t: 'codebase' }, { t: 'for' },
+  { t: 'security,', hl: true }, { t: 'database', hl: true }, { t: 'and' }, { t: 'payment', hl: true }, { t: 'bugs.' },
+];
+
+const groups = ['All', 'Start here', 'Deep audits', 'Ship & report'] as const;
+const count = (g: string) => (g === 'All' ? skills.length : skills.filter((s) => s.group === g).length);
+
+const prompts = [
+  ['Run a full project audit.', 'project-audit'],
+  ['Audit the database. Where are the tables confusing?', 'database-audit'],
+  ['Can users be charged twice? Check payment idempotency.', 'payment-idempotency-audit'],
+  ['Security audit, offline only, don’t touch production.', 'security-audit'],
+  ['Review this PR against main before I merge.', 'change-review'],
+  ['Write the client readiness report. Client is Acme Health.', 'client-readiness-report'],
+];
+const marquee = [...agents.map((a) => ({ t: a, mono: false })), ...scanners.map((s) => ({ t: s, mono: true }))];
+const quick = `npx skills add ${REPO} --skill '*'`;
+---
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="canonical" href={Astro.site?.href} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={Astro.site?.href} />
+    <meta name="twitter:card" content="summary" />
+    <meta name="theme-color" content="#ffffff" />
+    <script is:inline>document.documentElement.classList.remove('no-js')</script>
+  </head>
+  <body>
+    <a href="#main" class="sr-only">Skip to content</a>
+
+    <header class="nav">
+      <div class="wrap">
+        <a href="/" class="brand" aria-label="Agent Audit Skills home">
+          <img src="/favicon.svg" alt="" class="brand-mark" width="26" height="26" />
+          Agent Audit Skills
+        </a>
+        <button class="nav-toggle" aria-label="Open menu" aria-expanded="false" aria-controls="nav-links">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+        <nav class="nav-links" id="nav-links">
+          <a href="#how">How it works</a>
+          <a href="#skills">Skills</a>
+          <a href="#install">Install</a>
+          <a href="#usage">Usage</a>
+          <a href="#quality">Quality</a>
+          <a href="#faq">FAQ</a>
+          <a href={GITHUB} target="_blank" rel="noopener">GitHub</a>
+          <a href="#install" class="btn btn-primary btn-sm nav-cta">Install</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      <!-- HERO -->
+      <section class="hero">
+        <div class="wrap">
+          <a class="pill fade-up" href={`${GITHUB}/releases/tag/v${VERSION}`} target="_blank" rel="noopener">
+            <span class="dot"></span>
+            <span>Open source under MIT</span>
+            <span class="sep"></span>
+            <span class="muted">v{VERSION} released</span>
+            <Icon name="chevron" size={14} />
+          </a>
+          <h1 aria-label={headline.map((w) => w.t).join(' ')}>
+            {headline.map((w, i) => (
+              <>
+                <span class="w" aria-hidden="true"><span class={w.hl ? 'hl' : ''} style={`--i:${i}`}>{w.t}</span></span>{' '}
+              </>
+            ))}
+          </h1>
+          <p class="lede fade-up" style="--d:500ms">
+            Twelve open-source skills for Claude Code, Codex, Cursor and other AI agents. Scanners run first,
+            every finding is checked against the real code, and you get reports a client can read.
+          </p>
+          <div class="hero-ctas fade-up" style="--d:650ms">
+            <a href="#install" class="btn btn-primary">Install the skills <Icon name="arrow" /></a>
+            <a href={GITHUB} target="_blank" rel="noopener" class="btn btn-ghost">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.34-1.28-1.7-1.28-1.7-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.26 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>
+              View on GitHub
+            </a>
+          </div>
+          <div class="checks fade-up" style="--d:800ms">
+            <span><Icon name="check" size={14} /> Every file:line verified</span>
+            <span><Icon name="check" size={14} /> SARIF for GitHub</span>
+            <span><Icon name="check" size={14} /> Client-ready reports</span>
+            <span><Icon name="check" size={14} /> Read-only by default</span>
+          </div>
+        </div>
+
+        <div class="stage fade-up" style="--d:900ms">
+          <div class="float f-prescan" style="--d:1300ms">
+            <h5>Prescan <span class="tag tag-blue">15 candidates</span></h5>
+            <div class="row"><span>semgrep</span><span>15 hits</span></div>
+            <div class="row"><span>gitleaks</span><span>0 · redacted</span></div>
+            <div class="row"><span>hadolint · zizmor</span><span>skipped</span></div>
+            <div class="row"><span>CVE scanners</span><span>offline</span></div>
+          </div>
+          <div class="float f-verify" style="--d:1700ms">
+            <div class="t">verify_findings.py</div>
+            <div class="fn">PAY-002 checkout/route.ts:27</div>
+            <div class="ck">✓ file exists</div>
+            <div class="ck">✓ line in range</div>
+            <div class="ck">✓ snippet matches code</div>
+            <div class="ck">✓ no secret in evidence</div>
+          </div>
+          <div class="float f-sev" style="--d:1500ms">
+            <h5>Findings <span class="tag tag-gray">sample</span></h5>
+            <div class="bar"><div class="bar-l"><span>🔴 Critical</span><b>4</b></div><div class="bar-t"><i style="--w:38%;background:var(--red)"></i></div></div>
+            <div class="bar"><div class="bar-l"><span>🔴 High</span><b>9</b></div><div class="bar-t"><i style="--w:72%;background:#e0574f"></i></div></div>
+            <div class="bar"><div class="bar-l"><span>🟠 Medium</span><b>11</b></div><div class="bar-t"><i style="--w:88%;background:#e5a400"></i></div></div>
+            <div class="bar"><div class="bar-l"><span>🟢 Low</span><b>6</b></div><div class="bar-t"><i style="--w:50%;background:var(--green)"></i></div></div>
+          </div>
+          <div class="float f-live" style="--d:1900ms">
+            <h5>Go-live status <span class="tag tag-amber">⚠️ Conditions</span></h5>
+            <p>3 blockers before production. The client report explains each one in plain language.</p>
+          </div>
+
+          <div class="app" role="img" aria-label="Illustration of an AI agent running the payment idempotency audit skill">
+            <div class="app-bar"><span>my-shop / <b>Agent</b></span><span class="badge">report-only</span></div>
+            <div class="app-side">
+              <div class="side-h">Skills</div>
+              <div class="side-i"><Icon name="layers" size={14} /> project-audit</div>
+              <div class="side-i"><Icon name="shield" size={14} /> security-audit</div>
+              <div class="side-i"><Icon name="db" size={14} /> database-audit</div>
+              <div class="side-i on"><Icon name="card" size={14} /> payment-idempot…</div>
+              <div class="side-i"><Icon name="git" size={14} /> change-review</div>
+              <div class="side-i"><Icon name="flag" size={14} /> client-readiness</div>
+              <div class="side-h" style="margin-top:10px">Output</div>
+              <div class="side-i"><Icon name="folder" size={14} /> docs/audit/</div>
+            </div>
+            <div class="app-chat">
+              <div class="msg-user">Can users be charged twice? Check payment idempotency.</div>
+              <div class="msg-agent">
+                <div class="who"><img src="/favicon.svg" alt="" /> payment-idempotency-audit</div>
+                <div class="run">
+                  <div style="--i:0"><span class="ok">✓</span> recon.json cached · Next.js, Stripe</div>
+                  <div style="--i:1"><span class="ok">✓</span> prescan: 15 candidates</div>
+                  <div style="--i:2"><span class="ok">✓</span> traced 3 money flows</div>
+                  <div style="--i:3"><span class="ok">✓</span> false-positive gate: 2 refuted</div>
+                  <div style="--i:4"><span class="spin"></span> verifying file:line evidence…</div>
+                </div>
+              </div>
+              <div class="composer"><span class="caret">Ask your agent</span><span class="send"><Icon name="arrow" size={14} /></span></div>
+            </div>
+            <div class="app-doc">
+              <div class="doc-name">08b-payments-and-idempotency.md</div>
+              <div class="doc-h">Payment flow matrix</div>
+              <div class="flow">
+                <div class="flow-row"><div>Checkout session<small>idempotencyKey: randomUUID()</small></div><span class="tag tag-red">❌ New key per retry</span></div>
+                <div class="flow-row"><div>Stripe webhook<small>no event.id dedupe</small></div><span class="tag tag-red">❌ Double credit</span></div>
+                <div class="flow-row"><div>Amount source<small>amount read from request body</small></div><span class="tag tag-red">❌ Client sets price</span></div>
+                <div class="flow-row"><div>Order status<small>check-then-update, no lock</small></div><span class="tag tag-amber">⚠️ Race</span></div>
+                <div class="flow-row"><div>Refunds<small>not implemented</small></div><span class="tag tag-gray">❓ Unknown</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="strip">
+          <div class="wrap">
+            <p>Works with the agents you already use, and the scanners you already trust</p>
+            <div class="marquee" aria-label={`Agents: ${agents.join(', ')}. Scanners: ${scanners.join(', ')}.`}>
+              <div class="marquee-track" aria-hidden="true">
+                {[...marquee, ...marquee].map((m) => <span class={m.mono ? 'mono' : ''}>{m.t}</span>)}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TOUR -->
+      <section class="section tour" id="how" style={`--steps:${steps.length}`}>
+        <div class="wrap">
+          <div class="head reveal">
+            <span class="eyebrow">How a skill run works</span>
+            <h2 class="h2">From an unfamiliar repo<br />to findings you can trust</h2>
+            <p class="sub">Six steps, the same in every skill. The panels use the repository’s <code>vulnerable-shop</code> test fixture.</p>
+          </div>
+        </div>
+        <div class="tour-track">
+          <div class="tour-pin">
+            <div class="wrap">
+              <div class="tabs" role="tablist" aria-label="Steps">
+                {steps.map((s, i) => (
+                  <button class={`tab ${i === 0 ? 'on' : ''}`} data-tab={i} role="tab" aria-selected={i === 0 ? 'true' : 'false'}>
+                    <i></i><span class="n">{String(i + 1).padStart(2, '0')}</span>{s.key}
+                  </button>
+                ))}
+              </div>
+              <div class="step-swap">
+                {steps.map((s, i) => (
+                  <div data-step={i} class={i === 0 ? 'on' : ''}>
+                    <div class="step-head">
+                      <h3 class="step-title"><span class="n">{String(i + 1).padStart(2, '0')}</span>{s.title}</h3>
+                      <p class="step-text">{s.text}</p>
+                    </div>
+                    <div class="window">
+                      <div class="window-bar"><span class="dots"><i></i><i></i><i></i></span><span class="addr">{s.file}</span></div>
+                      {i === 0 && (
+                        <div class="window-body">
+                          <div class="term">
+                            <div><span class="p">$</span> python3 recon.py . --out docs/audit/2026-12-21</div>
+                            <div class="c"># Repository recon</div>
+                            <div>- Stacks: <span class="wh">nextjs, stripe, postgres</span></div>
+                            <div>- Client-exposed env names:</div>
+                            <div>  <span class="y">NEXT_PUBLIC_SUPABASE_SERVICE_ROLE_KEY</span></div>
+                            <div>- Secret-like file: .env <span class="r">[tracked, in_history]</span></div>
+                            <div>  keys: STRIPE_SECRET_KEY, JWT_SECRET, …</div>
+                            <div>- Payment signal files: 3</div>
+                            <div class="c">_(wrote recon.json · reused by every skill)_</div>
+                          </div>
+                          <div>
+                            <div class="side-label">What it records</div>
+                            <div class="kv">
+                              <div><span>Stacks</span><span>→ stack packs</span></div>
+                              <div><span>Env files</span><span>key names only</span></div>
+                              <div><span>Entry points</span><span>routes, handlers</span></div>
+                              <div><span>Payment files</span><span>checkout, webhooks</span></div>
+                              <div><span>Churn</span><span>hotspots</span></div>
+                              <div><span>Cache</span><span>commit + dirty count</span></div>
+                            </div>
+                          </div>
+                        </div>
+                      )}
+                      {i === 1 && (
+                        <div class="window-body">
+                          <div class="term">
+                            <div><span class="p">$</span> python3 prescan.py . --out docs/audit/2026-12-21</div>
+                            <div>- semgrep: <span class="g">ok: 15 hits, 0 errors</span></div>
+                            <div>- gitleaks: <span class="g">ok: 0 possible secrets (values redacted)</span></div>
+                            <div>- hadolint: <span class="c">not installed — skipped</span></div>
+                            <div>- dependency CVE scanners: <span class="y">not run (offline)</span></div>
+                            <div><span class="wh">15 candidates</span> → prescan/candidates.json</div>
+                            <div class="c"># candidates are leads, not findings</div>
+                          </div>
+                          <div>
+                            <div class="side-label">Sample candidates</div>
+                            <div class="kv">
+                              <div><span>client-controlled-amount</span><span>CWE-602</span></div>
+                              <div><span>random-idempotency-key</span><span>CWE-837</span></div>
+                              <div><span>open-redirect-next-param</span><span>CWE-601</span></div>
+                              <div><span>timing-unsafe-secret-compare</span><span>CWE-208</span></div>
+                              <div><span>secret-in-query-string</span><span>CWE-598</span></div>
+                            </div>
+                          </div>
+                        </div>
+                      )}
+                      {i === 2 && (
+                        <div class="window-body">
+                          <div class="code">
+                            <div><span class="ln">4</span><span class="k">export async function</span> <span class="f">POST</span>(req) {'{'}</div>
+                            <div class="mark"><span class="ln">5</span>  <span class="k">const</span> event = <span class="k">await</span> req.json();</div>
+                            <div><span class="ln">7</span>  <span class="k">try</span> {'{'}</div>
+                            <div><span class="ln">8</span>  <span class="k">if</span> (event.type === <span class="s">"checkout.session.completed"</span>) {'{'}</div>
+                            <div class="mark"><span class="ln">13</span>    <span class="k">if</span> (order.status !== <span class="s">"paid"</span>) {'{'}</div>
+                            <div class="mark"><span class="ln">14</span>      <span class="k">await</span> query(<span class="s">"UPDATE orders SET status = 'paid' …"</span>)</div>
+                            <div><span class="ln">15</span>    {'}'}</div>
+                            <div class="mark"><span class="ln">21</span>    <span class="k">await</span> query(<span class="s">"UPDATE users SET credits = credits + …"</span>)</div>
+                            <div><span class="ln">30</span>  {'}'} <span class="k">catch</span> (e) {'{}'}</div>
+                          </div>
+                          <div>
+                            <div class="side-label">Tools can’t see this</div>
+                            <div class="finding">
+                              <div class="top"><span class="id">PAY-004</span><span class="tag tag-red">🔴 Critical</span></div>
+                              <div class="t">Webhook retries add credits twice</div>
+                              <div class="loc">app/api/webhooks/stripe/route.ts:21</div>
+                            </div>
+                            <div class="finding">
+                              <div class="top"><span class="id">PAY-005</span><span class="tag tag-amber">🟠 Medium</span></div>
+                              <div class="t">Check-then-update race on order status</div>
+                              <div class="loc">app/api/webhooks/stripe/route.ts:13</div>
+                            </div>
+                          </div>
+                        </div>
+                      )}
+                      {i === 3 && (
+                        <div class="window-body">
+                          <div>
+                            <div class="finding">
+                              <div class="top"><span class="id">SEC-007</span><span class="tag tag-red">🔴 High → stands</span></div>
+                              <div class="t">Stripe webhook accepts unsigned events</div>
+                              <div class="loc">app/api/webhooks/stripe/route.ts:5</div>
+                            </div>
+                            <div class="side-label" style="margin-top:16px">Controls that would make it false</div>
+                            <div class="gate">
+                              <div><span class="x">✗</span><span>constructEvent() with the webhook secret</span><span class="tag tag-gray">not found</span></div>
+                              <div><span class="x">✗</span><span>Middleware verifying Stripe-Signature</span><span class="tag tag-gray">not found</span></div>
+                              <div><span class="x">✗</span><span>Route blocked at the edge or proxy</span><span class="tag tag-gray">not found</span></div>
+                            </div>
+                          </div>
+                          <div>
+                            <div class="side-label">Severity rubric</div>
+                            <div class="kv">
+                              <div><span>CVSS 4.0</span><span>AV:N/AC:L/AT:N/PR:N…</span></div>
+                              <div><span>OWASP Top 10:2025</span><span>A07, A08</span></div>
+                              <div><span>CWE</span><span>CWE-345</span></div>
+                              <div><span>Outcome</span><span>stands · downgraded · refuted</span></div>
+                              <div><span>Accepted risk</span><span>.audit-ignore.yml</span></div>
+                            </div>
+                          </div>
+                        </div>
+                      )}
+                      {i === 4 && (
+                        <div class="window-body">
+                          <div class="term">
+                            <div><span class="p">$</span> python3 verify_findings.py docs/audit/2026-12-21</div>
+                            <div><span class="g">✓</span> SEC-001  lib/supabase-browser.ts:7</div>
+                            <div><span class="g">✓</span> PAY-002  app/api/checkout/route.ts:27</div>
+                            <div><span class="g">✓</span> PAY-004  app/api/webhooks/stripe/route.ts:21</div>
+                            <div><span class="r">✗</span> DATA-009 supabase/migrations/0001_init.sql:212 <span class="y">line out of range</span></div>
+                            <div class="c">  → status set to needs-verification</div>
+                            <div><span class="g">✓</span> no secret-looking evidence</div>
+                          </div>
+                          <div>
+                            <div class="side-label">Every finding is checked for</div>
+                            <div class="kv">
+                              <div><span>File exists</span><span>✓</span></div>
+                              <div><span>Line in range</span><span>✓</span></div>
+                              <div><span>Snippet within ±6 lines</span><span>✓</span></div>
+                              <div><span>Secret-looking evidence</span><span>flagged</span></div>
+                              <div><span>Failed findings</span><span>downgraded</span></div>
+                            </div>
+                          </div>
+                        </div>
+                      )}
+                      {i === 5 && (
+                        <div class="window-body">
+                          <div class="tree">
+                            <div class="d">docs/audit/2026-12-21/</div>
+                            <div>├── 00-README.md <span class="d">  scorecard</span></div>
+                            <div>├── 06-data-and-database.md</div>
+                            <div>├── 08-security-audit.md</div>
+                            <div>├── 08b-payments-and-idempotency.md</div>
+                            <div>├── 16-action-plan.md</div>
+                            <div>├── <span class="hlf">18-client-production-readiness-report.md</span></div>
+                            <div>├── findings.json <span class="d">  canonical</span></div>
+                            <div>├── findings.csv <span class="d">  Jira · Linear</span></div>
+                            <div>└── <span class="hlf">findings.sarif</span> <span class="d">  GitHub Security</span></div>
+                          </div>
+                          <div>
+                            <div class="side-label">Client report</div>
+                            <div class="finding">
+                              <div class="top"><span class="tag tag-amber">⚠️ Ready with conditions</span></div>
+                              <div class="kv" style="margin-top:8px">
+                                <div><span>🔴 P0 Blocker</span><span>3</span></div>
+                                <div><span>🟠 P1 High</span><span>5</span></div>
+                                <div><span>🟡 P2 Medium</span><span>8</span></div>
+                                <div><span>🟢 P3 Low</span><span>6</span></div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- EXTRAS -->
+      <section class="section">
+        <div class="wrap">
+          <div class="head reveal">
+            <h2 class="h2">And the parts that make it<br />safe to run on real projects</h2>
+            <p class="sub">The guard rails a careful senior reviewer would add, already in every skill.</p>
+          </div>
+          <div class="grid reveal">
+            {extras.map((e) => (
+              <div class="cell">
+                <div class="ico"><Icon name={e.icon} size={15} /></div>
+                <h3>{e.title}</h3>
+                <p>{e.text}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <!-- SKILLS -->
+      <section class="section" id="skills">
+        <div class="wrap">
+          <div class="head-split reveal">
+            <div class="head" style="margin:0">
+              <span class="eyebrow">The skills</span>
+              <h2 class="h2">Twelve skills,<br />one report folder</h2>
+            </div>
+            <p class="sub">Your agent picks the right skill from what you ask, or you can name one. All of them write to the same folder and share finding IDs like <code>SEC-001</code> and <code>PAY-002</code>.</p>
+          </div>
+          <div class="filters reveal" role="group" aria-label="Filter skills">
+            {groups.map((g, i) => (
+              <button class={`chip ${i === 0 ? 'on' : ''}`} data-filter={g} aria-pressed={i === 0 ? 'true' : 'false'}>{g}<span class="c">{count(g)}</span></button>
+            ))}
+          </div>
+          <div class="grid reveal">
+            {skills.map((s) => (
+              <article class="cell skill" data-group={s.group}>
+                <div class="name"><span class="ico"><Icon name={s.icon} size={15} /></span>{s.name}</div>
+                <p class="when">{s.when}</p>
+                <p class="out"><b>Output</b> {s.output}</p>
+                <div class="ask">
+                  <q>{s.ask}</q>
+                  <button class="copy-mini" data-copy={`npx skills add ${REPO} --skill ${s.name}`} aria-label={`Copy install command for ${s.name}`}>
+                    <Icon name="copy" size={12} /><span>Install</span>
+                  </button>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <!-- INSTALL -->
+      <section class="section" id="install">
+        <div class="wrap">
+          <div class="install">
+            <div class="reveal">
+              <span class="eyebrow">Install</span>
+              <h2 class="h2" style="margin-top:14px">Installed in<br />one command</h2>
+              <p class="sub" style="margin-top:16px">Pick the way that fits your agent. The installer only copies skill folders into your agent’s skills directory, so you can <a href={`${GITHUB}/blob/main/install.sh`} target="_blank" rel="noopener" style="text-decoration:underline;text-underline-offset:3px">read it first</a>. Restart your agent afterwards.</p>
+              <table class="table">
+                <thead><tr><th>Agent</th><th>--agent</th><th>Global folder</th></tr></thead>
+                <tbody>
+                  {agentFolders.map(([a, f, p]) => <tr><td>{a}</td><td><code>{f}</code></td><td><code>{p}</code></td></tr>)}
+                </tbody>
+              </table>
+            </div>
+            <div class="reveal" style="--d:120ms">
+              <div class="install-tabs" role="tablist" aria-label="Install methods">
+                {installTabs.map((t, i) => (
+                  <button role="tab" id={`tab-${t.id}`} aria-controls={`panel-${t.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>{t.label}</button>
+                ))}
+              </div>
+              {installTabs.map((t, i) => (
+                <div class="panel" role="tabpanel" id={`panel-${t.id}`} aria-labelledby={`tab-${t.id}`} hidden={i !== 0}>
+                  <p class="note">{t.note}</p>
+                  {t.blocks.map((b) => (
+                    <div class="cmd">
+                      {b.title && <div class="cmd-t">{b.title}</div>}
+                      <pre><code>{b.code.split('\n').map((l, j) => <>{j > 0 && '\n'}{b.lang !== 'text' && <span class="pr">{b.lang === 'powershell' ? 'PS> ' : '$ '}</span>}{l}</>)}</code></pre>
+                      <button class="copy" data-copy={b.code}><Icon name="copy" size={12} /><span>Copy</span></button>
+                    </div>
+                  ))}
+                </div>
+              ))}
+            </div>
+          </div>
+          <div class="trust reveal">
+            <div><h4>Nothing changes without asking</h4><p>Report-only by default. Fixes, migrations, upgrades and key rotation happen only when you ask.</p></div>
+            <div><h4>Secrets never land in reports</h4><p>Env files are listed by key name only. gitleaks runs with redaction, and the verifier flags secret-looking evidence.</p></div>
+            <div><h4>Offline unless you say so</h4><p>Scanners run locally. Dependency CVE lookups need <code>--allow-network</code> and send package names, never code.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- USAGE -->
+      <section class="section" id="usage">
+        <div class="wrap">
+          <div class="head-split reveal">
+            <div class="head" style="margin:0">
+              <span class="eyebrow">Usage</span>
+              <h2 class="h2">Ask in plain language</h2>
+            </div>
+            <p class="sub">Open your agent at the root of the project and say what you need. Options go in the same sentence.</p>
+          </div>
+          <div class="usage">
+            <div class="prompts reveal">
+              <div class="prompts-h"><Icon name="terminal" size={14} /> You say → the agent runs</div>
+              {prompts.map(([p, s]) => <div class="prompt"><span>{p}</span><span class="arrow">→ {s}</span></div>)}
+            </div>
+            <div class="opts reveal" style="--d:120ms">
+              <table class="table">
+                <thead><tr><th>Option</th><th>Default</th><th>Say</th></tr></thead>
+                <tbody>{options.map(([o, d, s]) => <tr><td>{o}</td><td><code>{d}</code></td><td>{s}</td></tr>)}</tbody>
+              </table>
+            </div>
+          </div>
+          <div class="playbooks">
+            {playbooks.map((p, i) => (
+              <div class="pb reveal" style={`--d:${(i % 3) * 80}ms`}>
+                <h4>{p.title}</h4>
+                <div class="pb-flow">
+                  {p.flow.map((s, j) => <>{j > 0 && <Icon name="chevron" size={12} />}<code>{s}</code></>)}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <!-- QUALITY -->
+      <section class="section" id="quality">
+        <div class="wrap">
+          <div class="head-split reveal">
+            <div class="head" style="margin:0">
+              <span class="eyebrow">Reports and quality</span>
+              <h2 class="h2">Reports people act on,<br />measured on real bugs</h2>
+            </div>
+            <p class="sub">Three fixture apps with planted bugs run in CI on every change. The numbers below come from the scanners alone, before any agent reasoning.</p>
+          </div>
+          <div class="reports">
+            <div class="tree-box reveal">
+              <div class="prompts-h"><Icon name="folder" size={14} /> docs/audit/&lt;date&gt;/</div>
+              <div class="rows">
+                {reportTree.map(([f, d]) => <div class="tree-row"><code>{f}</code><span>{d}</span></div>)}
+              </div>
+            </div>
+            <div class="legend reveal" style="--d:120ms">
+              <div>
+                <h4>Severity</h4>
+                <div class="tags"><span class="tag tag-red">🔴 Critical</span><span class="tag tag-red">🔴 High</span><span class="tag tag-amber">🟠 Medium</span><span class="tag tag-green">🟢 Low</span><span class="tag tag-gray">ℹ️ Info</span></div>
+              </div>
+              <div>
+                <h4>Client priority</h4>
+                <div class="tags"><span class="tag tag-red">🔴 P0 Blocker</span><span class="tag tag-amber">🟠 P1 High</span><span class="tag tag-amber">🟡 P2 Medium</span><span class="tag tag-green">🟢 P3 Low</span></div>
+              </div>
+              <div>
+                <h4>Payment flows</h4>
+                <div class="tags"><span class="tag tag-green">✅ Safe</span><span class="tag tag-amber">⚠️ Partial</span><span class="tag tag-red">❌ Missing</span><span class="tag tag-gray">❓ Unknown</span></div>
+              </div>
+              <div>
+                <h4>Standards</h4>
+                <div class="tags"><span class="tag tag-blue">CVSS 4.0</span><span class="tag tag-blue">OWASP Top 10:2025</span><span class="tag tag-blue">CWE</span><span class="tag tag-blue">ASVS 5.0</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="stats reveal">
+            <div class="stat"><b>12</b><span>skills for 7+ agents</span></div>
+            <div class="stat"><b>28</b><span>local Semgrep rules, offline</span></div>
+            <div class="stat"><b>63</b><span>planted bugs across 3 fixture apps</span></div>
+            <div class="stat"><b>0</b><span>false positives from tools on fixtures</span></div>
+          </div>
+          <div class="bench reveal">
+            <table class="table">
+              <thead><tr><th>Fixture</th><th>Stack</th><th>Found by scanners alone</th><th>False positives</th></tr></thead>
+              <tbody>
+                <tr><td><code>vulnerable-shop</code></td><td>Next.js · Stripe · Postgres</td><td><span class="meter"><i style="--w:33%"></i></span>14 of 42</td><td>0</td></tr>
+                <tr><td><code>express-mongo-api</code></td><td>Express 5 · MongoDB</td><td><span class="meter"><i style="--w:52%"></i></span>11 of 21</td><td>0</td></tr>
+                <tr><td><code>clean-shop</code></td><td>Fixed twin, latest versions</td><td>— nothing to find</td><td>0</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="foot-note">The agent’s review covers what scanners can’t: authorization, races, payment logic and the data model. Run the full benchmark with <code>scripts/run_evals.py</code>.</p>
+        </div>
+      </section>
+
+      <!-- FAQ -->
+      <section class="section" id="faq">
+        <div class="wrap faq">
+          <h2 class="h2 reveal">Common questions</h2>
+          <div class="reveal" style="--d:100ms">
+            {faq.map((f) => (
+              <details>
+                <summary>{f.q}<Icon name="plus" size={16} /></summary>
+                <p>{f.a}</p>
+              </details>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <!-- CLOSING -->
+      <section class="closing">
+        <div class="wrap">
+          <h2 class="reveal">Point it at your repo<br />and ask something hard.</h2>
+          <p class="sub reveal" style="--d:80ms">One command to install. Free under the MIT License.</p>
+          <div class="cmd reveal" style="--d:160ms">
+            <pre><code><span class="pr">$ </span>{quick}</code></pre>
+            <button class="copy" data-copy={quick}><Icon name="copy" size={12} /><span>Copy</span></button>
+          </div>
+          <div class="hero-ctas reveal" style="--d:240ms">
+            <a href="#install" class="btn btn-primary">Install the skills <Icon name="arrow" /></a>
+            <a href={GITHUB} target="_blank" rel="noopener" class="btn btn-dark-ghost">View the source</a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="wrap">
+        <div class="footer-grid">
+          <div>
+            <h5>Agent Audit Skills</h5>
+            <p>Open-source audit skills for AI coding agents: security, databases, payments, architecture and client-ready reports.</p>
+          </div>
+          <div>
+            <h5>Documentation</h5>
+            <ul>
+              <li><a href={`${GITHUB}#readme`} target="_blank" rel="noopener">README</a></li>
+              <li><a href="#install">Install</a></li>
+              <li><a href={`${GITHUB}/blob/main/ROADMAP.md`} target="_blank" rel="noopener">Roadmap</a></li>
+              <li><a href={`${GITHUB}/blob/main/CHANGELOG.md`} target="_blank" rel="noopener">Changelog</a></li>
+            </ul>
+          </div>
+          <div>
+            <h5>Project</h5>
+            <ul>
+              <li><a href={GITHUB} target="_blank" rel="noopener">Source on GitHub</a></li>
+              <li><a href={`${GITHUB}/issues`} target="_blank" rel="noopener">Issues</a></li>
+              <li><a href={`${GITHUB}/blob/main/SECURITY.md`} target="_blank" rel="noopener">Security policy</a></li>
+              <li><a href={`${GITHUB}/blob/main/LICENSE`} target="_blank" rel="noopener">MIT License</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <span>Built by <a href="https://github.com/asadchaudhary79" target="_blank" rel="noopener">Muhammad Asad Mushtaq</a></span>
+          <span>© 2026 · v{VERSION} · Released under the MIT License.</span>
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      // mobile nav
+      const toggle = document.querySelector<HTMLButtonElement>('.nav-toggle');
+      const links = document.getElementById('nav-links');
+      toggle?.addEventListener('click', () => {
+        const open = links!.classList.toggle('open');
+        toggle.setAttribute('aria-expanded', String(open));
+      });
+      links?.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => {
+        links.classList.remove('open');
+        toggle?.setAttribute('aria-expanded', 'false');
+      }));
+
+      // copy buttons
+      document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((b) => {
+        b.addEventListener('click', async () => {
+          const label = b.querySelector('span');
+          const prev = label?.textContent;
+          try {
+            await navigator.clipboard.writeText(b.dataset.copy || '');
+            b.classList.add('done');
+            if (label) label.textContent = 'Copied';
+          } catch {
+            if (label) label.textContent = 'Press Ctrl+C';
+          }
+          setTimeout(() => { b.classList.remove('done'); if (label) label.textContent = prev ?? 'Copy'; }, 1600);
+        });
+      });
+
+      // install tabs (keyboard accessible)
+      const tabBtns = [...document.querySelectorAll<HTMLButtonElement>('.install-tabs [role=tab]')];
+      const select = (btn: HTMLButtonElement) => {
+        tabBtns.forEach((t) => {
+          const on = t === btn;
+          t.setAttribute('aria-selected', String(on));
+          t.tabIndex = on ? 0 : -1;
+          document.getElementById(t.getAttribute('aria-controls')!)!.hidden = !on;
+        });
+      };
+      tabBtns.forEach((t, i) => {
+        t.addEventListener('click', () => select(t));
+        t.addEventListener('keydown', (e) => {
+          const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+          if (!d) return;
+          const n = tabBtns[(i + d + tabBtns.length) % tabBtns.length];
+          select(n); n.focus();
+        });
+      });
+
+      // skill filters
+      const chips = [...document.querySelectorAll<HTMLButtonElement>('.chip')];
+      const cards = [...document.querySelectorAll<HTMLElement>('.skill')];
+      chips.forEach((c) => c.addEventListener('click', () => {
+        chips.forEach((x) => { x.classList.toggle('on', x === c); x.setAttribute('aria-pressed', String(x === c)); });
+        const g = c.dataset.filter;
+        cards.forEach((k) => { k.hidden = g !== 'All' && k.dataset.group !== g; });
+      }));
+
+      // reveal on scroll
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+      }, { rootMargin: '0px 0px -8% 0px' });
+      document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
+
+      // pinned tour
+      const track = document.querySelector<HTMLElement>('.tour-track');
+      const tabs = [...document.querySelectorAll<HTMLButtonElement>('.tab')];
+      const panes = [...document.querySelectorAll<HTMLElement>('[data-step]')];
+      const n = panes.length;
+      let active = -1;
+      const pinned = () => window.matchMedia('(min-width: 901px) and (min-height: 621px)').matches;
+      const setActive = (i: number) => {
+        if (i === active) return;
+        active = i;
+        panes.forEach((p, j) => p.classList.toggle('on', j === i));
+        tabs.forEach((t, j) => { t.classList.toggle('on', j === i); t.setAttribute('aria-selected', String(j === i)); });
+      };
+      const onScroll = () => {
+        if (!track || !pinned()) return;
+        const r = track.getBoundingClientRect();
+        const total = r.height - (window.innerHeight - 61);
+        const prog = Math.min(1, Math.max(0, -r.top / Math.max(1, total)));
+        const pos = prog * n;
+        setActive(Math.min(n - 1, Math.floor(pos)));
+        tabs.forEach((t, j) => t.style.setProperty('--p', String(Math.min(1, Math.max(0, pos - j)))));
+      };
+      tabs.forEach((t, j) => t.addEventListener('click', () => {
+        if (!track) return;
+        const r = track.getBoundingClientRect();
+        const total = r.height - (window.innerHeight - 61);
+        window.scrollTo({ top: window.scrollY + r.top + ((j + 0.35) / n) * total, behavior: 'smooth' });
+      }));
+      let ticking = false;
+      window.addEventListener('scroll', () => {
+        if (ticking) return;
+        ticking = true;
+        requestAnimationFrame(() => { onScroll(); ticking = false; });
+      }, { passive: true });
+      window.addEventListener('resize', onScroll);
+      onScroll();
+    </script>
+  </body>
+</html>
