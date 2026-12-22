@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.6.1 — 2026-12-22
+
+- **Fix: `issues_export.py --create` could open duplicates when run twice in a row.** Found by testing
+  against a real (private) GitHub repo: listing issues filtered by label lagged behind issues created
+  seconds earlier, so the second run did not see them. It now lists issues without the label filter
+  and also remembers every issue it opened in `issues/created.json` (appended, not overwritten).
+  `test_issues.py` covers an immediate re-run.
+
 ## 1.6.0 — 2026-12-22
 
 Python support and GitHub issues.

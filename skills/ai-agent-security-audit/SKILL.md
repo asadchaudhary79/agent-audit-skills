@@ -4,7 +4,7 @@ description: Audits the AI features an application ships to its users — chatbo
 license: MIT
 metadata:
   author: Muhammad Asad Mushtaq
-  version: "1.6.0"
+  version: "1.6.1"
   repository: https://github.com/asadchaudhary79/agent-audit-skills
 ---
 
