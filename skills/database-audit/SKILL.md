@@ -4,7 +4,7 @@ description: Deep, read-only database and schema review, table by table — prim
 license: MIT
 metadata:
   author: Muhammad Asad Mushtaq
-  version: "1.5.0"
+  version: "1.5.1"
   repository: https://github.com/asadchaudhary79/agent-audit-skills
 ---
 

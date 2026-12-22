@@ -27,7 +27,7 @@ jobs:
         with:
           fetch-depth: 0             # the skill diffs against the base commit
           persist-credentials: false
-      - uses: asadchaudhary79/agent-audit-skills@v1.5.0
+      - uses: asadchaudhary79/agent-audit-skills@v1.5.1
         with:
           anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
           skill: change-review
@@ -96,7 +96,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with: { persist-credentials: false }
-      - uses: asadchaudhary79/agent-audit-skills@v1.5.0
+      - uses: asadchaudhary79/agent-audit-skills@v1.5.1
         with:
           anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
           skill: dependency-audit

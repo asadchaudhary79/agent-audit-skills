@@ -1,6 +1,6 @@
 {
   "name": "agent-audit-skills",
-  "version": "1.5.0",
+  "version": "1.5.1",
   "description": "Read-only audit skills for any codebase: full project audit, quick scan, security, API security, threat model, multi-tenant isolation, database, payments & idempotency, architecture, code quality, performance, accessibility, dependencies, DevOps, AI agent configuration, compliance, PR review, remediation planning, client proposals and a client-facing production-readiness report.",
   "author": {
     "name": "Muhammad Asad Mushtaq",

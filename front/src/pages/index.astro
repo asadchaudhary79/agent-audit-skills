@@ -54,7 +54,7 @@ const demos: { label: string; skill: string; prompt: string; heading: string; fi
 const heroStats: [string, string, string][] = [
   ['21', 'Audit skills', 'layers'],
   ['7+', 'AI agents', 'bot'],
-  ['30', 'Semgrep rules', 'shield'],
+  ['35', 'Semgrep rules', 'shield'],
   ['82', 'Planted bugs', 'target'],
   ['0', 'False positives', 'check'],
 ];
@@ -200,7 +200,7 @@ const proofStats: [string, string, string][] = [
   ['82', 'Planted bugs', 'target'],
   ['3', 'Fixture apps', 'layers'],
   ['0', 'Decoy false positives', 'check'],
-  ['30', 'Local Semgrep rules', 'shield'],
+  ['35', 'Local Semgrep rules', 'shield'],
 ];
 
 // ---------- learn ----------
@@ -215,9 +215,9 @@ const guides = [
 
 // ---------- latest updates (from CHANGELOG.md) ----------
 const updates = [
+  { v: '1.5.1', date: 'Dec 22, 2026', text: 'Five new Semgrep rules from a real-app test: eval of request data, SSRF, template auto-escaping off, ReDoS regexes and plain-text passwords. Severity icons now match everywhere.' },
   { v: '1.5.0', date: 'Dec 22, 2026', text: 'Reports a developer can act on: current code next to the fixed code, do and don’t rules and how to verify, in a new findings.html, the SARIF help and the PR summary.' },
   { v: '1.4.0', date: 'Dec 22, 2026', text: 'ai-agent-security-audit for AI features (OWASP LLM and Agentic Top 10), a GitHub Action that fails PRs on new findings, and audit_gate.py with baselines.' },
-  { v: '1.3.0', date: 'Dec 21, 2026', text: 'Eight new skills: API security, threat model, tenant isolation, agent config, performance, accessibility, remediation planner and audit-to-proposal.' },
 ];
 
 // ---------- footer ----------

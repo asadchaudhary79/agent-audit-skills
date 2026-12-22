@@ -45,6 +45,7 @@ EXPRESS_HITS = {
     ("path-traversal-user-path", "src/routes/files.js"), ("command-injection-template", "src/routes/files.js"),
     ("mongo-where-injection", "src/routes/notes.js"), ("mass-assignment-orm-body", "src/routes/notes.js"),
     ("cors-wildcard-credentials", "src/server.js"), ("error-stack-in-response", "src/server.js"),
+    ("plaintext-password", "src/routes/auth.js"),
 }
 DECOY_FILES = {"app/api/orders/route.ts", "app/api/health/route.ts"}
 

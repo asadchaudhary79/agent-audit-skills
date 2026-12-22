@@ -68,6 +68,8 @@ def main() -> int:
             "How to fix the blocking findings", "<details>", "**Current code**", "**Fixed code**", "ILIKE $1",
             "**Don't:** Build SQL with string templates", "findings.html"))
         checks["fix section only for blocking findings"] = text.count("<details>") == 1
+        checks["severity icons match findings.html (🔴 Critical, 🟠 Medium)"] = (
+            "🔴 Critical" in text and "🟠 Medium" in text and "🟡 Medium" not in text)
         checks["untrusted title is escaped"] = "\\|" in text and "<b>" not in text
 
         r = run(new, "--baseline", base, "--fail-on", "critical")

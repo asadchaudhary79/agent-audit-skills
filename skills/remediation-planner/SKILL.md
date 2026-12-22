@@ -4,7 +4,7 @@ description: Turns audit findings (findings.json or findings.csv from any skill 
 license: MIT
 metadata:
   author: Muhammad Asad Mushtaq
-  version: "1.5.0"
+  version: "1.5.1"
   repository: https://github.com/asadchaudhary79/agent-audit-skills
 ---
 
