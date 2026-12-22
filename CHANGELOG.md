@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.4.1 — 2026-12-22
+
+- **GitHub Action**: listed on the GitHub Marketplace. The `action.yml` description is now under
+  the Marketplace limit of 125 characters. No change to how the Action or the skills work.
+
 ## 1.4.0 — 2026-12-22
 
 A new skill for apps that ship AI features, and a GitHub Action that reviews pull requests.
