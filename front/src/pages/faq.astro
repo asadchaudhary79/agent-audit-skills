@@ -1,0 +1,279 @@
+---
+// Frequently asked questions. Content lives in src/faq.ts so the landing page can reuse it.
+import '../styles/global.css';
+import Icon from '../components/Icon.astro';
+import { GITHUB, REPO } from '../data';
+import { faqGroups, faqCount, stripTags } from '../faq';
+
+const title = 'FAQ · Agent Audit Skills';
+const description = `Answers to ${faqCount} common questions about Agent Audit Skills: installing, safety and privacy, accuracy, reports, CI and supported stacks.`;
+const canonical = new URL('/faq/', Astro.site).href;
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqGroups.flatMap((g) =>
+    g.items.map((it) => ({
+      '@type': 'Question',
+      name: it.q,
+      acceptedAnswer: { '@type': 'Answer', text: stripTags(it.a) },
+    })),
+  ),
+};
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="canonical" href={canonical} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={new URL('/og/1-hero.jpg', Astro.site).href} />
+    <meta name="theme-color" content="#ffffff" />
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  </head>
+  <body class="fq-page">
+    <a class="fq-skip" href="#fq-main">Skip to questions</a>
+    <header class="fq-bar">
+      <div class="fq-bar-in">
+        <a href="/" class="fq-brand"><img src="/favicon.svg" alt="" width="26" height="26" /> Agent Audit Skills</a>
+        <nav class="fq-links" aria-label="Site">
+          <a href="/docs/">Docs</a>
+          <a href="/docs/skills/">Skills</a>
+          <a href="/sample-report/">Sample report</a>
+          <a href={GITHUB} target="_blank" rel="noopener">GitHub</a>
+        </nav>
+        <a class="btn btn-primary btn-sm" href="/#install">Install <Icon name="arrow" size={14} /></a>
+      </div>
+    </header>
+
+    <section class="fq-hero">
+      <div class="fq-hero-in">
+        <span class="eyebrow">FAQ</span>
+        <h1>Questions people ask before they run an audit.</h1>
+        <p>{faqCount} short answers about installing the skills, what they touch, how findings are checked, and what you get at the end.</p>
+        <label class="fq-search">
+          <Icon name="search" size={17} />
+          <input id="fq-q" type="search" placeholder="Search questions, for example “production” or “secrets”" autocomplete="off" aria-label="Search questions" />
+          <kbd>/</kbd>
+        </label>
+        <div class="fq-chips" role="list">
+          {faqGroups.map((g) => (
+            <a role="listitem" class="fq-chip" href={`#${g.id}`}><Icon name={g.icon} size={14} /> {g.title} <span>{g.items.length}</span></a>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <main id="fq-main" class="fq-main">
+      <aside class="fq-toc" aria-label="Categories">
+        <span class="fq-toc-h">Categories</span>
+        {faqGroups.map((g) => (
+          <a href={`#${g.id}`} data-toc={g.id}><Icon name={g.icon} size={15} /> {g.title}</a>
+        ))}
+        <div class="fq-toc-box">
+          <b>Still stuck?</b>
+          <p>Ask in a GitHub issue. Questions help us improve these answers.</p>
+          <a href={`${GITHUB}/issues/new`} target="_blank" rel="noopener">Ask a question <Icon name="arrow" size={13} /></a>
+        </div>
+      </aside>
+
+      <div class="fq-groups">
+        {faqGroups.map((g) => (
+          <section class="fq-group" id={g.id} data-group>
+            <h2><span class="fq-gi"><Icon name={g.icon} size={18} /></span>{g.title}</h2>
+            <div class="fq-list">
+              {g.items.map((it) => (
+                <details id={it.id} data-q>
+                  <summary>
+                    <span>{it.q}</span>
+                    <a class="fq-anchor" href={`#${it.id}`} aria-label={`Link to: ${it.q}`}>#</a>
+                    <Icon name="plus" size={16} />
+                  </summary>
+                  <div class="fq-a"><p set:html={it.a} /></div>
+                </details>
+              ))}
+            </div>
+          </section>
+        ))}
+        <p class="fq-empty" id="fq-empty" hidden>No question matches that. <a href={`${GITHUB}/issues/new`} target="_blank" rel="noopener">Ask it on GitHub</a> and we will add it here.</p>
+      </div>
+    </main>
+
+    <section class="fq-cta">
+      <div class="fq-cta-in">
+        <div>
+          <h2>Try it on your own project.</h2>
+          <p>Install every skill, then ask your agent for a quick scan.</p>
+        </div>
+        <div class="fq-cmd">
+          <code>npx skills add {REPO} --skill '*'</code>
+          <button type="button" class="fq-copy" data-copy={`npx skills add ${REPO} --skill '*'`} aria-label="Copy install command"><Icon name="copy" size={15} /></button>
+        </div>
+        <div class="fq-cta-links">
+          <a class="btn btn-primary" href="/docs/quickstart/">Quickstart <Icon name="arrow" size={15} /></a>
+          <a class="btn btn-ghost" href={`${GITHUB}/issues/new`} target="_blank" rel="noopener">Ask a question</a>
+        </div>
+      </div>
+    </section>
+
+    <footer class="fq-foot">
+      <span>MIT License · Free and open source</span>
+      <nav aria-label="Footer">
+        <a href="/">Home</a>
+        <a href="/docs/">Docs</a>
+        <a href={`${GITHUB}/blob/main/CHANGELOG.md`} target="_blank" rel="noopener">Changelog</a>
+        <a href={`${GITHUB}/blob/main/SECURITY.md`} target="_blank" rel="noopener">Security policy</a>
+      </nav>
+    </footer>
+
+    <script>
+      const input = document.getElementById('fq-q') as HTMLInputElement;
+      const items = [...document.querySelectorAll<HTMLDetailsElement>('[data-q]')];
+      const groups = [...document.querySelectorAll<HTMLElement>('[data-group]')];
+      const empty = document.getElementById('fq-empty')!;
+      const norm = (s: string) => s.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '');
+      const text = new Map(items.map((d) => [d, norm(d.textContent || '')]));
+
+      function filter() {
+        const words = norm(input.value).split(/\s+/).filter(Boolean);
+        let shown = 0;
+        items.forEach((d) => {
+          const hit = words.every((w) => text.get(d)!.includes(w));
+          d.hidden = !hit;
+          if (hit) shown++;
+          if (words.length) d.open = hit && shown <= 3;
+        });
+        groups.forEach((g) => { g.hidden = !g.querySelector('[data-q]:not([hidden])'); });
+        empty.hidden = shown > 0;
+        if (!words.length) items.forEach((d) => (d.open = false));
+      }
+      input.addEventListener('input', filter);
+      document.addEventListener('keydown', (e) => {
+        const t = e.target as HTMLElement;
+        if (e.key === '/' && !['INPUT', 'TEXTAREA'].includes(t.tagName)) { e.preventDefault(); input.focus(); }
+        if (e.key === 'Escape' && t === input) { input.value = ''; filter(); }
+      });
+
+      // Open the question in the URL hash, e.g. /faq/#production
+      function openHash() {
+        const el = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+        if (el instanceof HTMLDetailsElement) { el.open = true; el.scrollIntoView({ block: 'center' }); }
+      }
+      openHash();
+      window.addEventListener('hashchange', openHash);
+      document.querySelectorAll('.fq-anchor').forEach((a) => a.addEventListener('click', (e) => e.stopPropagation()));
+
+      // Highlight the current category in the side list
+      const toc = new Map([...document.querySelectorAll<HTMLAnchorElement>('[data-toc]')].map((a) => [a.dataset.toc!, a]));
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((en) => { if (en.isIntersecting) { toc.forEach((a) => a.classList.remove('on')); toc.get(en.target.id)?.classList.add('on'); } });
+      }, { rootMargin: '-30% 0px -60% 0px' });
+      groups.forEach((g) => io.observe(g));
+
+      document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((b) => b.addEventListener('click', async () => {
+        try { await navigator.clipboard.writeText(b.dataset.copy!); b.classList.add('done'); setTimeout(() => b.classList.remove('done'), 1400); } catch {}
+      }));
+    </script>
+  </body>
+</html>
+
+<style is:global>
+  .fq-page { background: var(--bg); }
+  .fq-skip { position: absolute; left: -999px; top: 8px; background: var(--ink); color: #fff; padding: 8px 12px; z-index: 50; }
+  .fq-skip:focus { left: 8px; }
+  .fq-bar { position: sticky; top: 0; z-index: 20; background: rgba(255, 255, 255, .92); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+  .fq-bar-in { max-width: 1240px; margin: 0 auto; padding: 12px var(--pad); display: flex; align-items: center; gap: 28px; }
+  .fq-brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 600; letter-spacing: -.01em; }
+  .fq-links { display: flex; gap: 22px; margin-left: auto; font-size: 15px; color: var(--ink-2); }
+  .fq-links a:hover { color: var(--blue); }
+
+  .fq-hero { border-bottom: 1px solid var(--line); background: linear-gradient(180deg, #fafaff, #fff); }
+  .fq-hero-in { max-width: 1240px; margin: 0 auto; padding: 64px var(--pad) 40px; }
+  .fq-hero h1 { margin: 14px 0 12px; font-size: clamp(32px, 4.6vw, 52px); line-height: 1.08; letter-spacing: -.035em; font-weight: 600; max-width: 820px; }
+  .fq-hero p { color: var(--ink-2); font-size: 17.5px; max-width: 640px; margin: 0; }
+  .fq-search { margin-top: 30px; display: flex; align-items: center; gap: 12px; max-width: 640px; height: 54px; padding: 0 16px; background: #fff; border: 1px solid var(--line-3); box-shadow: 0 1px 2px rgba(15, 15, 26, .05); transition: border-color .15s, box-shadow .15s; }
+  .fq-search:focus-within { border-color: var(--blue); box-shadow: 0 0 0 4px rgba(79, 70, 229, .12); }
+  .fq-search .icon { color: var(--ink-3); flex: none; }
+  .fq-search input { flex: 1; min-width: 0; border: 0; outline: 0; font: inherit; font-size: 16px; background: transparent; color: var(--ink); }
+  .fq-search kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line-3); padding: 1px 7px; color: var(--ink-3); }
+  .fq-chips { margin-top: 22px; display: flex; flex-wrap: wrap; gap: 8px; }
+  .fq-chip { display: inline-flex; align-items: center; gap: 7px; height: 34px; padding: 0 12px; border: 1px solid var(--line); background: #fff; font-size: 14px; color: var(--ink-2); transition: border-color .15s, color .15s; }
+  .fq-chip:hover { border-color: var(--blue); color: var(--blue); }
+  .fq-chip .icon { color: var(--blue); }
+  .fq-chip span { font-family: var(--mono); font-size: 11.5px; color: var(--ink-3); }
+
+  .fq-main { max-width: 1240px; margin: 0 auto; padding: 48px var(--pad) 72px; display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 56px; align-items: start; }
+  .fq-toc { position: sticky; top: 88px; display: flex; flex-direction: column; gap: 2px; }
+  .fq-toc-h { font-family: var(--mono); font-size: 11.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 8px; }
+  .fq-toc a[data-toc] { display: flex; align-items: center; gap: 10px; padding: 8px 10px; font-size: 14.5px; color: var(--ink-2); border-left: 2px solid transparent; transition: color .15s, border-color .15s, background .15s; }
+  .fq-toc a[data-toc] .icon { color: var(--ink-3); }
+  .fq-toc a[data-toc]:hover, .fq-toc a.on { color: var(--ink); background: var(--bg-2); }
+  .fq-toc a.on { border-left-color: var(--blue); }
+  .fq-toc a.on .icon { color: var(--blue); }
+  .fq-toc-box { margin-top: 22px; padding: 16px; border: 1px solid var(--line); background: var(--bg-2); }
+  .fq-toc-box b { font-size: 14.5px; }
+  .fq-toc-box p { margin: 6px 0 10px; font-size: 13.5px; color: var(--ink-2); line-height: 1.5; }
+  .fq-toc-box a { display: inline-flex; align-items: center; gap: 6px; font-size: 13.5px; font-weight: 500; color: var(--blue); }
+
+  .fq-group { scroll-margin-top: 90px; }
+  .fq-group + .fq-group { margin-top: 48px; }
+  .fq-group h2 { display: flex; align-items: center; gap: 12px; font-size: 22px; letter-spacing: -.02em; font-weight: 600; margin: 0 0 14px; }
+  .fq-gi { display: inline-grid; place-items: center; width: 36px; height: 36px; border: 1px solid var(--line); background: #fff; color: var(--blue); }
+  .fq-list { border: 1px solid var(--line); background: #fff; }
+  .fq-list details { border-bottom: 1px solid var(--line); scroll-margin-top: 100px; }
+  .fq-list details:last-child { border-bottom: 0; }
+  .fq-list summary { list-style: none; display: flex; align-items: center; gap: 12px; padding: 18px 22px; font-size: 16.5px; font-weight: 500; cursor: pointer; transition: background .15s, color .15s; }
+  .fq-list summary::-webkit-details-marker { display: none; }
+  .fq-list summary > span { flex: 1; }
+  .fq-list summary:hover { color: var(--blue); }
+  .fq-list summary .icon { color: var(--blue); flex: none; transition: transform .25s; }
+  .fq-list details[open] summary .icon { transform: rotate(45deg); }
+  .fq-list details[open] summary { color: var(--ink); }
+  .fq-anchor { opacity: 0; font-family: var(--mono); font-size: 14px; color: var(--ink-3); padding: 0 4px; transition: opacity .15s; }
+  .fq-list summary:hover .fq-anchor, .fq-anchor:focus { opacity: 1; }
+  .fq-a p { margin: 0; padding: 0 22px 20px; max-width: 720px; color: var(--ink-2); font-size: 15.5px; line-height: 1.65; }
+  .fq-a a { color: var(--blue); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(79, 70, 229, .35); }
+  .fq-a a:hover { text-decoration-color: currentColor; }
+  .fq-a code { font-size: 13.5px; padding: 1px 6px; background: var(--bg-2); border: 1px solid var(--line); }
+  .fq-empty { padding: 28px; border: 1px dashed var(--line-3); color: var(--ink-2); text-align: center; }
+  .fq-empty a { color: var(--blue); }
+
+  .fq-cta { border-top: 1px solid var(--line); background: var(--bg-2); }
+  .fq-cta-in { max-width: 1240px; margin: 0 auto; padding: 56px var(--pad); display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 20px 40px; align-items: center; }
+  .fq-cta h2 { margin: 0; font-size: 28px; letter-spacing: -.03em; font-weight: 600; }
+  .fq-cta p { margin: 6px 0 0; color: var(--ink-2); }
+  .fq-cmd { grid-column: 1; display: flex; align-items: center; gap: 8px; max-width: 560px; min-width: 0; padding: 0 6px 0 16px; height: 48px; background: #0f0f1a; color: #e8e8f0; }
+  .fq-cmd code { flex: 1; min-width: 0; overflow-x: auto; white-space: nowrap; font-size: 14px; }
+  .fq-copy { flex: none; width: 36px; height: 36px; display: grid; place-items: center; background: transparent; border: 0; color: #b8b8c8; cursor: pointer; }
+  .fq-copy:hover { color: #fff; }
+  .fq-copy.done { color: #7ee2a8; }
+  .fq-cta-links { grid-column: 2; grid-row: 1 / span 2; display: flex; gap: 12px; }
+
+  .fq-foot { max-width: 1240px; margin: 0 auto; padding: 22px var(--pad); display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; font-size: 14px; color: var(--ink-3); }
+  .fq-foot nav { display: flex; gap: 20px; flex-wrap: wrap; }
+  .fq-foot a:hover { color: var(--blue); }
+
+  @media (max-width: 960px) {
+    .fq-main { grid-template-columns: 1fr; gap: 28px; }
+    .fq-toc { display: none; }
+    .fq-cta-in { grid-template-columns: minmax(0, 1fr); }
+    .fq-cta-links { grid-column: 1; grid-row: auto; }
+  }
+  @media (max-width: 760px) {
+    .fq-links { display: none; }
+    .fq-bar-in { justify-content: space-between; }
+    .fq-hero-in { padding: 40px var(--pad) 28px; }
+    .fq-search kbd { display: none; }
+    .fq-list summary { padding: 16px 16px; font-size: 16px; }
+    .fq-a p { padding: 0 16px 18px; }
+    .fq-anchor { display: none; }
+    .fq-cta-links { flex-wrap: wrap; }
+  }
+</style>

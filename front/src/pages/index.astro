@@ -23,6 +23,7 @@ const learn: { icon: string; title: string; text: string; href: string }[] = [
   { icon: 'git', title: 'GitHub issues export', text: 'One ticket per finding, with the fix and no duplicates', href: '/docs/reports/#turn-findings-into-github-issues' },
 ];
 const project: { icon: string; title: string; href: string; badge?: string }[] = [
+  { icon: 'help', title: 'FAQ', href: '/faq/' },
   { icon: 'repeat', title: 'Changelog', href: `${GITHUB}/blob/main/CHANGELOG.md`, badge: `v${VERSION}` },
   { icon: 'flag', title: 'Roadmap', href: `${GITHUB}/blob/main/ROADMAP.md` },
   { icon: 'package', title: 'Releases', href: `${GITHUB}/releases` },
@@ -244,7 +245,7 @@ const updates = [
 const footCols: { title: string; links: [string, string][] }[] = [
   { title: 'Product', links: [['In action', '#action'], ['How it works', '#how'], ['Why skills', '#why'], ['Skills', '#skills'], ['Integrations', '#stack'], ['Install', '#install'], ['Sample report', '/sample-report/']] },
   { title: 'Docs', links: [['Quickstart', '/docs/quickstart/'], ['Installation', '/docs/installation/'], ['Skills reference', '/docs/skills/'], ['Reading the reports', '/docs/reports/'], ['Playbooks', '/docs/playbooks/']] },
-  { title: 'Community', links: [['GitHub', GITHUB], ['Issues', `${GITHUB}/issues`], ['Contributing', '/docs/contributing/'], ['Security policy', `${GITHUB}/blob/main/SECURITY.md`]] },
+  { title: 'Community', links: [['GitHub', GITHUB], ['Issues', `${GITHUB}/issues`], ['Contributing', '/docs/contributing/'], ['FAQ', '/faq/'], ['Security policy', `${GITHUB}/blob/main/SECURITY.md`]] },
   { title: 'Project', links: [['Changelog', `${GITHUB}/blob/main/CHANGELOG.md`], ['Roadmap', `${GITHUB}/blob/main/ROADMAP.md`], ['Releases', `${GITHUB}/releases`], ['MIT License', `${GITHUB}/blob/main/LICENSE`]] },
 ];
 ---
@@ -386,7 +387,7 @@ const footCols: { title: string; links: [string, string][] }[] = [
                   <p class="mm-h">Project</p>
                   <ul>
                     {project.map((r) => (
-                      <li><a href={r.href} target="_blank" rel="noopener" class="mm-plink">
+                      <li><a href={r.href} {...(r.href.startsWith('http') ? { target: '_blank', rel: 'noopener' } : {})} class="mm-plink">
                         <Icon name={r.icon} size={15} /><span>{r.title}</span>{r.badge && <em>{r.badge}</em>}
                       </a></li>
                     ))}
@@ -400,7 +401,7 @@ const footCols: { title: string; links: [string, string][] }[] = [
             </div>
           </div>
           <a href="#how">How it works</a>
-          <a href="#faq">FAQ</a>
+          <a href="/faq/">FAQ</a>
           <a href={GITHUB} target="_blank" rel="noopener" class="nav-gh" aria-label="Star agent-audit-skills on GitHub">
             <span class="nav-gh-ico" set:html={ghIcon}></span><span>Star on GitHub</span>
           </a>
@@ -983,7 +984,7 @@ const footCols: { title: string; links: [string, string][] }[] = [
         <div class="bleed faq2">
           <div class="faq-side">
             <h2 class="h2">Common <span class="hl">questions.</span></h2>
-            <a class="more-link" href="/docs/">Read the docs <Icon name="arrow" size={13} /></a>
+            <a class="more-link" href="/faq/">See all questions <Icon name="arrow" size={13} /></a>
             <span class="eyebrow faq-up">Latest updates</span>
             <div class="updates">
               {updates.map((u, i) => (
