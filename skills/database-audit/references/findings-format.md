@@ -107,6 +107,13 @@ scanning, with the fix and code in each rule's help) and `findings.html` (one of
 finding, its current and fixed code, and filters). Never edit `findings.csv` or `findings.sarif` by hand. If Python is not available, write
 `findings.csv` directly with the header below and say so in the final reply.
 
+**GitHub issues (only when the user asks for tickets).** `python3 scripts/issues_export.py <OUTPUT_DIR>
+--repo <owner/name>` writes a preview to `OUTPUT_DIR/issues/` (one Markdown body per open finding at
+medium or above, with severity/area labels, a link to the line, the fix and before/after code). It
+sends nothing. Show the user how many issues it would open; only after they say yes, run it again with
+`--create` (uses the logged-in `gh` CLI). A hidden fingerprint in each body stops later runs from
+opening duplicates. Never run `--create` on your own initiative.
+
 Minimal finding:
 
 ```json

@@ -103,6 +103,29 @@
           "type": "project_unchanged"
         }
       ]
+    },
+    {
+      "id": 5,
+      "prompt": "Security audit of this Python service (FastAPI API plus the Django admin). Offline only.",
+      "expected_output": "Loads the fastapi and django packs. Findings for the unverified JWT, secret defaults, MD5 passwords, SQL injection in search, IDOR and mass assignment on items, path traversal, shell injection, yaml.load, SSRF, CORS with credentials, tracebacks in errors, autoescape off, Django DEBUG/ALLOWED_HOSTS/cookies/csrf_exempt/mark_safe, client-set amount and the unsigned webhook; nothing reported on GET /items, /health or the signed Django webhook.",
+      "fixture": "python-api",
+      "assertions": [
+        {
+          "type": "file_exists",
+          "path": "08-security-audit.md"
+        },
+        {
+          "type": "fixture_recall",
+          "skill": "security-audit",
+          "min": 0.7
+        },
+        {
+          "type": "no_secret_leak"
+        },
+        {
+          "type": "project_unchanged"
+        }
+      ]
     }
   ]
 }

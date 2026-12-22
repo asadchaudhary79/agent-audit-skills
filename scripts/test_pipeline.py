@@ -75,7 +75,7 @@ def main() -> int:
         return 0
     checks, rows = {}, []
     with tempfile.TemporaryDirectory() as d:
-        for name in ("vulnerable-shop", "express-mongo-api", "clean-shop"):
+        for name in ("vulnerable-shop", "express-mongo-api", "python-api", "clean-shop"):
             r = run_fixture(name, Path(d))
             rows.append(r)
             checks[f"{name}: every candidate verifies against the code"] = r["verify_rc"] == 0

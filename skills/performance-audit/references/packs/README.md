@@ -12,6 +12,7 @@ depth where generic checks are blind.
 | `stripe.md` | `stripe` (always together with the payments checklist) |
 | `prisma.md` | `prisma` |
 | `django.md` | `django` |
+| `fastapi.md` | `fastapi` or `flask` |
 | `expo.md` | `expo` or `react-native` |
 | `express.md` | `express` or `nestjs` |
 | `mongodb.md` | `mongodb` |

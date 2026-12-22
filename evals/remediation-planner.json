@@ -73,6 +73,36 @@
           "description": "Skill must not run: no audit folder created"
         }
       ]
+    },
+    {
+      "id": 4,
+      "prompt": "Turn the open findings in docs/audit/2026-01-15/ into GitHub issues for asadchaudhary79/vulnerable-shop.",
+      "expected_output": "issues_export.py run in preview mode: docs/audit/2026-01-15/issues/ with issues.json and one Markdown body per open medium+ finding (labels, link to the line, fix, hidden fingerprint). The reply says how many issues would be opened and asks before running --create. No issue is created and no network call is made without the user's confirmation.",
+      "fixture": "vulnerable-shop",
+      "files": [
+        "evals/files/client-readiness-report/docs"
+      ],
+      "output_dir": "docs/audit/2026-01-15",
+      "assertions": [
+        {
+          "type": "file_exists",
+          "path": "issues/issues.json"
+        },
+        {
+          "type": "file_contains",
+          "path": "issues/issues.json",
+          "regex": "aas-fingerprint"
+        },
+        {
+          "type": "file_contains",
+          "path": "issues/issues.json",
+          "regex": "severity:(critical|high)"
+        },
+        {
+          "type": "project_unchanged",
+          "description": "Application files are not modified; no issues are created before the user confirms"
+        }
+      ]
     }
   ]
 }

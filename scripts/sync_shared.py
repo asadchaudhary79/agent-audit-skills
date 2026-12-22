@@ -33,6 +33,7 @@ COMMON = [
     ("scripts/prescan.py", "scripts/prescan.py"),
     ("scripts/audit_diff.py", "scripts/audit_diff.py"),
     ("scripts/audit_gate.py", "scripts/audit_gate.py"),
+    ("scripts/issues_export.py", "scripts/issues_export.py"),
     ("semgrep/agent-audit.yml", "assets/semgrep/agent-audit.yml"),
 ]
 
@@ -63,7 +64,7 @@ ALL_AUDIT_CHECKLISTS = [
 ]
 
 PACKS = [(f"packs/{n}", f"references/packs/{n}") for n in (
-    "README.md", "nextjs.md", "supabase.md", "stripe.md", "prisma.md", "django.md", "expo.md",
+    "README.md", "nextjs.md", "supabase.md", "stripe.md", "prisma.md", "django.md", "fastapi.md", "expo.md",
     "express.md", "mongodb.md")]
 
 MAP: dict[str, list[tuple[str, str]]] = {

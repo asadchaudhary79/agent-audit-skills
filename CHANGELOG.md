@@ -1,5 +1,33 @@
 # Changelog
 
+## 1.6.0 — 2026-12-22
+
+Python support and GitHub issues.
+
+- **New fixture `fixtures/python-api`**: a FastAPI + SQLAlchemy service with a Django admin site, 31
+  planted bugs and 3 decoys (an own-items list, a public `/health`, and a `@csrf_exempt` Stripe
+  webhook that does verify its signature). Ground truth in `fixtures/expected/python-api.json`; it is
+  part of `test_pipeline.py`, `test_prescan.py` and the `security-audit` evals.
+- **New stack pack `fastapi.md`** (FastAPI and Flask), loaded when recon detects `fastapi` or `flask`.
+  The Django pack gains password hashing, `SECRET_KEY` and Host-header checks.
+- **Semgrep: 19 new Python rules** (58 in total): secret defaults, MD5/SHA password hashes, shell
+  injection, unsafe `pickle`/`yaml.load`, request data reaching file paths or outbound URLs (taint),
+  `setattr` mass assignment in handlers, CORS with credentials, tracebacks in responses,
+  `FastAPI(debug=True)`, Django `ALLOWED_HOSTS`, insecure cookies, `CORS_ALLOW_ALL_ORIGINS`,
+  `@csrf_exempt` without a signature check, `mark_safe` on formatted strings in views, client-set
+  Stripe amounts, unsigned webhooks, `verify=False`, and floats for money. `python-sql-fstring` also
+  catches `text(f"...")` and skips `migrations/`.
+  Tools-only baseline on the new fixture: 26 of 31, no false positives. The rules were written with
+  that fixture, so the number is high by design; on full-stack-fastapi-template, djangoproject.com and
+  NetBox the new rules flagged 2 candidates in total.
+- **Fix:** `tls-verify-disabled` listed Python with JavaScript, so its `requests(..., verify=False)`
+  pattern never ran on Python files. Python now has its own `python-tls-verify-disabled` rule.
+- **GitHub issues export** (`issues_export.py`, in every skill): one issue per open finding at
+  medium or above, with severity/area labels, a link to the line at the audited commit, the fix and
+  before/after code. Preview by default; `--create` (through `gh`, only after the user confirms) skips
+  findings that already have an issue thanks to a hidden fingerprint, and redacts secret-looking
+  values. `remediation-planner` offers it when you ask for tickets.
+
 ## 1.5.2 — 2026-12-22
 
 Express session, CSRF and header rules, also found missing on OWASP NodeGoat.

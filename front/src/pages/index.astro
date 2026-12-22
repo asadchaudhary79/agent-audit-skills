@@ -54,7 +54,7 @@ const demos: { label: string; skill: string; prompt: string; heading: string; fi
 const heroStats: [string, string, string][] = [
   ['21', 'Audit skills', 'layers'],
   ['7+', 'AI agents', 'bot'],
-  ['39', 'Semgrep rules', 'shield'],
+  ['58', 'Semgrep rules', 'shield'],
   ['82', 'Planted bugs', 'target'],
   ['0', 'False positives', 'check'],
 ];
@@ -180,7 +180,7 @@ const startSteps: [string, string, string][] = [
 ];
 
 // ---------- integrations: hub ----------
-const packs = ['Next.js', 'Express', 'Django', 'Expo', 'MongoDB', 'Prisma', 'Stripe', 'Supabase'];
+const packs = ['Next.js', 'Express', 'Django', 'FastAPI', 'Expo', 'MongoDB', 'Prisma', 'Stripe', 'Supabase'];
 const scanTools = ['Semgrep', 'gitleaks', 'hadolint', 'zizmor', 'squawk', 'osv-scanner'];
 const outputs: [string, string][] = [
   ['Markdown report', '00-README.md + one file per area'],
@@ -200,7 +200,7 @@ const proofStats: [string, string, string][] = [
   ['82', 'Planted bugs', 'target'],
   ['3', 'Fixture apps', 'layers'],
   ['0', 'Decoy false positives', 'check'],
-  ['39', 'Local Semgrep rules', 'shield'],
+  ['58', 'Local Semgrep rules', 'shield'],
 ];
 
 // ---------- learn ----------
@@ -215,9 +215,9 @@ const guides = [
 
 // ---------- latest updates (from CHANGELOG.md) ----------
 const updates = [
+  { v: '1.6.0', date: 'Dec 22, 2026', text: 'Python support: a FastAPI + Django test app with 31 planted bugs, a FastAPI pack and 19 Python Semgrep rules. Findings can now become GitHub issues, without duplicates.' },
   { v: '1.5.2', date: 'Dec 22, 2026', text: 'Four Express rules: session cookies without secure or httpOnly, sessions without CSRF protection, no helmet headers and login without session regenerate. NodeGoat candidates go from 11 to 16.' },
   { v: '1.5.1', date: 'Dec 22, 2026', text: 'Five new Semgrep rules from a real-app test: eval of request data, SSRF, template auto-escaping off, ReDoS regexes and plain-text passwords. Severity icons now match everywhere.' },
-  { v: '1.5.0', date: 'Dec 22, 2026', text: 'Reports a developer can act on: current code next to the fixed code, do and don’t rules and how to verify, in a new findings.html, the SARIF help and the PR summary.' },
 ];
 
 // ---------- footer ----------

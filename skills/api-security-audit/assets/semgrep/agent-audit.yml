@@ -52,11 +52,16 @@ rules:
     severity: ERROR
     message: SQL built with an f-string or % formatting. Use query parameters.
     metadata: {area: SEC, cwe: ["CWE-89"], owasp: ["A05:2025"]}
+    paths:
+      exclude: ["migrations/"]
     pattern-either:
       - pattern: $CUR.execute(f"...")
       - pattern: $CUR.execute("..." % $X)
       - pattern: $M.objects.raw(f"...")
       - pattern: $M.extra(where=[f"..."])
+      - pattern: text(f"...")
+      - pattern: text("..." % $X)
+      - pattern: text("...".format(...))
 
   - id: aas.react-dangerously-set-inner-html
     languages: [javascript, typescript]
@@ -220,12 +225,11 @@ rules:
     pattern: $APP.run(..., debug=True, ...)
 
   - id: aas.tls-verify-disabled
-    languages: [python, javascript, typescript]
+    languages: [javascript, typescript]
     severity: WARNING
     message: TLS certificate verification disabled.
     metadata: {area: SEC, cwe: ["CWE-295"], owasp: ["A04:2025"]}
     pattern-either:
-      - pattern: requests.$M(..., verify=False, ...)
       - pattern-regex: rejectUnauthorized\s*:\s*false
       - pattern-regex: NODE_TLS_REJECT_UNAUTHORIZED\s*=\s*["']?0
 
@@ -534,3 +538,374 @@ rules:
       - pattern: $REQ.session.$K = $V
       - metavariable-regex: {metavariable: $K, regex: (?i)^(user|userid|user_id|uid|account|accountid|auth|authenticated|loggedin|isloggedin)$}
       - pattern-not-inside: $R.session.regenerate(...)
+
+  # ---------- Python: FastAPI, Django, Flask (v1.6.0) ----------
+  - id: aas.python-secret-default-fallback
+    languages: [python]
+    severity: ERROR
+    message: >-
+      A secret has a hard-coded value or a default that is used when the environment variable is
+      missing. Anyone with the code can sign tokens or sessions. Read it from the environment with no
+      default and fail at startup when it is missing.
+    metadata: {area: SEC, cwe: ["CWE-798", "CWE-1188"], owasp: ["A02:2025"]}
+    paths:
+      exclude: ["*dev*.py", "*local*.py", "*test*.py", "*testing*.py", "tests/", "*smoketest*"]
+    pattern-either:
+      - patterns:
+          - pattern-either:
+              - pattern: os.getenv($NAME, "$D")
+              - pattern: os.environ.get($NAME, "$D")
+          - metavariable-regex: {metavariable: $NAME, regex: '(?i)^.[A-Z0-9_]*(SECRET|SIGNING_KEY|JWT_KEY|PRIVATE_KEY)[A-Z0-9_]*.$'}
+          - metavariable-regex: {metavariable: $D, regex: '.{4,}'}
+      - patterns:
+          - pattern: $VAR = "$V"
+          - metavariable-regex: {metavariable: $VAR, regex: ^(SECRET_KEY|JWT_SECRET|JWT_SECRET_KEY|SIGNING_KEY)$}
+          - metavariable-regex: {metavariable: $V, regex: '.{8,}'}
+
+  - id: aas.python-weak-password-hash
+    languages: [python]
+    severity: ERROR
+    message: >-
+      A password is hashed with a fast, unsalted hash (MD5/SHA). Leaked hashes crack in seconds. Use
+      argon2, bcrypt or Django's make_password / passlib.
+    metadata: {area: SEC, cwe: ["CWE-916", "CWE-759"], owasp: ["A04:2025"]}
+    patterns:
+      - pattern-either:
+          - pattern: hashlib.$H($P.encode(...))
+          - pattern: hashlib.$H($P)
+          - pattern: hashlib.new($ALG, $P.encode(...))
+      - metavariable-regex: {metavariable: $H, regex: ^(md5|sha1|sha224|sha256|sha512)$}
+      - metavariable-regex: {metavariable: $P, regex: (?i).*(password|passwd|pwd).*}
+
+  - id: aas.python-shell-injection
+    languages: [python]
+    severity: ERROR
+    message: >-
+      A shell command is built from a formatted string. A value with ; or $( ) runs extra commands.
+      Pass an argument list with shell=False (the default) instead.
+    metadata: {area: SEC, cwe: ["CWE-78"], owasp: ["A05:2025"]}
+    pattern-either:
+      - pattern: subprocess.$F(f"...", ..., shell=True, ...)
+      - pattern: subprocess.$F("..." % $X, ..., shell=True, ...)
+      - pattern: subprocess.$F("...".format(...), ..., shell=True, ...)
+      - pattern: subprocess.$F($A + $B, ..., shell=True, ...)
+      - pattern: os.system(f"...")
+      - pattern: os.system("..." % $X)
+      - pattern: os.system($A + $B)
+      - pattern: os.popen(f"...", ...)
+
+  - id: aas.python-unsafe-deserialization
+    languages: [python]
+    severity: ERROR
+    message: >-
+      Data is loaded with a deserializer that can run code (pickle, marshal, yaml.load with a full
+      loader). Use json or yaml.safe_load for anything a client can send.
+    metadata: {area: SEC, cwe: ["CWE-502"], owasp: ["A08:2025"]}
+    pattern-either:
+      - pattern: pickle.loads(...)
+      - pattern: pickle.load(...)
+      - pattern: marshal.loads(...)
+      - pattern: yaml.unsafe_load(...)
+      - pattern: yaml.full_load(...)
+      - pattern: yaml.load($X, Loader=yaml.Loader)
+      - pattern: yaml.load($X, Loader=yaml.UnsafeLoader)
+      - pattern: yaml.load($X, Loader=yaml.FullLoader)
+      - pattern: yaml.load($X)
+
+  - id: aas.python-request-path-traversal
+    languages: [python]
+    mode: taint
+    severity: ERROR
+    message: >-
+      A file path is built from request input. ../ in the value reads or writes files outside the
+      folder. Resolve the path and check it stays inside the base folder, or look the file up by id.
+    metadata: {area: SEC, cwe: ["CWE-22"], owasp: ["A01:2025"]}
+    pattern-sources: &py-request-sources
+      - patterns:
+          - pattern-inside: |
+              @$R.$M(...)
+              def $F(..., $P, ...):
+                ...
+          - metavariable-regex: {metavariable: $M, regex: ^(get|post|put|patch|delete|api_route|route)$}
+          - focus-metavariable: $P
+      - patterns:
+          - pattern-inside: |
+              @$R.$M(...)
+              async def $F(..., $P, ...):
+                ...
+          - metavariable-regex: {metavariable: $M, regex: ^(get|post|put|patch|delete|api_route|route)$}
+          - focus-metavariable: $P
+      - pattern: $REQ.query_params
+      - pattern: $REQ.path_params
+      - pattern: $REQ.GET
+      - pattern: $REQ.POST
+      - pattern: $REQ.args
+      - pattern: $REQ.form
+      - pattern: request.values
+      - pattern: await $REQ.json()
+      - pattern: await $REQ.body()
+    pattern-sinks:
+      - pattern: open(...)
+      - pattern: FileResponse(...)
+      - pattern: send_file(...)
+      - pattern: send_from_directory($D, ...)
+      - pattern: os.remove(...)
+      - pattern: shutil.rmtree(...)
+      - pattern: Path(...).read_text(...)
+    pattern-sanitizers:
+      - pattern: os.path.basename(...)
+      - pattern: secure_filename(...)
+
+  - id: aas.python-request-ssrf
+    languages: [python]
+    mode: taint
+    severity: ERROR
+    message: >-
+      The server fetches a URL taken from the request. An attacker can make it call internal services
+      or cloud metadata (169.254.169.254). Allow only known hosts, or fetch by id from a stored list.
+    metadata: {area: SEC, cwe: ["CWE-918"], owasp: ["A01:2025"]}
+    pattern-sources: *py-request-sources
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern: requests.$M($U, ...)
+              - pattern: httpx.$M($U, ...)
+              - pattern: urllib.request.urlopen($U, ...)
+              - pattern: urllib3.request($M, $U, ...)
+          - focus-metavariable: $U
+
+  - id: aas.python-setattr-mass-assignment
+    languages: [python]
+    severity: ERROR
+    message: >-
+      Every key from a request dict is copied onto a model with setattr. A client can set owner_id,
+      role or price. Use a Pydantic/DRF schema with only the editable fields, then set those fields.
+    metadata: {area: SEC, cwe: ["CWE-915"], owasp: ["A01:2025"]}
+    patterns:
+      - pattern-either:
+          - pattern-inside: |
+              @$R.$M(...)
+              def $F(...):
+                  ...
+          - pattern-inside: |
+              @$R.$M(...)
+              async def $F(...):
+                  ...
+          - pattern-inside: |
+              def $F(request, ...):
+                  ...
+      - pattern-either:
+          - pattern: |
+              for $K, $V in $D.items():
+                  setattr($OBJ, $K, $V)
+          - pattern: $OBJ.__dict__.update($D)
+
+  - id: aas.fastapi-cors-wildcard-credentials
+    languages: [python]
+    severity: ERROR
+    message: >-
+      CORS allows any origin together with credentials. Any website can call the API with the user's
+      cookies. List the exact origins.
+    metadata: {area: SEC, cwe: ["CWE-942"], owasp: ["A02:2025"]}
+    pattern-either:
+      - pattern: $APP.add_middleware(CORSMiddleware, ..., allow_origins=["*"], ..., allow_credentials=True, ...)
+      - pattern: $APP.add_middleware(CORSMiddleware, ..., allow_origin_regex=".*", ..., allow_credentials=True, ...)
+      - pattern: CORS($APP, ..., supports_credentials=True, ...)
+
+  - id: aas.python-traceback-in-response
+    languages: [python]
+    severity: WARNING
+    message: >-
+      The error response includes a stack trace. It shows file paths, library versions and sometimes
+      data. Log the trace and return a generic message with a request id.
+    metadata: {area: SEC, cwe: ["CWE-209"], owasp: ["A10:2025"]}
+    pattern-either:
+      - pattern: 'JSONResponse(..., content={..., $K: traceback.format_exc(), ...}, ...)'
+      - pattern: |
+          return {..., $K: traceback.format_exc(), ...}
+      - pattern: 'JsonResponse({..., $K: traceback.format_exc(), ...}, ...)'
+      - pattern: 'jsonify({..., $K: traceback.format_exc(), ...})'
+
+  - id: aas.fastapi-debug-true
+    languages: [python]
+    severity: WARNING
+    message: >-
+      FastAPI/Starlette runs with debug=True, so any unhandled error shows the debug error page with
+      source lines to the caller. Read the flag from the environment and keep it off in production.
+    metadata: {area: SEC, cwe: ["CWE-489"], owasp: ["A02:2025"]}
+    paths:
+      exclude: ["*dev*.py", "*local*.py", "*test*.py", "*testing*.py", "tests/", "*smoketest*"]
+    pattern-either:
+      - pattern: FastAPI(..., debug=True, ...)
+      - pattern: Starlette(..., debug=True, ...)
+
+  - id: aas.django-allowed-hosts-wildcard
+    languages: [python]
+    severity: WARNING
+    message: >-
+      ALLOWED_HOSTS accepts any Host header, which enables host-header attacks such as poisoned
+      password-reset links. List your real domains. Run python manage.py check --deploy.
+    metadata: {area: SEC, cwe: ["CWE-644"], owasp: ["A02:2025"]}
+    paths:
+      exclude: ["*dev*.py", "*local*.py", "*test*.py", "*testing*.py", "tests/", "*smoketest*"]
+    pattern-either:
+      - pattern: ALLOWED_HOSTS = ["*"]
+      - pattern: ALLOWED_HOSTS = ['*']
+
+  - id: aas.django-insecure-cookies
+    languages: [python]
+    severity: WARNING
+    message: >-
+      Session or CSRF cookies are allowed over plain HTTP or readable by scripts. Set
+      SESSION_COOKIE_SECURE and CSRF_COOKIE_SECURE to True and keep SESSION_COOKIE_HTTPONLY on.
+    metadata: {area: SEC, cwe: ["CWE-614", "CWE-1004"], owasp: ["A02:2025"]}
+    paths:
+      exclude: ["*dev*.py", "*local*.py", "*test*.py", "*testing*.py", "tests/", "*smoketest*"]
+    pattern-either:
+      - pattern: SESSION_COOKIE_SECURE = False
+      - pattern: CSRF_COOKIE_SECURE = False
+      - pattern: SESSION_COOKIE_HTTPONLY = False
+
+  - id: aas.django-cors-allow-all
+    languages: [python]
+    severity: WARNING
+    message: >-
+      django-cors-headers allows every origin. Any website can call the API from a user's browser.
+      Use CORS_ALLOWED_ORIGINS with your exact origins.
+    metadata: {area: SEC, cwe: ["CWE-942"], owasp: ["A02:2025"]}
+    paths:
+      exclude: ["*dev*.py", "*local*.py", "*test*.py", "*testing*.py", "tests/", "*smoketest*"]
+    pattern-either:
+      - pattern: CORS_ALLOW_ALL_ORIGINS = True
+      - pattern: CORS_ORIGIN_ALLOW_ALL = True
+
+  - id: aas.django-csrf-exempt
+    languages: [python]
+    severity: WARNING
+    message: >-
+      A view is exempt from CSRF protection and does not verify a webhook signature. Another site can
+      submit this request as the signed-in user. Remove @csrf_exempt, or verify a signature if it is a
+      webhook.
+    metadata: {area: SEC, cwe: ["CWE-352"], owasp: ["A01:2025"]}
+    patterns:
+      - pattern: |
+          @csrf_exempt
+          def $F(...):
+              ...
+      - pattern-not: |
+          @csrf_exempt
+          def $F(...):
+              ...
+              $E = $W.construct_event(...)
+              ...
+      - pattern-not: |
+          @csrf_exempt
+          def $F(...):
+              ...
+              $W.verify_header(...)
+              ...
+      - pattern-not: |
+          @csrf_exempt
+          def $F(...):
+              ...
+              hmac.compare_digest(...)
+              ...
+
+  - id: aas.django-mark-safe-variable
+    languages: [python]
+    severity: WARNING
+    message: >-
+      mark_safe() is called on a value built at runtime, so HTML in it is not escaped (stored XSS).
+      Use format_html() or escape the value first.
+    metadata: {area: SEC, cwe: ["CWE-79"], owasp: ["A05:2025"]}
+    patterns:
+      - pattern-inside: |
+          def $F(request, ...):
+              ...
+      - pattern-either:
+          - pattern: mark_safe(f"...")
+          - pattern: mark_safe("..." % $X)
+          - pattern: mark_safe("...".format(...))
+          - pattern: mark_safe($A + $B)
+          - pattern: mark_safe(request.$P.get(...))
+
+  - id: aas.python-client-controlled-amount
+    languages: [python]
+    severity: ERROR
+    message: >-
+      The charge amount comes from the request body. A client can pay 1 cent for anything. Look the
+      price up on the server from the item or price id.
+    metadata: {area: PAY, cwe: ["CWE-602"], owasp: ["A06:2025"]}
+    patterns:
+      - pattern-either:
+          - pattern: stripe.PaymentIntent.create(..., amount=$B.$A, ...)
+          - pattern: stripe.Charge.create(..., amount=$B.$A, ...)
+          - pattern: 'stripe.checkout.Session.create(..., line_items=[{..., "price_data": {..., "unit_amount": $B.$A, ...}, ...}], ...)'
+      - metavariable-regex: {metavariable: $B, regex: ^(body|payload|data|req|request|form|checkout|params)$}
+
+  - id: aas.python-webhook-no-signature
+    languages: [python]
+    severity: ERROR
+    message: >-
+      A webhook handler parses the event without verifying its signature. Anyone can post a fake
+      "payment succeeded" event. Use stripe.Webhook.construct_event (or the provider's verifier) on the
+      raw body.
+    metadata: {area: PAY, cwe: ["CWE-345"], owasp: ["A08:2025"]}
+    patterns:
+      - pattern-either:
+          - pattern: |
+              def $F(...):
+                  ...
+                  $E = json.loads(...)
+                  ...
+          - pattern: |
+              async def $F(...):
+                  ...
+                  $E = json.loads(...)
+                  ...
+          - pattern: |
+              async def $F(...):
+                  ...
+                  $E = await $REQ.json()
+                  ...
+      - metavariable-regex: {metavariable: $F, regex: (?i).*webhook.*}
+      - pattern-not: |
+          def $F(...):
+              ...
+              $W.construct_event(...)
+              ...
+      - pattern-not: |
+          async def $F(...):
+              ...
+              $W.construct_event(...)
+              ...
+
+  - id: aas.python-tls-verify-disabled
+    languages: [python]
+    severity: WARNING
+    message: >-
+      TLS certificate verification is turned off, so anyone on the network path can read or change
+      the traffic. Remove verify=False; for a private CA pass verify="/path/to/ca.pem".
+    metadata: {area: SEC, cwe: ["CWE-295"], owasp: ["A04:2025"]}
+    pattern-either:
+      - pattern: requests.$M(..., verify=False, ...)
+      - pattern: httpx.$M(..., verify=False, ...)
+      - pattern: httpx.Client(..., verify=False, ...)
+      - pattern: httpx.AsyncClient(..., verify=False, ...)
+      - pattern: ssl._create_unverified_context(...)
+
+  - id: aas.python-float-money
+    languages: [python]
+    severity: WARNING
+    message: >-
+      A money field is stored as a float, so totals drift by rounding (0.1 + 0.2 != 0.3). Use integer
+      cents or Numeric/DecimalField.
+    metadata: {area: DATA, cwe: ["CWE-681"]}
+    patterns:
+      - pattern-either:
+          - pattern: $C = Column(Float, ...)
+          - pattern: $C = Column(Float)
+          - pattern: "$C: Mapped[float] = mapped_column(...)"
+          - pattern: $C = models.FloatField(...)
+      - metavariable-regex: {metavariable: $C, regex: (?i).*(price|amount|balance|total|cost|fee|salary|credit).*}
+

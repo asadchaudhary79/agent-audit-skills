@@ -54,8 +54,26 @@ By default the reports go to `docs/audit/<YYYY-MM-DD>/` in the audited project. 
 | `findings.csv` · `findings.sarif` | `findings_convert.py` | Spreadsheet import and GitHub code scanning (with the fix in each alert) |
 | `findings.html` | `findings_convert.py` | Developer report: filters, search, current vs fixed code, how to verify ([sample](/samples/findings.html)) |
 | `recon.json` · `prescan/` | helper scripts | Repository map and scanner candidates |
+| `issues/` | `issues_export.py` (on request) | One GitHub issue body per open finding; `created.json` after `--create` (see below) |
 | `audit-diff.md` | `audit_diff.py` | Fixed, still open, new and regressed since last audit |
 | `AUDIT_PROGRESS.md` | every skill | Working checklist, so you can resume |
+
+## Turn findings into GitHub issues
+
+Ask for tickets ("open GitHub issues for the audit findings") and `remediation-planner` runs:
+
+```bash
+python3 scripts/issues_export.py docs/audit/2026-12-22 --repo your-org/your-app            # preview, sends nothing
+python3 scripts/issues_export.py docs/audit/2026-12-22 --repo your-org/your-app --create   # after you confirm
+```
+
+- One issue per open finding at **medium or above** (`--min-severity`, `--max` to change), most severe first.
+- Labels `audit`, `severity:<level>` and `area:<AREA>`; missing labels are created.
+- The body has the severity, a link to the exact line at the audited commit, what is wrong, the current and fixed code, do and don't rules and how to verify the fix.
+- Accepted risks are skipped, and anything that looks like a secret is replaced with `[redacted]`.
+- A hidden fingerprint in each body means the next audit skips findings that already have an issue, open or closed, instead of opening duplicates.
+
+`--create` uses the GitHub CLI (`gh`) you are already logged in with. The agent never runs it without asking.
 
 ## The health scorecard
 

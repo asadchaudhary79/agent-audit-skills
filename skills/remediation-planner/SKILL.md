@@ -1,10 +1,10 @@
 ---
 name: remediation-planner
-description: Turns audit findings (findings.json or findings.csv from any skill in this pack) into an ordered remediation plan — groups findings by root cause into fix units, orders them by rotate-now, P0–P3 priority, dependencies and effort, and gives each a failing test to write first, verification commands, risk and rollback — and, only when the user asks for fixes, implements them one finding per git branch with a test that fails before and passes after, never pushing or merging. Use after an audit when asked "what should we fix first", "plan the fixes", "remediation plan", "fix SEC-003", "fix the P0s", "start fixing the audit findings", or to turn a findings list into engineering work.
+description: Turns audit findings (findings.json or findings.csv from any skill in this pack) into an ordered remediation plan — groups findings by root cause into fix units, orders them by rotate-now, P0–P3 priority, dependencies and effort, and gives each a failing test to write first, verification commands, risk and rollback — and, only when the user asks for fixes, implements them one finding per git branch with a test that fails before and passes after, never pushing or merging; on request it exports open findings as GitHub issues (preview first, created only after the user confirms, no duplicates). Use after an audit when asked "what should we fix first", "plan the fixes", "remediation plan", "fix SEC-003", "fix the P0s", "start fixing the audit findings", "create GitHub issues from the audit", "open tickets for the findings", or to turn a findings list into engineering work.
 license: MIT
 metadata:
   author: Muhammad Asad Mushtaq
-  version: "1.5.2"
+  version: "1.6.0"
   repository: https://github.com/asadchaudhary79/agent-audit-skills
 ---
 
@@ -43,6 +43,13 @@ one fix per branch, test first, and stop at the first sign of trouble.
 3. Never push, open a pull request, merge, or weaken/skip/delete an existing test. Stop if an
    unrelated test starts failing and report it.
 4. Afterwards run `python3 scripts/findings_convert.py <DIR>` so CSV/SARIF reflect the new statuses.
+
+## Tickets (only when asked)
+
+If the user wants the plan as GitHub issues, run `python3 scripts/issues_export.py <DIR> --repo
+<owner/name>` (preview, offline) and report how many issues it would open and at which severities.
+Run it again with `--create` only after the user confirms. Re-runs skip findings that already have an
+issue.
 
 ## Output
 
