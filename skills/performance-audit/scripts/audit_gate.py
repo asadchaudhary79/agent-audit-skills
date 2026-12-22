@@ -28,7 +28,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from findings_convert import fingerprint, validate  # noqa: E402
+from findings_convert import fence, fingerprint, fix_parts, validate  # noqa: E402
 
 SEVERITIES = ["info", "low", "medium", "high", "critical"]
 ICON = {"critical": "🔴 Critical", "high": "🟠 High", "medium": "🟡 Medium", "low": "🔵 Low", "info": "⚪ Info"}
@@ -138,7 +138,30 @@ def summary(res: dict, fail_on: str, baseline_path: str | None) -> str:
             lines.append(f"| {mark} | {clean(f['id'], 12)} | {ICON[f['severity']]} | `{where(f)}` | {clean(f['title'])} |")
         if len(rows) > 50:
             lines.append(f"\n…and {len(rows) - 50} more in findings.json.")
+    if res["blocking"]:
+        lines += ["", "#### How to fix the blocking findings", ""]
+        for f in res["blocking"][:10]:
+            lines += fix_details(f)
+        lines.append("Every finding, with its current and fixed code, is in **findings.html** in the report artifact.")
     return "\n".join(lines) + "\n"
+
+
+def fix_details(f: dict) -> list[str]:
+    """A collapsed block per blocking finding: what is wrong, current vs fixed code, how to verify."""
+    p = fix_parts(f)
+    out = ["<details>", f"<summary><strong>{clean(f['id'], 12)}</strong> · {clean(f['title'])} · <code>{where(f)}</code></summary>", ""]
+    for key, label in (("what", "What is wrong"), ("impact", "Impact"), ("fix", "Fix")):
+        if p[key]:
+            out += [f"**{label}.** {clean(p[key], 600)}", ""]
+    if p["before"]:
+        out += ["**Current code**", "", fence(p["before"][:1500], clean(p["lang"], 12)), ""]
+    if p["after"]:
+        out += ["**Fixed code**", "", fence(p["after"][:1500], clean(p["lang"], 12)), ""]
+    if p["dont"]:
+        out += ["**Don't:** " + "; ".join(clean(x, 160) for x in p["dont"][:3]), ""]
+    if p["verify"]:
+        out += [f"**Verify:** {clean(p['verify'], 400)}", ""]
+    return out + ["</details>", ""]
 
 
 def main() -> int:

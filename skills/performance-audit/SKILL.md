@@ -4,7 +4,7 @@ description: Read-only performance audit of a codebase — hot user journeys, N+
 license: MIT
 metadata:
   author: Muhammad Asad Mushtaq
-  version: "1.4.0"
+  version: "1.5.0"
   repository: https://github.com/asadchaudhary79/agent-audit-skills
 ---
 

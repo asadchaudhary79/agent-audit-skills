@@ -248,6 +248,7 @@ docs/audit/2026-12-10/
 ├── 25-proposal.md                       # client scope of work with hours
 ├── 26-ai-security.md                    # AI features: tool risk matrix, ship verdict
 ├── findings.csv                         # import into Jira / Linear / Sheets
+├── findings.html                        # developer report: current vs fixed code, how to verify
 └── AUDIT_PROGRESS.md
 ```
 
@@ -273,7 +274,7 @@ recon.py ──► prescan.py ──► agent review ──► false-positive ga
 | Agent review | Spends its time where tools are blind: authorization and ownership, idempotency and races, business logic, the data model. |
 | False-positive gate | Every Medium+ finding lists the controls that would make it false and checks them in the code (`stands` / `downgraded` / `refuted`). Severity follows a rubric with CVSS 4.0 and OWASP Top 10:2025 mapping. |
 | `verify_findings.py` | Opens every reported `file:line` and checks the quoted code really is there; flags evidence that looks like a secret. Stops hallucinated findings. |
-| `findings_convert.py` | Validates `findings.json`, applies accepted risks from `.audit-ignore.yml`, writes `findings.csv` and **`findings.sarif`** for the GitHub Security tab. `--merge` combines results from parallel sub-agents. |
+| `findings_convert.py` | Validates `findings.json`, applies accepted risks from `.audit-ignore.yml`, writes `findings.csv`, **`findings.sarif`** for the GitHub Security tab (with the fix in each alert) and **`findings.html`**, an offline developer report with the current and fixed code side by side. `--merge` combines results from parallel sub-agents. |
 | `audit_diff.py` | Re-audits: only changed files are reviewed again, and `audit-diff.md` shows Fixed / Still open / New / Regressed. |
 | `audit_gate.py` | CI gate: fails only on **new** open findings at or above a severity. Known findings in `.audit-baseline.json` and accepted risks don't block. |
 
@@ -292,7 +293,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with: { fetch-depth: 0, persist-credentials: false }
-      - uses: asadchaudhary79/agent-audit-skills@v1.4.1
+      - uses: asadchaudhary79/agent-audit-skills@v1.5.0
         with:
           anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
           skill: change-review   # or security-audit, ai-agent-security-audit, ...

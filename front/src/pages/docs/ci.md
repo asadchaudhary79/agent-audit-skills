@@ -27,7 +27,7 @@ jobs:
         with:
           fetch-depth: 0             # the skill diffs against the base commit
           persist-credentials: false
-      - uses: asadchaudhary79/agent-audit-skills@v1.4.1
+      - uses: asadchaudhary79/agent-audit-skills@v1.5.0
         with:
           anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
           skill: change-review
@@ -42,8 +42,8 @@ Add `ANTHROPIC_API_KEY` under **Settings → Secrets and variables → Actions**
 2. **Install.** The skill is copied into `~/.claude/skills/`, outside the checkout.
 3. **Review.** Claude Code runs the skill with a fixed tool list: read and search files, write the report, `git diff/log/show`, and the skill's own helper scripts. Web access is off. The prompt tells it to stay report-only.
 4. **Trusted re-check.** `findings_convert.py --reset-suppressed` applies `.audit-ignore.yml` from the **base branch**, so a pull request cannot mark its own findings as accepted.
-5. **Upload.** `findings.sarif` goes to code scanning (category `agent-audit-<skill>`), and the whole report folder is kept as the artifact `agent-audit-<skill>`.
-6. **Gate.** `audit_gate.py` writes a summary on the run page and fails the job on new findings at or above `fail_on`.
+5. **Upload.** `findings.sarif` goes to code scanning (category `agent-audit-<skill>`). Each alert's help shows what is wrong, the current and fixed code, and how to verify the fix. The whole report folder, including `findings.html`, is kept as the artifact `agent-audit-<skill>`.
+6. **Gate.** `audit_gate.py` writes a summary on the run page and fails the job on new findings at or above `fail_on`. Each blocking finding gets a collapsed **How to fix** block with the current code, the fixed code and how to verify it.
 
 ### Inputs
 
@@ -96,7 +96,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with: { persist-credentials: false }
-      - uses: asadchaudhary79/agent-audit-skills@v1.4.1
+      - uses: asadchaudhary79/agent-audit-skills@v1.5.0
         with:
           anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
           skill: dependency-audit

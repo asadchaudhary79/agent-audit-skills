@@ -20,7 +20,13 @@ DOC = {
         {"id": "SEC-001", "title": "Order API returns any user's order (IDOR)", "severity": "high",
          "confidence": "confirmed-code", "area": "SEC", "effort": "S", "status": "open",
          "locations": [{"path": "app/api/orders/[id]/route.ts", "line": 9, "symbol": "GET /api/orders/[id]"}],
-         "standards": {"cwe": ["CWE-639"], "owasp_top10_2025": ["A01:2025"]}},
+         "standards": {"cwe": ["CWE-639"], "owasp_top10_2025": ["A01:2025"]},
+         "description": "Signed-in users can read any order. <script>alert(1)</script>",
+         "fix_example": {"language": "ts", "before": "query(\"SELECT * FROM orders WHERE id = $1\", [id])",
+                         "after": "query(\"SELECT * FROM orders WHERE id = $1 AND user_id = $2\", [id, userId])",
+                         "why": "Only the owner's row matches."},
+         "guidance": {"do": ["Scope queries by the session user"], "dont": ["Trust ids from the URL"]},
+         "verify_fix": "User B requests user A's order and gets 404."},
         {"id": "TEST-001", "title": "No automated tests", "severity": "low", "confidence": "confirmed-code",
          "area": "TEST", "status": "open", "locations": []},
         {"id": "PAY-001", "title": "Fixed already", "severity": "critical", "confidence": "confirmed-code",
@@ -51,6 +57,20 @@ def main() -> int:
         checks["sarif 2.1.0"] = sarif["version"] == "2.1.0"
         checks["sarif skips fixed and project-wide"] = [r["ruleId"] for r in res] == ["SEC-001"]
         checks["sarif cwe tag"] = "external/cwe/cwe-639" in sarif["runs"][0]["tool"]["driver"]["rules"][0]["properties"]["tags"]
+        rule = sarif["runs"][0]["tool"]["driver"]["rules"][0]
+        checks["sarif help shows current and fixed code"] = all(x in rule["help"]["markdown"] for x in (
+            "**Current code**", "**Fixed code**", "AND user_id = $2", "**Don't**", "**How to verify the fix.**"))
+        page = (out / "findings.html").read_text(encoding="utf-8")
+        checks["html report written with every finding"] = all(i in page for i in ("SEC-001", "TEST-001", "PAY-001"))
+        checks["html shows fix code, rules and verify"] = all(x in page for x in (
+            "Fixed code", "AND user_id = $2", "Scope queries by the session user", "How to verify the fix"))
+        checks["html escapes finding text"] = "<script>alert(1)" not in page and "&lt;script&gt;alert(1)" in page
+        checks["html loads nothing from the network"] = "default-src 'none'" in page and "http://" not in page.split("<footer>")[0]
+        bad2 = json.loads(json.dumps(DOC))
+        bad2["findings"][0]["fix_example"] = {"before": "x"}
+        bad2["findings"][0]["guidance"] = {"do": "not a list"}
+        checks["fix_example without 'after' and non-list guidance rejected"] = len(fc.validate(bad2)) == 2
+        checks["code fence outgrows backticks inside the code"] = fc.fence("a ``` b").startswith("````")
         doc2 = json.loads((out / "findings.json").read_text(encoding="utf-8"))
         checks["fingerprints added"] = all(f.get("fingerprint") for f in doc2["findings"])
         moved = json.loads(json.dumps(DOC["findings"][0]))

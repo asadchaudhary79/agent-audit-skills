@@ -17,7 +17,7 @@
       }
     },
     "generated_at": {"type": "string", "description": "ISO 8601 date-time"},
-    "generated_by": {"type": "array", "items": {"type": "string"}, "description": "Skills that contributed, e.g. security-audit@1.4.0"},
+    "generated_by": {"type": "array", "items": {"type": "string"}, "description": "Skills that contributed, e.g. security-audit@1.5.0"},
     "findings": {"type": "array", "items": {"$ref": "#/$defs/finding"}}
   },
   "$defs": {
@@ -58,6 +58,27 @@
         "description": {"type": "string"},
         "impact": {"type": "string"},
         "fix": {"type": "string"},
+        "trigger": {"type": "string", "description": "How the problem is reached or exploited, step by step, with placeholders only"},
+        "fix_example": {
+          "type": "object",
+          "description": "Side-by-side code for the developer: the current code and the corrected version (each <= 15 lines, never a secret value)",
+          "properties": {
+            "language": {"type": "string", "description": "Code fence language, e.g. ts, py, sql, yaml"},
+            "before": {"type": "string", "description": "Current code, normally the evidence snippet"},
+            "after": {"type": "string", "description": "The same code, fixed"},
+            "why": {"type": "string", "description": "One or two sentences on why the fixed version is safe"}
+          },
+          "required": ["after"]
+        },
+        "guidance": {
+          "type": "object",
+          "description": "Rules of thumb so the same bug is not written again",
+          "properties": {
+            "do": {"type": "array", "items": {"type": "string"}},
+            "dont": {"type": "array", "items": {"type": "string"}}
+          }
+        },
+        "verify_fix": {"type": "string", "description": "How to prove the fix works: a test to add, a request to repeat, a command to run"},
         "standards": {
           "type": "object",
           "properties": {

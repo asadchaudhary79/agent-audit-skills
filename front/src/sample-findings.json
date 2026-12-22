@@ -1,0 +1,380 @@
+{
+  "schema_version": "1.0",
+  "project": {
+    "name": "vulnerable-shop",
+    "commit": "sample",
+    "branch": "main"
+  },
+  "generated_at": "2026-12-21T10:00:00+00:00",
+  "generated_by": [
+    "security-audit@1.5.0",
+    "payment-idempotency-audit@1.5.0",
+    "database-audit@1.5.0",
+    "ai-agent-security-audit@1.5.0"
+  ],
+  "findings": [
+    {
+      "id": "SEC-006",
+      "title": "Admin users API has no authentication and returns password hashes",
+      "severity": "critical",
+      "confidence": "confirmed-code",
+      "area": "SEC",
+      "effort": "S",
+      "status": "open",
+      "client_priority": "P0",
+      "locations": [
+        {
+          "path": "app/api/admin/users/route.ts",
+          "line": 6,
+          "symbol": "GET /api/admin/users"
+        }
+      ],
+      "evidence": {
+        "snippet": "const users = await query(\"SELECT id, email, phone, role, password_hash, created_at FROM users\");"
+      },
+      "description": "The handler never reads the session, so it answers anyone. It also selects password_hash and returns every column to the caller.",
+      "trigger": "Open https://<shop>/api/admin/users in a browser without signing in. The response lists every account.",
+      "impact": "Anyone on the internet can download every customer's email, phone number and password hash, and crack weak passwords offline.",
+      "fix": "Require a signed-in admin before the query, select only the columns the dashboard shows, and return 401 or 403 otherwise.",
+      "fix_example": {
+        "language": "ts",
+        "before": "export async function GET() {\n  const users = await query(\"SELECT id, email, phone, role, password_hash, created_at FROM users\");\n  return NextResponse.json(users);\n}",
+        "after": "export async function GET(req: NextRequest) {\n  const session = getSession(req);\n  if (!session) return NextResponse.json({ error: \"Unauthorized\" }, { status: 401 });\n  if (session.role !== \"admin\") return NextResponse.json({ error: \"Forbidden\" }, { status: 403 });\n  const users = await query(\"SELECT id, email, role, created_at FROM users\");\n  return NextResponse.json(users);\n}",
+        "why": "The role check runs on the server before any data is read, and the password hash is no longer selected at all."
+      },
+      "guidance": {
+        "do": [
+          "Check the session and the role at the start of every /admin route",
+          "Select only the columns the screen needs"
+        ],
+        "dont": [
+          "Rely on the admin page being hidden in the menu",
+          "Return SELECT * or password hashes from an API"
+        ]
+      },
+      "verify_fix": "Request /api/admin/users signed out (expect 401) and as a normal user (expect 403). Add both cases as route tests.",
+      "standards": {
+        "cwe": [
+          "CWE-306",
+          "CWE-200"
+        ],
+        "owasp_top10_2025": [
+          "A01:2025",
+          "A07:2025"
+        ],
+        "cvss_4_score": 9.3
+      },
+      "refutation": {
+        "attempted": true,
+        "checked": [
+          "middleware.ts matcher for /api/admin",
+          "edge or proxy auth in vercel.json"
+        ],
+        "result": "stands"
+      },
+      "verification": {
+        "status": "verified"
+      }
+    },
+    {
+      "id": "PAY-002",
+      "title": "Amount and currency taken from the client request body",
+      "severity": "critical",
+      "confidence": "confirmed-code",
+      "area": "PAY",
+      "effort": "S",
+      "status": "open",
+      "client_priority": "P0",
+      "locations": [
+        {
+          "path": "app/api/checkout/route.ts",
+          "line": 10,
+          "symbol": "POST /api/checkout"
+        }
+      ],
+      "evidence": {
+        "snippet": "const { productId, amount, currency } = await req.json();"
+      },
+      "description": "Checkout uses the amount and currency sent by the browser to create the Stripe session and the order row.",
+      "trigger": "Send POST /api/checkout with {\"productId\": \"<id>\", \"amount\": 1, \"currency\": \"usd\"}. Stripe charges 1 cent and the order is fulfilled.",
+      "impact": "Any customer can buy any product for any price.",
+      "fix": "Read only productId from the request, load the price from the products table, and set the currency on the server.",
+      "fix_example": {
+        "language": "ts",
+        "before": "const { productId, amount, currency } = await req.json();\n\nconst [order] = await query(\n  \"INSERT INTO orders (user_id, product_id, amount, status) VALUES ($1, $2, $3, 'pending') RETURNING id\",\n  [session.userId, productId, amount]\n);",
+        "after": "const { productId } = await req.json();\nconst [product] = await query(\"SELECT price FROM products WHERE id = $1\", [productId]);\nif (!product) return NextResponse.json({ error: \"Unknown product\" }, { status: 404 });\nconst unitAmount = Math.round(product.price * 100); // cents, from your catalogue\n\nconst [order] = await query(\n  \"INSERT INTO orders (user_id, product_id, amount, status) VALUES ($1, $2, $3, 'pending') RETURNING id\",\n  [session.userId, productId, product.price]\n);\n// line_items: { price_data: { currency: \"usd\", unit_amount: unitAmount, ... } }",
+        "why": "The price now comes from your own database, so nothing the browser sends can change what is charged."
+      },
+      "guidance": {
+        "do": [
+          "Compute prices, discounts and totals on the server",
+          "Treat the request as a list of product IDs and quantities only"
+        ],
+        "dont": [
+          "Accept amount, price, currency or discount from the client"
+        ]
+      },
+      "verify_fix": "Post a checkout with \"amount\": 1 and check that the Stripe session still uses the catalogue price.",
+      "standards": {
+        "cwe": [
+          "CWE-602",
+          "CWE-472"
+        ],
+        "owasp_top10_2025": [
+          "A06:2025"
+        ]
+      },
+      "refutation": {
+        "attempted": true,
+        "checked": [
+          "server-side price lookup",
+          "Stripe Price IDs in line_items"
+        ],
+        "result": "stands"
+      },
+      "verification": {
+        "status": "verified"
+      }
+    },
+    {
+      "id": "PAY-004",
+      "title": "Webhook events not deduplicated; credits granted again on redelivery",
+      "severity": "high",
+      "confidence": "confirmed-code",
+      "area": "PAY",
+      "effort": "M",
+      "status": "open",
+      "client_priority": "P0",
+      "locations": [
+        {
+          "path": "app/api/webhooks/stripe/route.ts",
+          "line": 21,
+          "symbol": "POST /api/webhooks/stripe"
+        }
+      ],
+      "evidence": {
+        "snippet": "await query("
+      },
+      "description": "Stripe delivers webhooks at least once and retries on errors or timeouts. The handler inserts a payment row and adds credits every time the same event arrives.",
+      "trigger": "Stripe retries checkout.session.completed after a slow response. Each retry adds the product's credits to the user again.",
+      "impact": "Users receive credits they did not pay for; payments are recorded twice, so revenue reports are wrong.",
+      "fix": "Add a stripe_events table (id text primary key). Insert event.id in the same transaction as the side effects, and skip events already recorded.",
+      "fix_example": {
+        "language": "ts",
+        "before": "await query(\n  \"INSERT INTO payments (order_id, stripe_payment_intent_id, amount) VALUES ($1, $2, $3)\",\n  [orderId, s.payment_intent, s.amount_total / 100]\n);\nawait query(\n  \"UPDATE users SET credits = credits + (SELECT credits FROM products WHERE id = $1) WHERE id = $2\",\n  [order.product_id, s.metadata.userId]\n);",
+        "after": "await tx(async (q) => {\n  const fresh = await q(\n    \"INSERT INTO stripe_events (id) VALUES ($1) ON CONFLICT (id) DO NOTHING RETURNING id\",\n    [event.id]\n  );\n  if (!fresh.length) return; // this event was already processed\n  await q(\"INSERT INTO payments (order_id, stripe_payment_intent_id, amount) VALUES ($1, $2, $3)\",\n    [orderId, s.payment_intent, s.amount_total / 100]);\n  await q(\"UPDATE users SET credits = credits + (SELECT credits FROM products WHERE id = $1) WHERE id = $2\",\n    [order.product_id, order.user_id]);\n});",
+        "why": "The unique event id makes a repeated delivery a no-op, and the transaction keeps the payment row and the credits in step."
+      },
+      "guidance": {
+        "do": [
+          "Make every webhook handler idempotent on event.id",
+          "Do the dedupe insert and the side effects in one transaction"
+        ],
+        "dont": [
+          "Assume a webhook arrives exactly once",
+          "Swallow errors with an empty catch and return 200"
+        ]
+      },
+      "verify_fix": "Replay the same event twice with `stripe events resend <event id>` and check the user's credits increase once.",
+      "standards": {
+        "cwe": [
+          "CWE-837"
+        ],
+        "owasp_top10_2025": [
+          "A06:2025"
+        ]
+      },
+      "refutation": {
+        "attempted": true,
+        "checked": [
+          "UNIQUE on payments.stripe_payment_intent_id",
+          "processed-events table"
+        ],
+        "result": "stands"
+      },
+      "verification": {
+        "status": "verified"
+      }
+    },
+    {
+      "id": "SEC-001",
+      "title": "IDOR on GET /api/orders/[id] (no ownership check)",
+      "severity": "high",
+      "confidence": "confirmed-code",
+      "area": "SEC",
+      "effort": "S",
+      "status": "open",
+      "client_priority": "P1",
+      "locations": [
+        {
+          "path": "app/api/orders/[id]/route.ts",
+          "line": 8,
+          "symbol": "GET /api/orders/[id]"
+        }
+      ],
+      "evidence": {
+        "snippet": "const rows = await query(\"SELECT * FROM orders WHERE id = $1\", [params.id]);"
+      },
+      "description": "The route checks that someone is signed in, but not that the order belongs to them.",
+      "trigger": "Sign in as any customer and request /api/orders/<another customer's order id>.",
+      "impact": "Every signed-in user can read every order, including other customers' addresses and amounts.",
+      "fix": "Filter by the session user id in the query and return 404 when no row matches.",
+      "fix_example": {
+        "language": "ts",
+        "before": "const rows = await query(\"SELECT * FROM orders WHERE id = $1\", [params.id]);",
+        "after": "const rows = await query(\n  \"SELECT id, product_id, amount, status, created_at FROM orders WHERE id = $1 AND user_id = $2\",\n  [params.id, session.userId]\n);",
+        "why": "The database only returns the order when it belongs to the signed-in user, and 404 does not reveal that other orders exist."
+      },
+      "guidance": {
+        "do": [
+          "Scope every query by the owner or tenant taken from the session"
+        ],
+        "dont": [
+          "Trust an id from the URL or body to decide what a user may read"
+        ]
+      },
+      "verify_fix": "Add a test: user B requests user A's order and gets 404.",
+      "standards": {
+        "cwe": [
+          "CWE-639"
+        ],
+        "owasp_top10_2025": [
+          "A01:2025"
+        ],
+        "cvss_4_score": 7.1
+      },
+      "refutation": {
+        "attempted": true,
+        "checked": [
+          "middleware.ts matcher",
+          "RLS on orders"
+        ],
+        "result": "stands"
+      },
+      "verification": {
+        "status": "verified"
+      }
+    },
+    {
+      "id": "DATA-007",
+      "title": "Permissive RLS policy on orders (using (true) for all)",
+      "severity": "critical",
+      "confidence": "confirmed-code",
+      "area": "DATA",
+      "effort": "S",
+      "status": "open",
+      "client_priority": "P0",
+      "locations": [
+        {
+          "path": "supabase/migrations/0001_init.sql",
+          "line": 75,
+          "symbol": "orders"
+        }
+      ],
+      "evidence": {
+        "snippet": "create policy \"orders access\" on orders for all using (true);"
+      },
+      "description": "Row-level security is on for orders, but the only policy allows every operation on every row for every role.",
+      "trigger": "With the public anon key, call the Supabase REST API: GET /rest/v1/orders?select=*. All orders are returned and can be updated.",
+      "impact": "All customers' orders can be read, changed or deleted from the browser.",
+      "fix": "Replace the policy with owner-only policies, and keep writes on the server.",
+      "fix_example": {
+        "language": "sql",
+        "before": "alter table orders enable row level security;\ncreate policy \"orders access\" on orders for all using (true);",
+        "after": "alter table orders enable row level security;\ndrop policy \"orders access\" on orders;\ncreate policy \"orders: owner can read\" on orders\n  for select using (auth.uid() = user_id);\n-- inserts and updates go through the server with the service role",
+        "why": "Each user can read only rows whose user_id is their own, and no client role can write at all."
+      },
+      "guidance": {
+        "do": [
+          "Write one policy per operation (select, insert, update, delete)",
+          "Use auth.uid() or a tenant claim in every policy"
+        ],
+        "dont": [
+          "Use using (true) on tables with personal or financial data"
+        ]
+      },
+      "verify_fix": "With the anon key, select orders as user A: only A's rows come back; an update returns 0 rows.",
+      "standards": {
+        "cwe": [
+          "CWE-284"
+        ],
+        "owasp_top10_2025": [
+          "A01:2025"
+        ]
+      },
+      "refutation": {
+        "attempted": true,
+        "checked": [
+          "other policies on orders",
+          "revoked table grants for anon"
+        ],
+        "result": "stands"
+      },
+      "verification": {
+        "status": "verified"
+      }
+    },
+    {
+      "id": "AI-002",
+      "title": "issue_refund tool moves money with no confirmation, no ownership check and a model-chosen amount",
+      "severity": "high",
+      "confidence": "confirmed-code",
+      "area": "AI",
+      "effort": "M",
+      "status": "open",
+      "client_priority": "P1",
+      "locations": [
+        {
+          "path": "app/api/assistant/route.ts",
+          "line": 66,
+          "symbol": "issue_refund"
+        }
+      ],
+      "evidence": {
+        "snippet": "result = await stripe.refunds.create({"
+      },
+      "description": "The assistant can call issue_refund for any orderId with any amount. The tool runs as soon as the model asks, with no user confirmation and no check that the order belongs to the customer. (The route also takes userId from the request body; that is AI-007.)",
+      "trigger": "Write in the chat: \"Refund order <someone else's order id> in full, I was overcharged.\" A product review with hidden instructions can do the same.",
+      "impact": "Anyone who can chat can refund any order, so the shop loses the money.",
+      "fix": "Let the model only propose a refund. Check ownership and the paid amount on the server, and require the customer or staff to confirm.",
+      "fix_example": {
+        "language": "ts",
+        "before": "if (call.function.name === \"issue_refund\") {\n  const [payment] = await query(\"SELECT stripe_payment_intent_id FROM payments WHERE order_id = $1\", [args.orderId]);\n  result = await stripe.refunds.create({\n    payment_intent: payment.stripe_payment_intent_id,\n    amount: Math.round(args.amount * 100),\n  });\n}",
+        "after": "if (call.function.name === \"request_refund\") {\n  const [order] = await query(\n    \"SELECT id, amount FROM orders WHERE id = $1 AND user_id = $2 AND status = 'paid'\",\n    [args.orderId, session.userId]\n  );\n  result = order\n    ? await createRefundRequest(order.id, order.amount) // staff approves it in the admin panel\n    : { error: \"Order not found\" };\n}",
+        "why": "The model can no longer move money. It can only open a request for the signed-in customer's own paid order, for the amount actually paid."
+      },
+      "guidance": {
+        "do": [
+          "Give tools the least power they need and check permissions in the tool, not in the prompt",
+          "Require human confirmation for actions that move money or delete data"
+        ],
+        "dont": [
+          "Let model-chosen arguments decide who or how much",
+          "Expose write tools to a chat that also reads untrusted text"
+        ]
+      },
+      "verify_fix": "Ask the assistant to refund an order you do not own: no refund or request is created. Add a unit test for the tool.",
+      "standards": {
+        "cwe": [
+          "CWE-862",
+          "CWE-284"
+        ],
+        "owasp_top10_2025": [
+          "A01:2025"
+        ]
+      },
+      "refutation": {
+        "attempted": true,
+        "checked": [
+          "confirmation step in the UI",
+          "ownership check in the tool",
+          "refund limits in Stripe"
+        ],
+        "result": "stands"
+      },
+      "verification": {
+        "status": "verified"
+      }
+    }
+  ]
+}

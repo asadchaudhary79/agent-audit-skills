@@ -1,7 +1,7 @@
 export const REPO = 'asadchaudhary79/agent-audit-skills';
 export const GITHUB = `https://github.com/${REPO}`;
 export const RAW = `https://raw.githubusercontent.com/${REPO}/main`;
-export const VERSION = '1.4.0';
+export const VERSION = '1.5.0';
 
 export type Skill = {
   name: string;
@@ -328,7 +328,8 @@ export const reportTree = [
   ['25-proposal.md', 'phases, hours, sign-off'],
   ['findings.json', 'canonical, schema-validated'],
   ['findings.csv', 'Jira · Linear · Sheets'],
-  ['findings.sarif', 'GitHub Security tab'],
+  ['findings.sarif', 'GitHub Security tab, with the fix'],
+  ['findings.html', 'developer report: current vs fixed code'],
 ];
 
 export const faq = [

@@ -5,6 +5,7 @@ import '../styles/global.css';
 import Icon from '../components/Icon.astro';
 import { GITHUB, VERSION, reportTree } from '../data';
 import key from '../../../fixtures/expected/vulnerable-shop.json';
+import detailDoc from '../sample-findings.json';
 
 type Bug = { id: string; title: string; area: string; severity_min: string; skills: string[]; files: string[] };
 const bugs = key.bugs as Bug[];
@@ -88,6 +89,11 @@ const areas = Object.keys(AREA).map((a) => {
   return { a, ...AREA[a], list, status, by: SEV.map((s) => list.filter((f) => f.sev === s).length) };
 }).filter((x) => x.list.length);
 const maxArea = Math.max(...areas.map((x) => x.list.length));
+
+// Detailed findings (findings.json format, verified against the fixture) for the developer view
+type Detail = (typeof detailDoc.findings)[number] & { fix_example: { language: string; before: string; after: string; why: string }; guidance: { do: string[]; dont: string[] } };
+const details = (detailDoc.findings as Detail[]).slice().sort((a, b) => SEV.indexOf(a.severity as any) - SEV.indexOf(b.severity as any));
+const detailIds = new Set(details.map((d) => d.id));
 
 const strengths = (key.decoys as { title: string }[]).map((d) => d.title);
 const date = '2026-12-21';
@@ -263,7 +269,7 @@ const description = 'See a full sample report from Agent Audit Skills: the clien
                 <tr data-sev={f.sev}>
                   <td class="nowrap"><code>{f.ref}</code></td>
                   <td><span class={`sev ${f.sev}`}>{sevLabel[f.sev]}</span></td>
-                  <td>{f.title}</td>
+                  <td>{f.title}{detailIds.has(f.ref) && <a class="fx-jump" href={`#f-${f.ref}`}>How to fix ↓</a>}</td>
                   <td><code class="path">{f.where}</code></td>
                   <td class="by nowrap">{f.skills[0]}{f.skills.length > 1 ? ` +${f.skills.length - 1}` : ''}</td>
                 </tr>
@@ -272,16 +278,43 @@ const description = 'See a full sample report from Agent Audit Skills: the clien
           </table>
         </div>
 
-        <h2>Example finding (internal format)</h2>
-        <div class="finding-md">
-<pre><code><b>### SEC-006 · 🔴 Critical · Admin users API has no authentication</b>
-- <b>Where:</b> app/api/admin/users/route.ts:6 (GET /api/admin/users)
-- <b>What:</b> The handler returns every user, including password hashes,
-  without reading the session.
-- <b>Impact:</b> Anyone on the internet can list all accounts.
-- <b>Evidence:</b> no auth call before the select; verified by verify_findings.py
-- <b>Fix:</b> require an admin session; select only safe columns; add a test.
-- <b>Effort:</b> S · <b>Confidence:</b> Confirmed in code · <b>Status:</b> Open</code></pre>
+        <h2 id="fix-guide">How to fix: detailed findings</h2>
+        <p class="lead">Each finding tells the developer what is wrong, how it is reached, and shows <b>the current code next to the fixed code</b>, with rules to follow next time and a way to prove the fix. These six are real findings on the test app, each checked against the code by <code>verify_findings.py</code>.</p>
+        <a class="dev-link" href="/samples/findings.html" target="_blank" rel="noopener"><Icon name="file" size={16} /><span><b>Open findings.html</b><small>The developer report every run writes: filters, search, current vs fixed code. Works offline.</small></span><Icon name="arrow" size={14} /></a>
+        <div class="fx-list">
+          {details.map((d) => (
+            <details class={`fx ${d.severity}`} id={`f-${d.id}`} open={d.id === details[0].id}>
+              <summary>
+                <code class="fx-id">{d.id}</code>
+                <span class="fx-t">{d.title}</span>
+                <span class={`sev ${d.severity}`}>{sevLabel[d.severity]}</span>
+                <code class="fx-loc">{d.locations[0].path}:{d.locations[0].line}</code>
+              </summary>
+              <div class="fx-body">
+                <div class="fx-meta">
+                  <span>Confirmed in code</span><span>Effort {d.effort}</span><span>✓ Verified</span>
+                  {d.standards.cwe.map((c) => <span>{c}</span>)}
+                  {d.standards.owasp_top10_2025.map((c) => <span>{c}</span>)}
+                </div>
+                <div class="fx-3">
+                  <div><h4>What is wrong</h4><p>{d.description}</p></div>
+                  <div><h4>How it is triggered</h4><p>{d.trigger}</p></div>
+                  <div><h4>Impact</h4><p>{d.impact}</p></div>
+                </div>
+                <div class="fx-code">
+                  <div class="bad"><div class="fx-ch">❌ Current code <code>{d.locations[0].path}:{d.locations[0].line}</code></div><pre><code>{d.fix_example.before}</code></pre></div>
+                  <div class="good"><div class="fx-ch">✅ Fixed code</div><pre><code>{d.fix_example.after}</code></pre></div>
+                </div>
+                <p class="fx-why"><b>Why this fix works.</b> {d.fix_example.why}</p>
+                <div class="fx-rules">
+                  <div class="do"><h4>✅ Do</h4><ul>{d.guidance.do.map((x) => <li>{x}</li>)}</ul></div>
+                  <div class="dont"><h4>❌ Don’t</h4><ul>{d.guidance.dont.map((x) => <li>{x}</li>)}</ul></div>
+                </div>
+                <div class="fx-verify"><h4>How to verify the fix</h4><p>{d.verify_fix}</p></div>
+                <p class="fx-checked"><b>Checked before reporting:</b> {d.refutation.checked.join(', ')} → <i>{d.refutation.result}</i></p>
+              </div>
+            </details>
+          ))}
         </div>
       </article>
 
@@ -334,6 +367,13 @@ const description = 'See a full sample report from Agent Audit Skills: the clien
         });
       });
 
+      document.querySelectorAll<HTMLAnchorElement>('.fx-jump').forEach((a) => a.addEventListener('click', () => {
+        const d = document.querySelector<HTMLDetailsElement>(a.getAttribute('href')!);
+        if (d) d.open = true;
+      }));
+      // print every detailed finding expanded
+      addEventListener('beforeprint', () => document.querySelectorAll<HTMLDetailsElement>('.fx').forEach((d) => { d.dataset.wasOpen = String(d.open); d.open = true; }));
+      addEventListener('afterprint', () => document.querySelectorAll<HTMLDetailsElement>('.fx').forEach((d) => { d.open = d.dataset.wasOpen === 'true'; }));
       document.getElementById('print')!.addEventListener('click', () => window.print());
     </script>
 
@@ -413,9 +453,45 @@ const description = 'See a full sample report from Agent Audit Skills: the clien
       .sev.critical { background: var(--red-tint); color: var(--red); } .sev.high { background: #fdeadf; color: #c2501a; } .sev.medium { background: var(--amber-tint); color: var(--amber); } .sev.low { background: var(--green-tint); color: var(--green); } .sev.info { background: var(--bg-2); color: var(--ink-3); }
       .path { white-space: nowrap; }
       .by { font-size: 12.5px; color: var(--ink-3) !important; }
-      .finding-md pre { background: var(--dark); color: #d6d6e0; padding: 20px 22px; overflow-x: auto; font-size: 13px; line-height: 1.7; margin: 0; }
-      .finding-md code { background: none; padding: 0; }
-      .finding-md b { color: #fff; }
+      .lead { margin-bottom: 14px; }
+      .dev-link { display: flex; align-items: center; gap: 14px; padding: 14px 18px; margin: 0 0 18px; border: 1px solid #d9dcff; background: #eef0ff; color: var(--ink); transition: border-color .15s; }
+      .dev-link:hover { border-color: var(--blue); }
+      .dev-link > :global(.icon) { color: var(--blue); flex: none; }
+      .dev-link span { flex: 1; display: grid; }
+      .dev-link small { color: var(--ink-2); font-size: 13.5px; }
+      .fx-jump { display: inline-block; margin-left: 8px; font-size: 12.5px; color: var(--blue); white-space: nowrap; }
+      .fx-list { display: grid; gap: 12px; }
+      .fx { border: 1px solid var(--line); border-left: 4px solid var(--ink-3); background: #fff; scroll-margin-top: 80px; }
+      .fx.critical, .fx.high { border-left-color: var(--red); }
+      .fx summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: auto 1fr auto; gap: 4px 12px; align-items: baseline; padding: 14px 18px; }
+      .fx summary::-webkit-details-marker { display: none; }
+      .fx summary:hover .fx-t { color: var(--blue); }
+      .paper .fx-id { background: none; padding: 0; color: var(--ink-3); font-size: 12.5px; }
+      .fx-t { font-weight: 600; }
+      .paper .fx-loc { grid-column: 2 / -1; background: none; padding: 0; color: var(--blue); font-size: 12px; word-break: break-all; }
+      .fx-body { border-top: 1px solid var(--line); padding: 16px 18px 18px; display: grid; gap: 14px; }
+      .fx-meta { display: flex; flex-wrap: wrap; gap: 6px; }
+      .fx-meta span { font-size: 12px; border: 1px solid var(--line); background: var(--bg-2); padding: 2px 8px; color: var(--ink-2); }
+      .fx h4 { margin: 0 0 4px; font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
+      .fx p { margin: 0; font-size: 14.5px; }
+      .fx-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+      .fx-code { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+      .fx-code > div { min-width: 0; border: 1px solid var(--line); display: flex; flex-direction: column; }
+      .fx-ch { font-size: 12.5px; font-weight: 600; padding: 7px 12px; border-bottom: 1px solid var(--line); }
+      .paper .fx-ch code { background: none; padding: 0; font-weight: 400; font-size: 11.5px; margin-left: 4px; }
+      .fx-code .bad .fx-ch { background: var(--red-tint); color: var(--red); }
+      .fx-code .good .fx-ch { background: var(--green-tint); color: var(--green); }
+      .fx-code pre { flex: 1; margin: 0; padding: 12px; background: #fcfcfd; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12.5px; line-height: 1.6; }
+      .paper .fx-code pre code { background: none; padding: 0; font-size: inherit; }
+      .fx-why { color: var(--ink) !important; }
+      .fx-rules { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+      .fx-rules > div { border: 1px solid var(--line); padding: 10px 14px; }
+      .fx-rules ul { margin: 0; padding-left: 18px; font-size: 14px; color: var(--ink-2); }
+      .fx-rules .do h4 { color: var(--green); }
+      .fx-rules .dont h4 { color: var(--red); }
+      .fx-verify { background: #eef0ff; border: 1px solid #d9dcff; padding: 10px 14px; }
+      .fx-verify h4 { color: var(--blue); }
+      .fx-checked { font-size: 13px !important; color: var(--ink-3) !important; }
       .tree { list-style: none; padding: 0; margin: 22px 0; border: 1px solid var(--line); }
       .tree li { display: flex; justify-content: space-between; gap: 16px; padding: 11px 16px; border-bottom: 1px solid var(--line); font-size: 14px; }
       .tree li:last-child { border-bottom: 0; }
@@ -438,11 +514,16 @@ const description = 'See a full sample report from Agent Audit Skills: the clien
         .checklist { grid-template-columns: 1fr; }
         .tree li { flex-direction: column; gap: 2px; }
         .tree-d { text-align: left; }
+        .fx summary { grid-template-columns: 1fr; }
+        .paper .fx-loc { grid-column: 1; }
+        .fx summary .sev { justify-self: start; }
+        .fx-3, .fx-code, .fx-rules { grid-template-columns: 1fr; }
       }
       @media print {
         @page { size: A4; margin: 14mm; }
         .sr-page { background: #fff; }
-        .sr-bar, .sr-note, .sr-cta, .filters { display: none !important; }
+        .sr-bar, .sr-note, .sr-cta, .filters, .dev-link, .fx-jump { display: none !important; }
+        .fx { break-inside: avoid; }
         .sr-main { padding: 0; max-width: none; }
         .paper { border: 0; box-shadow: none; padding: 0; }
         .paper h2 { break-after: avoid; }
