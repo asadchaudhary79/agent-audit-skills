@@ -46,7 +46,7 @@ SECURITY_SEVERITY = {"critical": "9.5", "high": "8.0", "medium": "5.5", "low": "
 ID_RE = re.compile(r"^(SEC|PAY|DATA|ARCH|QUAL|PERF|TEST|OPS|DEP|DOC|CMP|CHG|API|THR|TEN|AGT|A11Y|AI)-\d{3,}$")
 CSV_HEADER = ["id", "title", "severity", "confidence", "area", "effort", "location", "status", "client_priority"]
 TOOL_URI = "https://github.com/asadchaudhary79/agent-audit-skills"
-TOOL_VERSION = "1.5.1"
+TOOL_VERSION = "1.5.2"
 SEV_ICON = {"critical": "🔴", "high": "🔴", "medium": "🟠", "low": "🟢", "info": "ℹ️"}
 
 

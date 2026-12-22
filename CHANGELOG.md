@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.5.2 — 2026-12-22
+
+Express session, CSRF and header rules, also found missing on OWASP NodeGoat.
+
+- **Semgrep: four new rules** (39 in total). On NodeGoat the scanner step now flags 16 candidates
+  instead of 11. None of them hit `fixtures/clean-shop`.
+  - `express-session-cookie-insecure`: `express-session` or `cookie-session` without
+    `cookie.secure`, or with `secure: false` / `httpOnly: false` (CWE-614, CWE-1004).
+  - `express-session-no-csrf`: an Express app with cookie sessions, no CSRF middleware (`csurf`,
+    `csrf-csrf`, `csrf-sync`, `lusca`) and no `sameSite` on the cookie (CWE-352).
+  - `express-no-security-headers`: `express()` in a file that never loads `helmet` (CWE-693).
+  - `session-fixation-no-regenerate`: the user id stored in the session outside
+    `req.session.regenerate()` (CWE-384).
+- **`plaintext-password`** also catches a user object built with the `password` shorthand and then
+  passed to `insert`, `insertOne`, `save` or `create`.
+
 ## 1.5.1 — 2026-12-22
 
 Gaps found by running the skills on OWASP NodeGoat, a real Express/MongoDB app.
