@@ -351,7 +351,7 @@ export const faq = [
   },
   {
     q: 'How do you stop invented findings?',
-    a: 'A false-positive gate for every Medium+ finding, then verify_findings.py checks each file, line and quoted snippet against the real code. CI runs the whole pipeline on three fixture apps on every change.',
+    a: 'A false-positive gate for every Medium+ finding, then verify_findings.py checks each file, line and quoted snippet against the real code. CI runs the whole pipeline on four test apps on every change.',
   },
   {
     q: 'Can I contribute?',
