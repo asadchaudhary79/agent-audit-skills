@@ -327,3 +327,114 @@ rules:
       - metavariable-regex:
           metavariable: $FN
           regex: (^|\.)(query|execute|exec|execSync|eval|raw|\$queryRawUnsafe|\$executeRawUnsafe|unsafe)$
+
+  # ---------- Gaps found by the NodeGoat test (v1.5.1) ----------
+  - id: aas.eval-request-input
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: >-
+      Request data reaches eval / new Function / vm (server-side JavaScript injection). Anyone can run
+      code on the server. Parse the value with Number()/JSON.parse and validate it instead.
+    metadata: {area: SEC, cwe: ["CWE-95"], owasp: ["A05:2025"]}
+    mode: taint
+    pattern-sources:
+      - patterns:
+          - pattern-either:
+              - pattern: $REQ.body
+              - pattern: $REQ.query
+              - pattern: $REQ.params
+              - pattern: $REQ.cookies
+              - pattern: $REQ.headers
+          - metavariable-regex: {metavariable: $REQ, regex: ^(req|request)$}
+    pattern-sinks:
+      - pattern: eval(...)
+      - pattern: new Function(...)
+      - pattern: Function(...)
+      - pattern: vm.runInThisContext(...)
+      - pattern: vm.runInNewContext(...)
+      - pattern: vm.runInContext(...)
+      - pattern: setTimeout("...", ...)
+      - patterns:
+          - pattern-either:
+              - pattern: setTimeout($CODE, ...)
+              - pattern: setInterval($CODE, ...)
+          - focus-metavariable: $CODE
+          - pattern-not: (...) => {...}
+          - pattern-not: function (...) {...}
+
+  - id: aas.ssrf-user-controlled-url
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: >-
+      The server fetches a URL built from request input (SSRF). An attacker can make it call internal
+      services or cloud metadata (169.254.169.254). Pick the host from an allow-list; never take it from the user.
+    metadata: {area: SEC, cwe: ["CWE-918"], owasp: ["A01:2025"]}
+    mode: taint
+    pattern-sources:
+      - patterns:
+          - pattern-either:
+              - pattern: $REQ.body
+              - pattern: $REQ.query
+              - pattern: $REQ.params
+          - metavariable-regex: {metavariable: $REQ, regex: ^(req|request)$}
+      - pattern: $URL.searchParams.get(...)
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern: fetch($U, ...)
+              - pattern: $LIB.$M($U, ...)
+              - pattern: $LIB($U, ...)
+              - pattern: "$LIB({..., url: $U, ...})"
+          - metavariable-regex: {metavariable: $LIB, regex: ^(needle|axios|got|request|superagent|http|https|undici|ky)$}
+          - focus-metavariable: $U
+
+  - id: aas.template-autoescape-disabled
+    languages: [generic]
+    severity: ERROR
+    message: >-
+      HTML auto-escaping is turned off for the template engine, so every {{ value }} renders raw HTML (stored
+      and reflected XSS). Keep auto-escaping on and mark only trusted, sanitized HTML as safe.
+    metadata: {area: SEC, cwe: ["CWE-79", "CWE-116"], owasp: ["A05:2025"]}
+    paths:
+      include: ["*.js", "*.mjs", "*.cjs", "*.ts", "*.py", "*.rb", "*.php"]
+    pattern-regex: (?i)\b(autoescape["']?\s*[:=]\s*false|noEscape["']?\s*:\s*true)\b
+
+  - id: aas.redos-nested-quantifier
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: >-
+      Regular expression with a nested quantifier such as ([0-9]+)+ or (a*)*. A crafted input makes it
+      backtrack for seconds or minutes and blocks the event loop (ReDoS). Remove the outer quantifier or
+      use a linear-time check.
+    metadata: {area: SEC, cwe: ["CWE-1333"], owasp: ["A06:2025"]}
+    pattern-regex: \((?:\?:)?(?:\[[^\]\s]+\]|\\[dwsDWS.]|\.|[A-Za-z0-9])[+*]\)[+*{]
+
+  - id: aas.plaintext-password
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: >-
+      Password stored, looked up or compared as plain text. A database leak exposes every password. Store
+      bcrypt/argon2 hashes and check them with bcrypt.compare / argon2.verify.
+    metadata: {area: SEC, cwe: ["CWE-256", "CWE-916"], owasp: ["A04:2025", "A07:2025"]}
+    pattern-either:
+      - patterns:
+          - pattern-either:
+              - pattern: "$M.$OP({..., password: $REQ.body.$P, ...}, ...)"
+              - pattern: "$M.$OP({..., password: $REQ.body.$P, ...})"
+          - metavariable-regex: {metavariable: $OP, regex: ^(findOne|find|where|findFirst|create|insert|insertOne|insertMany|save|updateOne|update)$}
+      - patterns:
+          - pattern-either:
+              - pattern: |
+                  const $F = ($A, $B) => { return $A === $B; }
+              - pattern: |
+                  const $F = ($A, $B) => $A === $B
+              - pattern: |
+                  function $F($A, $B) { return $A === $B; }
+          - metavariable-regex: {metavariable: $F, regex: (?i).*pass(word|wd)?.*}
+      - patterns:
+          - pattern-either:
+              - pattern: $U.password === $X
+              - pattern: $X === $U.password
+              - pattern: $U.password == $X
+              - pattern: $X == $U.password
+          - metavariable-regex: {metavariable: $X, regex: (?i)^(?!.*confirm).*$}

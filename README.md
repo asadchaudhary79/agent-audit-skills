@@ -270,7 +270,7 @@ recon.py ──► prescan.py ──► agent review ──► false-positive ga
 | Step | What it does |
 |---|---|
 | `recon.py` | Maps the repo once (stacks, entry points, env key names, payment files, churn) and caches `recon.json`, so later skills do not re-scan. Detects Next.js, Supabase, Stripe, Prisma, Django, Expo, Express, MongoDB and more to load the right **stack packs**. |
-| `prescan.py` | Runs installed scanners first: Semgrep with **30 local rules** (offline), gitleaks (values redacted), hadolint, zizmor, squawk. CVE scanners only with `--allow-network`. Results are *candidates* the agent must confirm or reject. |
+| `prescan.py` | Runs installed scanners first: Semgrep with **35 local rules** (offline), gitleaks (values redacted), hadolint, zizmor, squawk. CVE scanners only with `--allow-network`. Results are *candidates* the agent must confirm or reject. |
 | Agent review | Spends its time where tools are blind: authorization and ownership, idempotency and races, business logic, the data model. |
 | False-positive gate | Every Medium+ finding lists the controls that would make it false and checks them in the code (`stands` / `downgraded` / `refuted`). Severity follows a rubric with CVSS 4.0 and OWASP Top 10:2025 mapping. |
 | `verify_findings.py` | Opens every reported `file:line` and checks the quoted code really is there; flags evidence that looks like a secret. Stops hallucinated findings. |
@@ -293,7 +293,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with: { fetch-depth: 0, persist-credentials: false }
-      - uses: asadchaudhary79/agent-audit-skills@v1.5.0
+      - uses: asadchaudhary79/agent-audit-skills@v1.5.1
         with:
           anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
           skill: change-review   # or security-audit, ai-agent-security-audit, ...

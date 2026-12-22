@@ -4,7 +4,7 @@ description: Read-only API security audit against the OWASP API Security Top 10 
 license: MIT
 metadata:
   author: Muhammad Asad Mushtaq
-  version: "1.5.0"
+  version: "1.5.1"
   repository: https://github.com/asadchaudhary79/agent-audit-skills
 ---
 

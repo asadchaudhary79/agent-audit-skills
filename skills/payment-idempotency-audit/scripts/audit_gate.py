@@ -28,10 +28,11 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from findings_convert import fence, fingerprint, fix_parts, validate  # noqa: E402
+from findings_convert import SEV_ICON, fence, fingerprint, fix_parts, validate  # noqa: E402
 
 SEVERITIES = ["info", "low", "medium", "high", "critical"]
-ICON = {"critical": "🔴 Critical", "high": "🟠 High", "medium": "🟡 Medium", "low": "🔵 Low", "info": "⚪ Info"}
+# Same icons as findings-format.md, findings.md and findings.html.
+ICON = {s: f"{SEV_ICON[s]} {s.capitalize()}" for s in SEV_ICON}
 OPEN = {"open", "needs-verification"}
 
 

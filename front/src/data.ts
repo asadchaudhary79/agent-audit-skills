@@ -1,7 +1,7 @@
 export const REPO = 'asadchaudhary79/agent-audit-skills';
 export const GITHUB = `https://github.com/${REPO}`;
 export const RAW = `https://raw.githubusercontent.com/${REPO}/main`;
-export const VERSION = '1.5.0';
+export const VERSION = '1.5.1';
 
 export type Skill = {
   name: string;

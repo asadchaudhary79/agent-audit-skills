@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.5.1 — 2026-12-22
+
+Gaps found by running the skills on OWASP NodeGoat, a real Express/MongoDB app.
+
+- **Semgrep: five new rules** (35 in total). On NodeGoat the scanner step now flags 11 candidates
+  instead of 4. None of them hit `fixtures/clean-shop`.
+  - `eval-request-input`: request data reaching `eval`, `new Function`, `vm.*` or a string
+    `setTimeout` (server-side JavaScript injection, CWE-95).
+  - `ssrf-user-controlled-url`: request data used as the URL for `fetch`, `needle`, `axios`, `got`,
+    `request`, `http(s)` and similar (CWE-918).
+  - `template-autoescape-disabled`: `autoescape: false` or `noEscape: true` in template setup (XSS).
+  - `redos-nested-quantifier`: regexes such as `([0-9]+)+` that can backtrack for minutes (CWE-1333).
+  - `plaintext-password`: passwords looked up, stored or compared as plain text (CWE-256/916). It
+    also catches the planted plain-text login in `fixtures/express-mongo-api` (EX-SEC-02).
+- **Severity icons are the same everywhere.** The CI summary from `audit_gate.py` now uses the icons
+  from the finding format and `findings.html` (🔴 critical, 🔴 high, 🟠 medium, 🟢 low, ℹ️ info)
+  instead of its own set.
+
 ## 1.5.0 — 2026-12-22
 
 Reports that tell a developer exactly how to fix each finding.
