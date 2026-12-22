@@ -11,6 +11,7 @@ editPath: src/pages/docs/quality.md
 |---|---|---|
 | `vulnerable-shop` | Next.js, Postgres/Supabase, Stripe | Recall on **61 planted bugs** (security, payments, database, DevOps, agent config, AI features, accessibility, performance), plus 4 decoys that must not be flagged |
 | `express-mongo-api` | Express 5, MongoDB | Recall on **21 planted bugs** on a second stack, plus 2 decoys |
+| `python-api` | FastAPI, SQLAlchemy, Django admin | Recall on **31 planted bugs** in Python, plus 3 decoys |
 | `clean-shop` | The fixed twin of vulnerable-shop, latest versions | Precision: **no Medium or higher findings** expected |
 
 Ground truth lives in `fixtures/expected/`. Every key in the fixtures is fake.
@@ -23,7 +24,10 @@ Semgrep rules and gitleaks alone, with no agent reasoning, as run by `scripts/te
 |---|---|---|
 | vulnerable-shop | 18 of 61 | 0 |
 | express-mongo-api | 12 of 21 | 0 |
+| python-api | 26 of 31 | 0 |
 | clean-shop | — | 0 |
+
+The python-api rules were written together with that fixture, so its tools-only number is high by design; on three real Python projects (full-stack-fastapi-template, djangoproject.com, NetBox) the new Python rules flagged 2 candidates in total (a `shell=True` command and a `@csrf_exempt` GraphQL view), both worth a look.
 
 The rest (IDOR, double spend, race conditions, schema design, compliance) needs the agent's review. A skill run with an agent must beat this baseline.
 

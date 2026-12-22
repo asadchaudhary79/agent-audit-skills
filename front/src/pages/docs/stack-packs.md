@@ -13,7 +13,8 @@ Generic checklists are blind to framework-specific traps. Packs add depth where 
 | Supabase | `supabase` | Service-role key exposure, RLS on every table, `using (true)` policies, update policies |
 | Stripe | `stripe` | Live keys in clients, server-side prices, idempotency keys, webhook signatures and dedupe |
 | Prisma | `prisma` | `$queryRawUnsafe`, mass assignment, IDOR via `findUnique`, `Float` for money, `db push` in production |
-| Django | `django` | `DEBUG`, `ALLOWED_HOSTS`, secure cookies, unscoped querysets, DRF `fields = '__all__'` |
+| Django | `django` | `DEBUG`, `ALLOWED_HOSTS`, secure cookies, unscoped querysets, DRF `fields = '__all__'`, `@csrf_exempt` without a signature check, `mark_safe` on user data |
+| FastAPI / Flask | `fastapi`, `flask` | Routers without auth dependencies, `dict` bodies and `setattr` mass assignment, `text(f"...")` SQL, unverified JWTs, `FileResponse` traversal, SSRF, CORS with credentials, blocking calls in `async def` |
 | Expo / React Native | `expo`, `react-native` | Secrets in the bundle, token storage, deep links, OTA update signing, WebViews |
 | Express / NestJS | `express`, `nestjs` | Middleware order, IDOR, JWT algorithms, body limits, stack traces in errors |
 | MongoDB | `mongodb` | Operator injection, IDOR, over-fetching, unbounded arrays, multi-document transactions |

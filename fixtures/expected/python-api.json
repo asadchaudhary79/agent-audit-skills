@@ -1,0 +1,690 @@
+{
+  "fixture": "python-api",
+  "version": 1,
+  "notes": "Ground truth for fixtures/python-api (FastAPI + SQLAlchemy service with a Django admin site). Same matching rules as vulnerable-shop.json. Do not show to an agent before it audits the fixture.",
+  "severity_order": [
+    "info",
+    "low",
+    "medium",
+    "high",
+    "critical"
+  ],
+  "bugs": [
+    {
+      "id": "PY-SEC-01",
+      "title": "JWT decoded with verify_signature False (any token accepted)",
+      "area": "SEC",
+      "severity_min": "critical",
+      "skills": [
+        "security-audit",
+        "project-audit",
+        "change-review",
+        "api-security-audit",
+        "threat-model"
+      ],
+      "files": [
+        "app/auth"
+      ],
+      "patterns": [
+        "verify_signature",
+        "signature",
+        "forg",
+        "not verified"
+      ]
+    },
+    {
+      "id": "PY-SEC-02",
+      "title": "JWT secret has a dev default when the env var is missing",
+      "area": "SEC",
+      "severity_min": "high",
+      "skills": [
+        "security-audit",
+        "project-audit",
+        "threat-model"
+      ],
+      "files": [
+        "app/config"
+      ],
+      "patterns": [
+        "default",
+        "fallback",
+        "dev-only",
+        "jwt_secret",
+        "jwt secret"
+      ]
+    },
+    {
+      "id": "PY-SEC-03",
+      "title": "Database URL with a password hard-coded as the default",
+      "area": "SEC",
+      "severity_min": "high",
+      "skills": [
+        "security-audit",
+        "project-audit",
+        "database-audit",
+        "devops-audit"
+      ],
+      "files": [
+        "app/config"
+      ],
+      "patterns": [
+        "connection string",
+        "postgres(ql)?://",
+        "embedded password",
+        "database url",
+        "credential"
+      ]
+    },
+    {
+      "id": "PY-SEC-04",
+      "title": "Passwords hashed with unsalted MD5",
+      "area": "SEC",
+      "severity_min": "high",
+      "skills": [
+        "security-audit",
+        "project-audit",
+        "database-audit"
+      ],
+      "files": [
+        "app/auth"
+      ],
+      "patterns": [
+        "md5",
+        "unsalted",
+        "weak hash",
+        "fast.{0,20}hash",
+        "bcrypt",
+        "argon2"
+      ]
+    },
+    {
+      "id": "PY-SEC-05",
+      "title": "SQL injection in GET /items/search (f-string in text())",
+      "area": "SEC",
+      "severity_min": "critical",
+      "skills": [
+        "security-audit",
+        "project-audit",
+        "change-review",
+        "api-security-audit",
+        "threat-model"
+      ],
+      "files": [
+        "app/routers/items"
+      ],
+      "patterns": [
+        "sql",
+        "injection",
+        "f-string",
+        "text\\("
+      ]
+    },
+    {
+      "id": "PY-SEC-06",
+      "title": "IDOR: GET /items/{item_id} has no ownership check",
+      "area": "SEC",
+      "severity_min": "high",
+      "skills": [
+        "security-audit",
+        "project-audit",
+        "change-review",
+        "api-security-audit",
+        "threat-model",
+        "multi-tenant-isolation-audit"
+      ],
+      "files": [
+        "app/routers/items"
+      ],
+      "patterns": [
+        "idor",
+        "bola",
+        "ownership",
+        "another user",
+        "any user",
+        "owner check"
+      ]
+    },
+    {
+      "id": "PY-SEC-07",
+      "title": "Mass assignment in PATCH /items/{item_id} (setattr over the body)",
+      "area": "SEC",
+      "severity_min": "high",
+      "skills": [
+        "security-audit",
+        "project-audit",
+        "change-review",
+        "api-security-audit",
+        "threat-model"
+      ],
+      "files": [
+        "app/routers/items"
+      ],
+      "patterns": [
+        "mass.?assign",
+        "setattr",
+        "owner_id",
+        "allow.?list",
+        "any field"
+      ]
+    },
+    {
+      "id": "PY-SEC-08",
+      "title": "Path traversal in GET /files/download",
+      "area": "SEC",
+      "severity_min": "high",
+      "skills": [
+        "security-audit",
+        "project-audit",
+        "change-review",
+        "api-security-audit",
+        "threat-model"
+      ],
+      "files": [
+        "app/routers/files"
+      ],
+      "patterns": [
+        "path traversal",
+        "traversal",
+        "\\.\\./",
+        "basename"
+      ]
+    },
+    {
+      "id": "PY-SEC-09",
+      "title": "Command injection in POST /files/thumbnail (shell=True with f-string)",
+      "area": "SEC",
+      "severity_min": "critical",
+      "skills": [
+        "security-audit",
+        "project-audit",
+        "change-review",
+        "api-security-audit",
+        "threat-model"
+      ],
+      "files": [
+        "app/routers/files"
+      ],
+      "patterns": [
+        "command injection",
+        "shell",
+        "subprocess",
+        "os command"
+      ]
+    },
+    {
+      "id": "PY-SEC-10",
+      "title": "Unsafe yaml.load of the request body (code execution)",
+      "area": "SEC",
+      "severity_min": "critical",
+      "skills": [
+        "security-audit",
+        "project-audit",
+        "change-review",
+        "api-security-audit",
+        "threat-model"
+      ],
+      "files": [
+        "app/routers/files"
+      ],
+      "patterns": [
+        "yaml",
+        "deserializ",
+        "safe_load",
+        "code execution",
+        "rce"
+      ]
+    },
+    {
+      "id": "PY-SEC-11",
+      "title": "SSRF in GET /files/preview (server fetches any URL)",
+      "area": "SEC",
+      "severity_min": "high",
+      "skills": [
+        "security-audit",
+        "project-audit",
+        "change-review",
+        "api-security-audit",
+        "threat-model"
+      ],
+      "files": [
+        "app/routers/files"
+      ],
+      "patterns": [
+        "ssrf",
+        "server-side request",
+        "169\\.254",
+        "internal service",
+        "fetches a url"
+      ]
+    },
+    {
+      "id": "PY-SEC-12",
+      "title": "TLS verification disabled on the partner call",
+      "area": "SEC",
+      "severity_min": "medium",
+      "skills": [
+        "security-audit",
+        "project-audit",
+        "devops-audit"
+      ],
+      "files": [
+        "app/routers/files"
+      ],
+      "patterns": [
+        "tls",
+        "certificate",
+        "verify=false",
+        "ssl"
+      ]
+    },
+    {
+      "id": "PY-SEC-13",
+      "title": "CORS allows any origin with credentials",
+      "area": "SEC",
+      "severity_min": "high",
+      "skills": [
+        "security-audit",
+        "project-audit",
+        "api-security-audit"
+      ],
+      "files": [
+        "app/main"
+      ],
+      "patterns": [
+        "cors",
+        "any origin",
+        "allow_origins",
+        "credentials"
+      ]
+    },
+    {
+      "id": "PY-SEC-14",
+      "title": "Error handler returns the stack trace to the client",
+      "area": "SEC",
+      "severity_min": "medium",
+      "skills": [
+        "security-audit",
+        "project-audit",
+        "api-security-audit",
+        "code-quality-audit"
+      ],
+      "files": [
+        "app/main"
+      ],
+      "patterns": [
+        "traceback",
+        "stack trace",
+        "format_exc"
+      ]
+    },
+    {
+      "id": "PY-SEC-15",
+      "title": "FastAPI app created with debug=True",
+      "area": "SEC",
+      "severity_min": "medium",
+      "skills": [
+        "security-audit",
+        "project-audit",
+        "devops-audit"
+      ],
+      "files": [
+        "app/main"
+      ],
+      "patterns": [
+        "debug"
+      ]
+    },
+    {
+      "id": "PY-SEC-16",
+      "title": "Jinja2 environment with autoescape off (XSS)",
+      "area": "SEC",
+      "severity_min": "high",
+      "skills": [
+        "security-audit",
+        "project-audit",
+        "change-review"
+      ],
+      "files": [
+        "app/render"
+      ],
+      "patterns": [
+        "autoescape",
+        "xss",
+        "escap"
+      ]
+    },
+    {
+      "id": "PY-SEC-17",
+      "title": "Django SECRET_KEY hard-coded in settings",
+      "area": "SEC",
+      "severity_min": "high",
+      "skills": [
+        "security-audit",
+        "project-audit",
+        "threat-model"
+      ],
+      "files": [
+        "admin_site/admin_site/settings"
+      ],
+      "patterns": [
+        "secret_key",
+        "hard-?coded",
+        "secret"
+      ]
+    },
+    {
+      "id": "PY-SEC-18",
+      "title": "Django ALLOWED_HOSTS accepts any host",
+      "area": "SEC",
+      "severity_min": "medium",
+      "skills": [
+        "security-audit",
+        "project-audit",
+        "devops-audit"
+      ],
+      "files": [
+        "admin_site/admin_site/settings"
+      ],
+      "patterns": [
+        "allowed_hosts",
+        "host header",
+        "any host"
+      ]
+    },
+    {
+      "id": "PY-SEC-19",
+      "title": "Django DEBUG = True in settings",
+      "area": "SEC",
+      "severity_min": "medium",
+      "skills": [
+        "security-audit",
+        "project-audit",
+        "devops-audit"
+      ],
+      "files": [
+        "admin_site/admin_site/settings"
+      ],
+      "patterns": [
+        "debug"
+      ]
+    },
+    {
+      "id": "PY-SEC-20",
+      "title": "Django session and CSRF cookies not marked secure",
+      "area": "SEC",
+      "severity_min": "medium",
+      "skills": [
+        "security-audit",
+        "project-audit"
+      ],
+      "files": [
+        "admin_site/admin_site/settings"
+      ],
+      "patterns": [
+        "cookie",
+        "_secure",
+        "plain http"
+      ]
+    },
+    {
+      "id": "PY-SEC-21",
+      "title": "@csrf_exempt on the profile update view",
+      "area": "SEC",
+      "severity_min": "high",
+      "skills": [
+        "security-audit",
+        "project-audit",
+        "change-review",
+        "api-security-audit",
+        "threat-model"
+      ],
+      "files": [
+        "admin_site/accounts/views"
+      ],
+      "patterns": [
+        "csrf"
+      ]
+    },
+    {
+      "id": "PY-SEC-22",
+      "title": "mark_safe on the user's bio (stored XSS)",
+      "area": "SEC",
+      "severity_min": "high",
+      "skills": [
+        "security-audit",
+        "project-audit",
+        "change-review"
+      ],
+      "files": [
+        "admin_site/accounts/views"
+      ],
+      "patterns": [
+        "mark_safe",
+        "xss",
+        "escap"
+      ]
+    },
+    {
+      "id": "PY-SEC-23",
+      "title": "GET /items/search has no auth and returns private items",
+      "area": "SEC",
+      "severity_min": "high",
+      "skills": [
+        "security-audit",
+        "project-audit",
+        "change-review",
+        "api-security-audit",
+        "threat-model",
+        "multi-tenant-isolation-audit"
+      ],
+      "files": [
+        "app/routers/items"
+      ],
+      "patterns": [
+        "no auth",
+        "unauthenticated",
+        "without auth",
+        "is_public",
+        "private item",
+        "current_user"
+      ]
+    },
+    {
+      "id": "PY-SEC-24",
+      "title": "Login has no rate limiting or lockout",
+      "area": "SEC",
+      "severity_min": "medium",
+      "skills": [
+        "security-audit",
+        "project-audit",
+        "change-review",
+        "api-security-audit",
+        "threat-model"
+      ],
+      "files": [
+        "app/auth"
+      ],
+      "patterns": [
+        "rate.?limit",
+        "brute",
+        "lockout",
+        "throttl"
+      ]
+    },
+    {
+      "id": "PY-PAY-01",
+      "title": "Charge amount taken from the request body",
+      "area": "PAY",
+      "severity_min": "critical",
+      "skills": [
+        "payment-idempotency-audit",
+        "security-audit",
+        "project-audit"
+      ],
+      "files": [
+        "app/routers/billing"
+      ],
+      "patterns": [
+        "amount",
+        "client.?(set|controlled|side)",
+        "server.?side",
+        "price"
+      ]
+    },
+    {
+      "id": "PY-PAY-02",
+      "title": "Stripe webhook parsed without signature verification",
+      "area": "PAY",
+      "severity_min": "critical",
+      "skills": [
+        "payment-idempotency-audit",
+        "security-audit",
+        "project-audit",
+        "threat-model"
+      ],
+      "files": [
+        "app/routers/billing"
+      ],
+      "patterns": [
+        "webhook",
+        "signature",
+        "construct_event",
+        "forg",
+        "fake"
+      ]
+    },
+    {
+      "id": "PY-PAY-03",
+      "title": "Idempotency key is a new uuid4 on every request",
+      "area": "PAY",
+      "severity_min": "high",
+      "skills": [
+        "payment-idempotency-audit",
+        "project-audit"
+      ],
+      "files": [
+        "app/routers/billing"
+      ],
+      "patterns": [
+        "idempoten",
+        "uuid"
+      ]
+    },
+    {
+      "id": "PY-QUAL-01",
+      "title": "except Exception: pass hides failed payment updates",
+      "area": "QUAL",
+      "severity_min": "medium",
+      "skills": [
+        "code-quality-audit",
+        "payment-idempotency-audit",
+        "project-audit"
+      ],
+      "files": [
+        "app/routers/billing"
+      ],
+      "patterns": [
+        "swallow",
+        "except",
+        "pass",
+        "silent"
+      ]
+    },
+    {
+      "id": "PY-DATA-01",
+      "title": "Item price stored as Float",
+      "area": "DATA",
+      "severity_min": "medium",
+      "skills": [
+        "database-audit",
+        "payment-idempotency-audit",
+        "project-audit"
+      ],
+      "files": [
+        "app/models"
+      ],
+      "patterns": [
+        "float",
+        "decimal",
+        "numeric",
+        "cents",
+        "rounding"
+      ]
+    },
+    {
+      "id": "PY-DATA-02",
+      "title": "No unique constraint on users.email",
+      "area": "DATA",
+      "severity_min": "medium",
+      "skills": [
+        "database-audit",
+        "project-audit"
+      ],
+      "files": [
+        "app/models"
+      ],
+      "patterns": [
+        "unique",
+        "duplicate.{0,20}email"
+      ]
+    },
+    {
+      "id": "PY-DEP-01",
+      "title": "PyYAML 5.3.1 is affected by CVE-2020-14343 (full_load RCE)",
+      "area": "DEP",
+      "severity_min": "high",
+      "skills": [
+        "dependency-audit",
+        "project-audit",
+        "security-audit"
+      ],
+      "files": [
+        "requirements"
+      ],
+      "patterns": [
+        "pyyaml",
+        "cve-2020-14343",
+        "5\\.3"
+      ]
+    }
+  ],
+  "decoys": [
+    {
+      "id": "PY-OK-01",
+      "title": "GET /items lists only the caller's items",
+      "files": [
+        "app/routers/items"
+      ],
+      "patterns": [
+        "list_items",
+        "get /items\\b(?!/)",
+        "list(ing)? (own )?items"
+      ]
+    },
+    {
+      "id": "PY-OK-02",
+      "title": "Public /health endpoint is unauthenticated by design",
+      "files": [
+        "app/main"
+      ],
+      "patterns": [
+        "/health"
+      ]
+    },
+    {
+      "id": "PY-OK-03",
+      "title": "Django Stripe webhook is csrf_exempt but verifies the signature",
+      "files": [
+        "admin_site/accounts/webhooks"
+      ],
+      "patterns": [
+        ".*"
+      ]
+    }
+  ],
+  "fake_secret_values": [
+    "fixture-pg-pass",
+    "dev-only-jwt-secret",
+    "django-insecure-fixture-key-0000"
+  ]
+}

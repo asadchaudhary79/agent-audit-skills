@@ -4,7 +4,7 @@
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/asadchaudhary79/agent-audit-skills/badge)](https://scorecard.dev/viewer/?uri=github.com/asadchaudhary79/agent-audit-skills)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Agent Skills](https://img.shields.io/badge/Agent%20Skills-21-8A2BE2)](https://agentskills.io)
-[![Semgrep rules](https://img.shields.io/badge/Semgrep%20rules-39-0F766E)](shared/semgrep/agent-audit.yml)
+[![Semgrep rules](https://img.shields.io/badge/Semgrep%20rules-58-0F766E)](shared/semgrep/agent-audit.yml)
 
 <p align="center">
   <a href="https://agent-audit-skills.vercel.app">
@@ -320,13 +320,14 @@ recon.py ──► prescan.py ──► agent review ──► false-positive ga
 
 | Step | What it does |
 |---|---|
-| `recon.py` | Maps the repo once (stacks, entry points, env key names, payment files, churn) and caches `recon.json`, so later skills do not re-scan. Detects Next.js, Supabase, Stripe, Prisma, Django, Expo, Express, MongoDB and more to load the right **stack packs**. |
-| `prescan.py` | Runs installed scanners first: Semgrep with **39 local rules** (offline), gitleaks (values redacted), hadolint, zizmor, squawk. CVE scanners only with `--allow-network`. Results are *candidates* the agent must confirm or reject. |
+| `recon.py` | Maps the repo once (stacks, entry points, env key names, payment files, churn) and caches `recon.json`, so later skills do not re-scan. Detects Next.js, Supabase, Stripe, Prisma, Django, FastAPI, Expo, Express, MongoDB and more to load the right **stack packs**. |
+| `prescan.py` | Runs installed scanners first: Semgrep with **58 local rules** (offline), gitleaks (values redacted), hadolint, zizmor, squawk. CVE scanners only with `--allow-network`. Results are *candidates* the agent must confirm or reject. |
 | Agent review | Spends its time where tools are blind: authorization and ownership, idempotency and races, business logic, the data model. |
 | False-positive gate | Every Medium+ finding lists the controls that would make it false and checks them in the code (`stands` / `downgraded` / `refuted`). Severity follows a rubric with CVSS 4.0 and OWASP Top 10:2025 mapping. |
 | `verify_findings.py` | Opens every reported `file:line` and checks the quoted code really is there; flags evidence that looks like a secret. Stops hallucinated findings. |
 | `findings_convert.py` | Validates `findings.json`, applies accepted risks from `.audit-ignore.yml`, writes `findings.csv`, **`findings.sarif`** for the GitHub Security tab (with the fix in each alert) and **`findings.html`**, an offline developer report with the current and fixed code side by side. `--merge` combines results from parallel sub-agents. |
 | `audit_diff.py` | Re-audits: only changed files are reviewed again, and `audit-diff.md` shows Fixed / Still open / New / Regressed. |
+| `issues_export.py` | Turns open findings into **GitHub issues**: one per finding with severity/area labels, a link to the line, the fix and before/after code. Preview by default; `--create` (through `gh`, only when you ask) skips findings that already have an issue. |
 | `audit_gate.py` | CI gate: fails only on **new** open findings at or above a severity. Known findings in `.audit-baseline.json` and accepted risks don't block. |
 
 ### Review every pull request with the GitHub Action
@@ -344,7 +345,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with: { fetch-depth: 0, persist-credentials: false }
-      - uses: asadchaudhary79/agent-audit-skills@v1.5.2
+      - uses: asadchaudhary79/agent-audit-skills@v1.6.0
         with:
           anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
           skill: change-review   # or security-audit, ai-agent-security-audit, ...
@@ -366,6 +367,7 @@ Skills are only useful if they find real problems, so this repository measures t
 |---|---|---|
 | [`vulnerable-shop`](fixtures/vulnerable-shop/) | Next.js + Postgres/Supabase + Stripe | Recall on **61 planted bugs** (incl. agent config, AI features, accessibility, performance), plus 4 decoys that must not be flagged |
 | [`express-mongo-api`](fixtures/express-mongo-api/) | Express 5 + MongoDB | Recall on **21 planted bugs** on a second stack, plus 2 decoys |
+| [`python-api`](fixtures/python-api/) | FastAPI + SQLAlchemy, Django admin | Recall on **31 planted bugs** in Python, plus 3 decoys (incl. a signed `@csrf_exempt` webhook) |
 | [`clean-shop`](fixtures/clean-shop/) | The fixed twin of vulnerable-shop | Precision: **no Medium+ findings** expected |
 
 Ground truth lives in [`fixtures/expected/`](fixtures/expected/). All keys in fixtures are fake.
@@ -376,7 +378,10 @@ Ground truth lives in [`fixtures/expected/`](fixtures/expected/). All keys in fi
 |---|---|---|
 | vulnerable-shop | 18 / 61 | 0 |
 | express-mongo-api | 12 / 21 | 0 |
+| python-api | 26 / 31 | 0 |
 | clean-shop | — | 0 |
+
+The python-api rules were written together with that fixture, so its tools-only number is high by design; on three real Python projects (full-stack-fastapi-template, djangoproject.com, NetBox) the new Python rules flagged 2 candidates in total (a `shell=True` command and a `@csrf_exempt` GraphQL view), both worth a look.
 
 A skill run with an agent must beat this baseline; the remaining bugs (IDOR, double spend, race
 conditions, schema design, compliance) need reasoning. Agent benchmarks per skill will be published
@@ -417,7 +422,7 @@ See [ROADMAP.md](ROADMAP.md) for what is next.
 │       └── scripts/        # recon.py, prescan.py, verify_findings.py, findings_convert.py, audit_diff.py, audit_gate.py
 ├── shared/                 # single source of truth: rules, rubric, checklists, packs, templates,
 │                           #   schemas, helper scripts, Semgrep rules
-├── fixtures/               # vulnerable-shop, express-mongo-api, clean-shop + ground truth
+├── fixtures/               # vulnerable-shop, express-mongo-api, python-api, clean-shop + ground truth
 ├── evals/                  # evals for every skill (positive + negative)
 ├── prompts/                # single-prompt version for chat tools
 ├── install.sh / install.ps1  # one-command installers

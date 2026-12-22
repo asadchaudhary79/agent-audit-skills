@@ -48,6 +48,24 @@ EXPRESS_HITS = {
     ("plaintext-password", "src/routes/auth.js"), ("express-session-cookie-insecure", "src/server.js"),
     ("express-session-no-csrf", "src/server.js"), ("express-no-security-headers", "src/server.js"),
 }
+PY_HITS = {
+    ("jwt-insecure-verify", "app/auth.py"), ("python-weak-password-hash", "app/auth.py"),
+    ("python-secret-default-fallback", "app/config.py"), ("connection-string-with-password", "app/config.py"),
+    ("fastapi-debug-true", "app/main.py"), ("fastapi-cors-wildcard-credentials", "app/main.py"),
+    ("python-traceback-in-response", "app/main.py"), ("python-float-money", "app/models.py"),
+    ("template-autoescape-disabled", "app/render.py"), ("python-sql-fstring", "app/routers/items.py"),
+    ("python-setattr-mass-assignment", "app/routers/items.py"),
+    ("python-request-path-traversal", "app/routers/files.py"), ("python-shell-injection", "app/routers/files.py"),
+    ("python-unsafe-deserialization", "app/routers/files.py"), ("python-request-ssrf", "app/routers/files.py"),
+    ("python-tls-verify-disabled", "app/routers/files.py"),
+    ("python-client-controlled-amount", "app/routers/billing.py"), ("random-idempotency-key", "app/routers/billing.py"),
+    ("python-webhook-no-signature", "app/routers/billing.py"), ("python-bare-except-pass", "app/routers/billing.py"),
+    ("python-secret-default-fallback", "admin_site/admin_site/settings.py"),
+    ("django-debug-true", "admin_site/admin_site/settings.py"),
+    ("django-allowed-hosts-wildcard", "admin_site/admin_site/settings.py"),
+    ("django-insecure-cookies", "admin_site/admin_site/settings.py"),
+    ("django-csrf-exempt", "admin_site/accounts/views.py"), ("django-mark-safe-variable", "admin_site/accounts/views.py"),
+}
 DECOY_FILES = {"app/api/orders/route.ts", "app/api/health/route.ts"}
 
 
@@ -82,6 +100,16 @@ def main() -> int:
             checks[f"all {len(EXPRESS_HITS)} expected hits on express-mongo-api (missing: {sorted(missing2)})"] = not missing2
             checks["no hit on express decoy GET /notes list or /health"] = not any(
                 c["path"] == "src/routes/notes.js" and c["line"] < 12 for c in prescan(repo2, "semgrep")["candidates"])
+            repo4 = Path(d) / "py"
+            git_repo(ROOT / "fixtures" / "python-api", repo4)
+            py_c = prescan(repo4, "semgrep")["candidates"]
+            got4 = {(c["rule"], c["path"]) for c in py_c}
+            missing4 = PY_HITS - got4
+            checks[f"all {len(PY_HITS)} expected hits on python-api (missing: {sorted(missing4)})"] = not missing4
+            checks["no hit on python decoys (own-items list, /health, signed Django webhook)"] = not any(
+                c["path"] == "admin_site/accounts/webhooks.py"
+                or (c["path"] == "app/routers/items.py" and c["line"] < 18)
+                or (c["path"] == "app/main.py" and 22 <= c["line"] <= 26) for c in py_c)
             repo3 = Path(d) / "clean"
             git_repo(ROOT / "fixtures" / "clean-shop", repo3)
             clean_hits = prescan(repo3, "semgrep")["candidates"]

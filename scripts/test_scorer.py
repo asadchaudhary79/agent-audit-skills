@@ -83,6 +83,9 @@ def main() -> int:
     checks["vulnerable-shop ground truth has 61 bugs"] = len(expected["bugs"]) == 61
     ex = json.loads((ROOT / "fixtures/expected/express-mongo-api.json").read_text(encoding="utf-8"))
     checks["express fixture ground truth loads"] = len(ex["bugs"]) == 21 and ex["decoys"]
+    pyx = json.loads((ROOT / "fixtures/expected/python-api.json").read_text(encoding="utf-8"))
+    checks["python fixture ground truth loads (31 bugs, 3 decoys, unique ids)"] = (
+        len(pyx["bugs"]) == 31 and len(pyx["decoys"]) == 3 and len({b["id"] for b in pyx["bugs"]}) == 31)
     bad = [k for k, ok in checks.items() if not ok]
     for k, ok in checks.items():
         print(("✓ " if ok else "✗ ") + k)

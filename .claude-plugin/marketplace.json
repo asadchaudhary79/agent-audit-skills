@@ -10,7 +10,7 @@
       "name": "agent-audit-skills",
       "source": "./",
       "description": "21 audit skills: project-audit, quick-project-scan, security-audit, api-security-audit, threat-model, multi-tenant-isolation-audit, database-audit, payment-idempotency-audit, architecture-review, code-quality-audit, performance-audit, accessibility-audit, dependency-audit, devops-audit, agent-config-audit, ai-agent-security-audit, compliance-gap-audit, client-readiness-report, change-review, remediation-planner, audit-to-proposal.",
-      "version": "1.5.2",
+      "version": "1.6.0",
       "category": "security"
     }
   ]

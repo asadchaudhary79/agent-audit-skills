@@ -21,7 +21,8 @@
 ## Injection & XSS
 - `raw()`, `extra()`, `cursor.execute()` with f-strings/`%` formatting.
 - `mark_safe`, `|safe`, `format_html` misuse, `{% autoescape off %}` with user content.
-- `@csrf_exempt` on state-changing views.
+- `@csrf_exempt` on state-changing views. A webhook may be exempt only when it verifies a signature
+  (`stripe.Webhook.construct_event`, `hmac.compare_digest`).
 
 ## Data
 - `FloatField` for money (use `DecimalField`); `null=True` on `CharField`; missing `unique=True` /
@@ -32,3 +33,9 @@
 ## Async/Celery
 - Tasks that charge or send messages without idempotency keys; `acks_late` + retries causing
   duplicates; secrets in task arguments (stored in the broker).
+
+## Passwords and secrets
+- Custom user models hashing with `hashlib.md5`/`sha256` instead of `make_password` /
+  `set_password`; `PASSWORD_HASHERS` putting a fast hasher first.
+- `SECRET_KEY` as a literal in `settings.py` (or `django-insecure-...` left from `startproject`).
+- `ALLOWED_HOSTS = ["*"]` lets an attacker poison password-reset links through the Host header.

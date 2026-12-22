@@ -4,7 +4,7 @@ description: Builds an evidence-based threat model of a codebase — assets, att
 license: MIT
 metadata:
   author: Muhammad Asad Mushtaq
-  version: "1.5.2"
+  version: "1.6.0"
   repository: https://github.com/asadchaudhary79/agent-audit-skills
 ---
 

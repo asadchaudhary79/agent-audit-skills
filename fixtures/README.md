@@ -8,6 +8,7 @@ their code.** All keys and passwords in them are fake.
 | `vulnerable-shop/` | Next.js + Postgres/Supabase + Stripe | 61 planted bugs + 4 decoys (recall), incl. agent config, AI features, accessibility and performance | `expected/vulnerable-shop.json` |
 | `clean-shop/` | Same shop, every bug fixed | Precision: no Medium+ findings expected | `expected/clean-shop.json` |
 | `express-mongo-api/` | Express 5 + MongoDB/Mongoose | 21 planted bugs + 2 decoys, different stack | `expected/express-mongo-api.json` |
+| `python-api/` | FastAPI + SQLAlchemy, Django admin site | 31 planted bugs + 3 decoys, Python | `expected/python-api.json` |
 
 Score any audit with:
 
