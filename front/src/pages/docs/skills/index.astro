@@ -1,18 +1,57 @@
 ---
 import DocsLayout from '../../../layouts/DocsLayout.astro';
+import Icon from '../../../components/Icon.astro';
 import { skills, REPO } from '../../../data';
+import details from '../../../docs/skill-details.json';
+import { skillData } from '../../../docs/skill-data';
+
 const groups = ['Start here', 'Deep audits', 'Ship & report', 'Fix & sell'] as const;
-const headings = groups.map((g) => ({ depth: 2, slug: g.toLowerCase().replace(/[^a-z]+/g, '-'), text: g }));
+const headings = [
+  { depth: 2, slug: 'how-every-skill-runs', text: 'How every skill runs' },
+  ...groups.map((g) => ({ depth: 2, slug: g.toLowerCase().replace(/[^a-z]+/g, '-'), text: g })),
+];
+const info = Object.fromEntries(skills.map((s) => {
+  const k = skillData(s.name);
+  const d = (details as Record<string, { files: string[] }>)[s.name];
+  return [s.name, { file: d?.files[0], bugs: k.planted.length, evals: k.evals.length }];
+}));
+const flow = [
+  { icon: 'terminal', t: 'You ask', d: 'One sentence' },
+  { icon: 'map', t: 'Recon', d: 'Map the repo once' },
+  { icon: 'zap', t: 'Scanners', d: 'Offline leads' },
+  { icon: 'target', t: 'Review', d: 'The skill’s checklist' },
+  { icon: 'shield', t: 'Verify', d: 'Every file:line' },
+  { icon: 'file', t: 'Report', d: 'One folder' },
+];
 ---
 <DocsLayout title="Skills reference" description="Twenty-one skills. Each one is a self-contained folder your agent loads when your request matches it." headings={headings} editPath="src/data.ts">
   <p>All skills write into the same report folder and share finding IDs, so you can run one, several, or <a href="/docs/skills/project-audit/">all of them at once</a>. Install a single skill with:</p>
   <pre><code>npx skills add {REPO} --skill &lt;name&gt;</code></pre>
+
+  <h2 id="how-every-skill-runs">How every skill runs</h2>
+  <figure class="sk-flow" aria-label="How every skill runs">
+    <ol>
+      {flow.map((f) => (
+        <li class={f.t === 'Review' ? 'is-main' : ''}><span class="sk-flow-ic"><Icon name={f.icon} size={16} /></span><b>{f.t}</b><small>{f.d}</small></li>
+      ))}
+    </ol>
+    <figcaption>Each skill page shows its own flow, what it checks, a sample run, the planted bugs it must find on the test app, and its test scenarios.</figcaption>
+  </figure>
+
   {groups.map((g, i) => (
     <>
-      <h2 id={headings[i].slug}>{g}</h2>
+      <h2 id={headings[i + 1].slug}>{g}</h2>
       <div class="cards two">
         {skills.filter((s) => s.group === g).map((s) => (
-          <a class="card" href={`/docs/skills/${s.name}/`}><b><code>{s.name}</code></b><span>{s.when}</span></a>
+          <a class="card sk-card" href={`/docs/skills/${s.name}/`}>
+            <b><code>{s.name}</code></b>
+            <span>{s.when}</span>
+            <span class="sk-meta">
+              {info[s.name].file && <i><Icon name="file" size={11} /> {info[s.name].file}</i>}
+              {info[s.name].bugs > 0 && <i><Icon name="target" size={11} /> {info[s.name].bugs} planted bugs</i>}
+              {info[s.name].evals > 0 && <i><Icon name="check" size={11} /> {info[s.name].evals} tests</i>}
+            </span>
+          </a>
         ))}
       </div>
     </>

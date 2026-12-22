@@ -52,6 +52,8 @@ Each one writes its own report into the same folder, and all of them share findi
 
 ## Read the results
 
+<figure class="shot"><a href="/sample-report/"><img src="/docs/sample-internal-findings.webp" alt="Sample audit summary with verdict and severity counts" width="1200" height="820" loading="lazy" decoding="async" /></a><figcaption>What a full audit’s summary looks like. <a href="/sample-report/">See the whole sample report</a>.</figcaption></figure>
+
 1. Start with **`00-README.md`** if you ran a full audit: verdict, scorecard and top findings. Otherwise open the skill's own file, such as `08b-payments-and-idempotency.md`.
 2. Each finding shows **where** (`file:line`), **what**, **impact**, **evidence** and **fix**. Verified findings were checked against the code by `verify_findings.py`.
 3. Import **`findings.csv`** into your tracker, or upload **`findings.sarif`** to GitHub ([how](/docs/ci/)).
