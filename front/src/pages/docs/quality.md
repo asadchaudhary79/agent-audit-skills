@@ -21,8 +21,8 @@ Semgrep rules and gitleaks alone, with no agent reasoning, as run by `scripts/te
 
 | Fixture | Bugs found | False positives |
 |---|---|---|
-| vulnerable-shop | 15 of 54 | 0 |
-| express-mongo-api | 11 of 21 | 0 |
+| vulnerable-shop | 18 of 61 | 0 |
+| express-mongo-api | 12 of 21 | 0 |
 | clean-shop | — | 0 |
 
 The rest (IDOR, double spend, race conditions, schema design, compliance) needs the agent's review. A skill run with an agent must beat this baseline.

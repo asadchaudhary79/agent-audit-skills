@@ -3,8 +3,14 @@
 [![validate](https://github.com/asadchaudhary79/agent-audit-skills/actions/workflows/validate.yml/badge.svg)](https://github.com/asadchaudhary79/agent-audit-skills/actions/workflows/validate.yml)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/asadchaudhary79/agent-audit-skills/badge)](https://scorecard.dev/viewer/?uri=github.com/asadchaudhary79/agent-audit-skills)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Agent Skills](https://img.shields.io/badge/Agent%20Skills-20-8A2BE2)](https://agentskills.io)
-[![Semgrep rules](https://img.shields.io/badge/Semgrep%20rules-28-0F766E)](shared/semgrep/agent-audit.yml)
+[![Agent Skills](https://img.shields.io/badge/Agent%20Skills-21-8A2BE2)](https://agentskills.io)
+[![Semgrep rules](https://img.shields.io/badge/Semgrep%20rules-35-0F766E)](shared/semgrep/agent-audit.yml)
+
+<p align="center">
+  <a href="https://agent-audit-skills.vercel.app">
+    <img src=".github/readme/hero.webp" alt="Agent Audit Skills website: Audit any codebase with your AI, with a demo of a payment idempotency audit" width="100%">
+  </a>
+</p>
 
 **Read-only audit skills for AI coding agents.** Point your agent at any codebase and get
 evidence-backed Markdown reports covering security, APIs, the database, payments and idempotency,
@@ -24,6 +30,37 @@ that support skills. For a plain chat tool, use the single-prompt version in [`p
 ---
 
 **Website:** https://agent-audit-skills.vercel.app · step-by-step install and usage guide.
+
+## See it in action
+
+<table>
+  <tr>
+    <td width="50%"><a href="https://agent-audit-skills.vercel.app/#how"><img src=".github/readme/how.webp" alt="How it works: from a repo to verified findings, in six steps"></a></td>
+    <td width="50%"><a href="https://agent-audit-skills.vercel.app/#skills"><img src=".github/readme/skills.webp" alt="Twenty-one skills that write to one report folder"></a></td>
+  </tr>
+  <tr>
+    <td align="center"><b>From a repo to verified findings.</b> Scanners go first, the agent reasons where tools are blind, and every finding is checked against the real code.</td>
+    <td align="center"><b>21 skills, one report folder.</b> Your agent picks the right skill from what you ask, or you name one.</td>
+  </tr>
+  <tr>
+    <td width="50%"><a href="https://agent-audit-skills.vercel.app/samples/findings.html"><img src=".github/readme/findings.webp" alt="findings.html developer report showing current code next to fixed code"></a></td>
+    <td width="50%"><a href="https://agent-audit-skills.vercel.app/sample-report/"><img src=".github/readme/report.webp" alt="Client production readiness report with a go-live verdict"></a></td>
+  </tr>
+  <tr>
+    <td align="center"><b>A developer report that shows the fix.</b> Each finding has the current code, the fixed code, do and don't rules and how to verify the fix.</td>
+    <td align="center"><b>A report a client can read.</b> A plain-language go-live verdict with P0 to P3 priorities, exportable to PDF.</td>
+  </tr>
+  <tr>
+    <td width="50%"><a href="https://agent-audit-skills.vercel.app/#stack"><img src=".github/readme/stack.webp" alt="Integrations: works with Claude Code, Codex, Cursor and other agents and outputs Markdown, JSON, CSV, SARIF and a CI gate"></a></td>
+    <td width="50%"><a href="https://agent-audit-skills.vercel.app/#why"><img src=".github/readme/why.webp" alt="Why not just ask review my code: a plain prompt compared with a skill"></a></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Fits the stack you already run.</b> Seven agents in, and Markdown, JSON, CSV, SARIF and a CI gate out.</td>
+    <td align="center"><b>Why not just ask "review my code"?</b> A skill gives the agent a method and asks for proof.</td>
+  </tr>
+</table>
+
+<p align="center"><a href="https://agent-audit-skills.vercel.app"><b>Open the website →</b></a> · <a href="https://agent-audit-skills.vercel.app/sample-report/">Sample report</a> · <a href="https://agent-audit-skills.vercel.app/docs/">Docs</a></p>
 
 ## Skills
 
@@ -323,8 +360,8 @@ Ground truth lives in [`fixtures/expected/`](fixtures/expected/). All keys in fi
 
 | Fixture | Bugs found | False positives |
 |---|---|---|
-| vulnerable-shop | 15 / 54 | 0 |
-| express-mongo-api | 11 / 21 | 0 |
+| vulnerable-shop | 18 / 61 | 0 |
+| express-mongo-api | 12 / 21 | 0 |
 | clean-shop | — | 0 |
 
 A skill run with an agent must beat this baseline; the remaining bugs (IDOR, double spend, race
