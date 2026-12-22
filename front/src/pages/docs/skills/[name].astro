@@ -1,7 +1,9 @@
 ---
 import DocsLayout from '../../../layouts/DocsLayout.astro';
+import Icon from '../../../components/Icon.astro';
 import { skills, REPO, GITHUB } from '../../../data';
 import details from '../../../docs/skill-details.json';
+import { skillData, describe } from '../../../docs/skill-data';
 
 export function getStaticPaths() {
   return skills.map((s) => ({ params: { name: s.name } }));
@@ -9,32 +11,201 @@ export function getStaticPaths() {
 const { name } = Astro.params as { name: string };
 const s = skills.find((x) => x.name === name)!;
 const d = (details as Record<string, { description: string; files: string[]; related: string[]; steps: string[] }>)[name];
+const k = skillData(name);
+
+const DATE = '2026-12-22';
+const SEV_LABEL: Record<string, string> = { critical: 'Critical', high: 'High', medium: 'Medium', low: 'Low', info: 'Info' };
+const sampleFindings = k.planted.filter((b) => b.fixture === 'vulnerable-shop').slice(0, 3);
+const shownFindings = sampleFindings.length ? sampleFindings : k.planted.slice(0, 3);
+const fixture = k.mainEval?.fixture ?? k.fixtures[0] ?? 'vulnerable-shop';
+const fixtureBugs = k.planted.filter((b) => b.fixture === fixture);
+const reviewFiles = [...new Set(fixtureBugs.flatMap((b) => b.realFiles))].slice(0, 3);
+const maxSev = Math.max(1, ...k.bySeverity.map((x) => x.n));
+const needsFindings = !k.planted.length && ['remediation-planner', 'audit-to-proposal', 'client-readiness-report'].includes(name);
+
+// the run, step by step (only the stages this skill really uses)
+const flow = [
+  { icon: 'terminal', t: 'You ask', d: 'One sentence in your agent' },
+  ...(k.usesRecon ? [{ icon: 'map', t: 'Recon', d: 'recon.py maps stacks, routes and env names' }] : []),
+  ...(k.usesPrescan ? [{ icon: 'zap', t: 'Scanners', d: 'Semgrep and others, offline, as leads' }] : []),
+  { icon: 'target', t: 'Review', d: k.checklist ? `${k.checklist.sections.length} checklist sections` : `${d.steps.length} steps` },
+  { icon: 'shield', t: 'Verify', d: 'False-positive gate, every file:line checked' },
+  { icon: 'file', t: 'Report', d: d.files[0] },
+];
+
 const headings = [
+  { depth: 2, slug: 'at-a-glance', text: 'At a glance' },
+  { depth: 2, slug: 'how-it-runs', text: 'How it runs' },
   { depth: 2, slug: 'when-to-use-it', text: 'When to use it' },
-  { depth: 2, slug: 'ask-for-it', text: 'Ask for it' },
-  { depth: 2, slug: 'what-it-does', text: 'What it does' },
+  ...(k.checklist ? [{ depth: 2, slug: 'what-it-checks', text: 'What it checks' }] : []),
+  { depth: 2, slug: 'what-a-run-looks-like', text: 'What a run looks like' },
   { depth: 2, slug: 'what-you-get', text: 'What you get' },
+  { depth: 2, slug: 'try-it-on-the-test-app', text: 'Try it on the test app' },
+  ...(k.evals.length ? [{ depth: 2, slug: 'test-scenarios', text: 'Test scenarios' }] : []),
   { depth: 2, slug: 'install-only-this-skill', text: 'Install only this skill' },
   { depth: 2, slug: 'related-skills', text: 'Related skills' },
 ];
 ---
 <DocsLayout title={s.name} description={s.when} headings={headings} editPath={`/skills/${s.name}/SKILL.md`}>
+  <h2 id="at-a-glance">At a glance</h2>
+  <div class="sk-glance">
+    <div><span>Group</span><b>{s.group}</b></div>
+    <div><span>Main report</span><b><code>{d.files[0]}</code></b></div>
+    <div><span>Finding IDs</span><b>{k.prefix ? <code>{k.prefix}001</code> : 'Uses other skills’ IDs'}</b></div>
+    <div><span>Checklist</span><b>{k.checklist ? `${k.checklist.sections.length} sections` : 'Template-driven'}</b></div>
+    <div><span>Planted bugs it must find</span><b>{k.planted.length || '—'}</b></div>
+    <div><span>Test scenarios</span><b>{k.evals.length}</b></div>
+  </div>
+
+  <h2 id="how-it-runs">How it runs</h2>
+  <figure class="sk-flow" aria-label={`How ${s.name} runs`}>
+    <ol>
+      {flow.map((f, i) => (
+        <li class={f.t === 'Review' ? 'is-main' : ''}>
+          <span class="sk-flow-ic"><Icon name={f.icon} size={16} /></span>
+          <b>{f.t}</b>
+          <small>{f.t === 'Report' ? <code>{f.d}</code> : f.d}</small>
+        </li>
+      ))}
+    </ol>
+    <figcaption>Read-only from start to finish. The agent changes nothing in your project and writes only into <code>docs/audit/&lt;date&gt;/</code>.</figcaption>
+  </figure>
+  <p>The review step, in order:</p>
+  <ol>{d.steps.map((st) => <li>{st}</li>)}</ol>
+
   <h2 id="when-to-use-it">When to use it</h2>
   <p>{d.description}</p>
-
-  <h2 id="ask-for-it">Ask for it</h2>
   <p>Open your agent at the root of the project and say:</p>
-  <pre><code>{s.ask}</code></pre>
-  <p>Or name it directly: <em>“Use the <code>{s.name}</code> skill.”</em> Add <a href="/docs/usage/#options-you-can-say">options</a> such as the report language or “offline only” in the same sentence.</p>
+  <pre class="wrap"><code>{s.ask}</code></pre>
+  <p>Or name it: <em>“Use the <code>{s.name}</code> skill.”</em> Add <a href="/docs/usage/#options-you-can-say">options</a> such as the report language or “offline only” in the same sentence.</p>
 
-  <h2 id="what-it-does">What it does</h2>
-  <ol>{d.steps.map((st) => <li>{st}</li>)}</ol>
-  <p>Like every skill, it then runs the <a href="/docs/verification/">false-positive gate and verification</a> and writes <code>findings.json</code>, <code>findings.csv</code> and <code>findings.sarif</code>.</p>
+  {k.checklist && (
+    <>
+      <h2 id="what-it-checks">What it checks</h2>
+      <p>The skill works through <a href={`${GITHUB}/blob/main/shared/checklists/${k.checklist.name}.md`} target="_blank" rel="noopener"><code>{k.checklist.name}.md</code></a> section by section and records a result for each:</p>
+      <div class="sk-checks">
+        {k.checklist.sections.map((c) => <div>{c.code && <code>{c.code}</code>}<span>{c.title}</span></div>)}
+      </div>
+      {k.alsoUses.length > 0 && <p class="sk-muted">Also uses: {k.alsoUses.map((c, i) => <>{i > 0 && ', '}<code>{c}.md</code></>)}.</p>}
+    </>
+  )}
+
+  <h2 id="what-a-run-looks-like">What a run looks like</h2>
+  <figure class="sk-term" aria-label="Illustration of a run in an agent">
+    <div class="sk-term-bar"><i></i><i></i><i></i><span>{fixture} — your agent</span></div>
+    <div class="sk-term-body">
+      <p><span class="p">&gt;</span> {k.mainEval?.prompt ?? s.ask}</p>
+      <p class="dim">● Using skill <b>{s.name}</b></p>
+      {k.usesRecon && <p class="dim">● python3 scripts/recon.py . --out docs/audit/{DATE}</p>}
+      {k.usesPrescan && <p class="dim">● python3 scripts/prescan.py . --out docs/audit/{DATE}</p>}
+      {k.checklist && <p class="dim">● Reading references/{k.checklist.name}.md ({k.checklist.sections[0]?.code || '1'}–{k.checklist.sections.at(-1)?.code || k.checklist.sections.length})</p>}
+      {reviewFiles.map((f) => <p class="dim">● Reviewing {f}</p>)}
+      <p class="dim">● python3 scripts/verify_findings.py docs/audit/{DATE} --root .</p>
+      {d.files.map((f) => <p class="ok">✓ Wrote docs/audit/{DATE}/{f}</p>)}
+      <p class="ok">✓ findings.json · findings.csv · findings.sarif</p>
+    </div>
+    <figcaption>An illustration of the steps, using this skill’s real scripts and files. Results depend on your code.</figcaption>
+  </figure>
 
   <h2 id="what-you-get">What you get</h2>
-  <p>{s.output}. In <code>docs/audit/&lt;date&gt;/</code>:</p>
-  <ul>{d.files.map((f) => <li><code>{f}</code></li>)}<li><code>findings.json</code>, <code>findings.csv</code>, <code>findings.sarif</code></li></ul>
-  <p>See <a href="/docs/reports/">Reading the reports</a> for what each file contains.</p>
+  <p>{s.output}. Everything lands in one folder:</p>
+  <div class="sk-tree" aria-label="Report folder">
+    <div><Icon name="folder" size={14} /> docs/audit/{DATE}/</div>
+    <div class="in">├─ <b>00-README.md</b><em>verdict and top findings</em></div>
+    {d.files.map((f) => <div class="in">├─ <b>{f}</b><em>this skill’s report</em></div>)}
+    <div class="in">├─ findings.json<em>canonical findings</em></div>
+    <div class="in">├─ findings.csv<em>Jira, Linear, Sheets</em></div>
+    <div class="in">└─ findings.sarif<em>GitHub code scanning</em></div>
+  </div>
+  {shownFindings.length > 0 && (
+    <>
+      <p>Each finding has an ID, a severity, the exact location and a fix. For example, from the <code>{shownFindings[0].fixture}</code> test app:</p>
+      <div class="sk-findings">
+        {shownFindings.map((b) => (
+          <div class="sk-finding">
+            <div class="h"><code>{b.ref}</code><span class={`sev sev-${b.severity_min}`}>{SEV_LABEL[b.severity_min]}</span></div>
+            <b>{b.title}</b>
+            <small>{b.files[0]}</small>
+          </div>
+        ))}
+      </div>
+    </>
+  )}
+  <p>See <a href="/docs/reports/">Reading the reports</a> for every file, or the <a href="/sample-report/">full sample report</a>.</p>
+
+  <h2 id="try-it-on-the-test-app">Try it on the test app</h2>
+  <p>The repository ships test apps with planted bugs and a scorer, so you can see exactly what the skill finds before you run it on your own code.</p>
+  <div class="callout warn"><b>Run it in a container or VM</b><p>The test apps are deliberately insecure, and <code>vulnerable-shop</code> includes unsafe AI-agent settings. Don’t open it with auto-approval on your own machine.</p></div>
+  <ol>
+    <li>
+      <p>Get the test apps and install the skill into the one you will audit:</p>
+      <pre><code>git clone https://github.com/{REPO}.git
+cd agent-audit-skills/fixtures/{fixture}
+npx skills add {REPO} --skill {s.name}</code></pre>
+    </li>
+    {needsFindings && <li><p>This skill works from existing findings. First run <code>security-audit</code> or <code>project-audit</code> in the same folder.</p></li>}
+    <li>
+      <p>Open your agent in that folder and ask:</p>
+      <pre class="wrap"><code>{k.mainEval?.prompt ?? s.ask}</code></pre>
+    </li>
+    <li>
+      <p>Check what you should get:</p>
+      <p class="sk-expect">{k.mainEval?.expected_output ?? s.output}</p>
+    </li>
+    {fixtureBugs.length > 0 && (
+      <li>
+        <p>Score the run against the ground truth:</p>
+        <pre><code>python3 ../../scripts/score_fixture.py \
+  --findings docs/audit/&lt;date&gt;/findings.json \
+  --expected ../expected/{fixture}.json --skill {s.name}</code></pre>
+        <p>It prints recall (planted bugs found), under-rated severities and decoy false positives.{k.minRecall ? ` The skill’s own test expects a recall of at least ${Math.round(k.minRecall * 100)}%.` : ''}</p>
+      </li>
+    )}
+  </ol>
+
+  {fixtureBugs.length > 0 && (
+    <>
+      <h3>The planted bugs it should find in {fixture}</h3>
+      <div class="sk-bars" aria-label="Planted bugs by minimum severity">
+        {k.bySeverity.map((x) => (
+          <div><span>{SEV_LABEL[x.s]}</span><i class={`sev-bg-${x.s}`} style={`width:${Math.round((x.n / maxSev) * 100)}%`}></i><b>{x.n}</b></div>
+        ))}
+      </div>
+      <table>
+        <thead><tr><th>ID</th><th>Minimum severity</th><th>Planted bug</th><th>Where</th></tr></thead>
+        <tbody>
+          {fixtureBugs.map((b) => (
+            <tr><td><code>{b.ref}</code></td><td><span class={`sev sev-${b.severity_min}`}>{SEV_LABEL[b.severity_min]}</span></td><td>{b.title}</td><td><code>{b.files[0]}</code></td></tr>
+          ))}
+        </tbody>
+      </table>
+      {k.decoys.filter((x) => x.fixture === fixture).length > 0 && (
+        <>
+          <p>And it must <strong>not</strong> flag these decoys, which look risky but are correct:</p>
+          <ul>{k.decoys.filter((x) => x.fixture === fixture).map((x) => <li>{x.title}</li>)}</ul>
+        </>
+      )}
+      {k.fixtures.length > 1 && <p class="sk-muted">It is also measured on: {k.fixtures.filter((f) => f !== fixture).map((f) => <code>{f}</code>)} ({k.planted.length - fixtureBugs.length} more planted bugs).</p>}
+    </>
+  )}
+
+  {k.evals.length > 0 && (
+    <>
+      <h2 id="test-scenarios">Test scenarios</h2>
+      <p>These are the skill’s evals from <a href={`${GITHUB}/blob/main/evals/${s.name}.json`} target="_blank" rel="noopener"><code>evals/{s.name}.json</code></a>. Each one runs the skill on a test app and checks the result.</p>
+      <div class="sk-evals">
+        {k.evals.map((e) => (
+          <div class={`sk-eval${e.negative ? ' neg' : ''}`}>
+            <div class="h"><span>Scenario {e.id}</span>{e.fixture && <code>{e.fixture}</code>}{e.negative && <em>should not trigger</em>}</div>
+            <p class="q">“{e.prompt}”</p>
+            <p class="x">{e.expected_output}</p>
+            <ul>{e.assertions.map((a) => <li><Icon name="check" size={12} /> {describe(a)}</li>)}</ul>
+          </div>
+        ))}
+      </div>
+      <p class="sk-muted">Run them with <code>python3 scripts/run_evals.py --skill {s.name}</code>. See <a href="/docs/quality/">How quality is measured</a>.</p>
+    </>
+  )}
 
   <h2 id="install-only-this-skill">Install only this skill</h2>
   <pre><code>npx skills add {REPO} --skill {s.name}</code></pre>
@@ -43,7 +214,7 @@ const headings = [
   <h2 id="related-skills">Related skills</h2>
   <div class="cards two">
     {d.related.map((r) => {
-      const x = skills.find((k) => k.name === r)!;
+      const x = skills.find((q) => q.name === r)!;
       return <a class="card" href={`/docs/skills/${r}/`}><b><code>{r}</code></b><span>{x.when}</span></a>;
     })}
   </div>

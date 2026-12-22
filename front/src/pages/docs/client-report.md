@@ -24,6 +24,8 @@ Run it **after** the audits you want it to cover. If no audit exists yet, it tel
 
 ## What it contains
 
+<figure class="shot"><a href="/sample-report/"><img src="/docs/sample-client-report.webp" alt="Sample client production-readiness report showing a Not ready status and P0 to P3 counts" width="1200" height="820" loading="lazy" decoding="async" /></a><figcaption>The <a href="/sample-report/#client">sample client report</a>, built from the vulnerable-shop test app. Download it as a PDF from that page.</figcaption></figure>
+
 1. **Executive summary** with the go-live status: 🛑 *Not ready*, ⚠️ *Ready with conditions*, or ✅ *Ready*.
 2. **Priority legend**: 🔴 P0 Blocker · 🟠 P1 High · 🟡 P2 Medium · 🟢 P3 Low.
 3. **📊 Progress since the last review**, if an earlier audit exists (from `audit-diff.md`).

@@ -9,11 +9,15 @@ By default the reports go to `docs/audit/<YYYY-MM-DD>/` in the audited project. 
 
 ## Where to start
 
+<figure class="shot"><a href="/sample-report/"><img src="/docs/sample-internal-findings.webp" alt="Sample 00-README.md: verdict, severity counts and findings by area" width="1200" height="820" loading="lazy" decoding="async" /></a><figcaption><code>00-README.md</code> from the <a href="/sample-report/#internal">sample report</a>: verdict, severity counts and findings by area.</figcaption></figure>
+
 1. **`00-README.md`**: the verdict (*Safe to build on*, *Build on after fixing X*, or *Needs significant rework first*), a health scorecard, severity counts and the top 10 findings with links.
 2. **`16-action-plan.md`**: what to do *now*, *this week*, in the *next 2 to 4 weeks*, and *later*.
 3. The detailed file for the area you care about.
 
 ## The file map
+
+<figure class="shot"><a href="/sample-report/"><img src="/docs/sample-report-folder.webp" alt="Sample report folder with every file a full audit writes" width="1200" height="820" loading="lazy" decoding="async" /></a><figcaption>Every file of a full audit, in one folder. <a href="/sample-report/#files">Open the sample folder</a>.</figcaption></figure>
 
 | File | Written by | Contents |
 |---|---|---|
