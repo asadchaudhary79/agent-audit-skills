@@ -5,10 +5,28 @@ import {
   REPO, GITHUB, VERSION, skills, agents, scanners, steps, extras, installTabs,
   agentFolders, options, playbooks, reportTree, faq,
 } from '../data';
+import { nav as docsNav } from '../docs/nav';
 
 const title = 'Agent Audit Skills: open-source audit skills for AI coding agents';
 const description =
   'Twenty-one open-source skills that turn Claude Code, Codex, Cursor and other AI agents into careful auditors of security, APIs, databases, payments, tenancy, AI features, performance and accessibility. Scanners first, every finding verified against the code.';
+
+// ---------- mega menu ----------
+const skillGroups = (['Start here', 'Deep audits', 'Ship & report', 'Fix & sell'] as const).map((g) => ({
+  title: g, items: skills.filter((s) => s.group === g),
+}));
+const docGroups = docsNav.filter((g) => g.tab === 'guides').map((g) => ({
+  title: g.title, items: g.items.filter((i) => i.href !== '/docs/').slice(0, 5),
+}));
+const resources: { icon: string; title: string; text: string; href: string; ext?: boolean }[] = [
+  { icon: 'file', title: 'Sample report', text: 'Every file a full audit writes, on a test app', href: '/sample-report/' },
+  { icon: 'target', title: 'Demo video', text: 'Three skills on OWASP NodeGoat, 3 minutes', href: '/demo/agent-audit-skills-demo.mp4', ext: true },
+  { icon: 'git', title: 'GitHub issues export', text: 'One ticket per finding, no duplicates', href: '/docs/reports/#turn-findings-into-github-issues' },
+  { icon: 'repeat', title: 'Changelog', text: `What changed, up to v${VERSION}`, href: `${GITHUB}/blob/main/CHANGELOG.md`, ext: true },
+  { icon: 'flag', title: 'Roadmap', text: 'What is planned next', href: `${GITHUB}/blob/main/ROADMAP.md`, ext: true },
+  { icon: 'wrench', title: 'Report a problem', text: 'Open an issue on GitHub', href: `${GITHUB}/issues`, ext: true },
+];
+const chev = '<svg class="mm-chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
 
 const headline: { t: string; hl?: boolean; br?: boolean }[] = [
   { t: 'Audit' }, { t: 'any', br: true }, { t: 'codebase', hl: true, br: true }, { t: 'with' }, { t: 'your' }, { t: 'AI.' },
@@ -288,12 +306,72 @@ const footCols: { title: string; links: [string, string][] }[] = [
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
         </button>
         <nav class="nav-links" id="nav-links">
-          <a href="#action">In action</a>
+          <div class="mm mm-wide" data-mm>
+            <button class="mm-trigger" type="button" aria-expanded="false" aria-controls="mm-skills">Skills<Fragment set:html={chev} /></button>
+            <div class="mm-panel" id="mm-skills">
+              <div class="mm-skills">
+                {[[skillGroups[0]], [skillGroups[1]], skillGroups.slice(2)].map((col) => (
+                  <div class="mm-stack">
+                    {col.map((g) => (
+                      <div class={`mm-col${g.title === 'Deep audits' ? ' mm-col-2' : ''}`}>
+                        <p class="mm-h">{g.title} <span>{g.items.length}</span></p>
+                        <ul>
+                          {g.items.map((sk) => (
+                            <li><a href={`/docs/skills/${sk.name}/`} class="mm-item">
+                              <span class="mm-ico"><Icon name={sk.icon} size={15} /></span>
+                              <span><b>{sk.name}</b><small>{sk.when}</small></span>
+                            </a></li>
+                          ))}
+                        </ul>
+                        {g.title === 'Start here' && (
+                          <a href="/sample-report/" class="mm-card">
+                            <b>See a full audit first</b>
+                            <small>Every report file, the scorecard and the client report from one run on a test app.</small>
+                            <span>Open the sample report <Icon name="arrow" size={13} /></span>
+                          </a>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                ))}
+              </div>
+              <div class="mm-foot">
+                <span>Not sure where to start? <a href="/docs/skills/project-audit/">project-audit</a> runs the whole set; <a href="/docs/skills/quick-project-scan/">quick-project-scan</a> takes 20 minutes.</span>
+                <a href="/docs/skills/" class="mm-all">All {skills.length} skills <Icon name="arrow" size={13} /></a>
+              </div>
+            </div>
+          </div>
+          <div class="mm" data-mm>
+            <button class="mm-trigger" type="button" aria-expanded="false" aria-controls="mm-docs">Docs<Fragment set:html={chev} /></button>
+            <div class="mm-panel mm-narrow" id="mm-docs">
+              <div class="mm-docs">
+                {docGroups.map((g) => (
+                  <div class="mm-col">
+                    <p class="mm-h">{g.title}</p>
+                    <ul>{g.items.map((i) => <li><a href={i.href} class="mm-link">{i.title}</a></li>)}</ul>
+                  </div>
+                ))}
+              </div>
+              <div class="mm-foot">
+                <span>Guides, the pipeline and a page for every skill.</span>
+                <a href="/docs/" class="mm-all">Open the docs <Icon name="arrow" size={13} /></a>
+              </div>
+            </div>
+          </div>
+          <div class="mm" data-mm>
+            <button class="mm-trigger" type="button" aria-expanded="false" aria-controls="mm-res">Resources<Fragment set:html={chev} /></button>
+            <div class="mm-panel mm-narrow mm-right" id="mm-res">
+              <ul class="mm-res">
+                {resources.map((r) => (
+                  <li><a href={r.href} class="mm-item" {...(r.ext ? { target: '_blank', rel: 'noopener' } : {})}>
+                    <span class="mm-ico"><Icon name={r.icon} size={15} /></span>
+                    <span><b>{r.title}</b><small>{r.text}</small></span>
+                  </a></li>
+                ))}
+              </ul>
+            </div>
+          </div>
           <a href="#how">How it works</a>
-          <a href="#skills">Skills</a>
-          <a href="#stack">Integrations</a>
-          <a href="/sample-report/">Sample report</a>
-          <a href="/docs/">Docs</a>
           <a href="#faq">FAQ</a>
           <a href={GITHUB} target="_blank" rel="noopener" class="nav-gh" aria-label="Star agent-audit-skills on GitHub">
             <span class="nav-gh-ico" set:html={ghIcon}></span><span>Star on GitHub</span>
@@ -970,6 +1048,26 @@ const footCols: { title: string; links: [string, string][] }[] = [
         links.classList.remove('open');
         toggle?.setAttribute('aria-expanded', 'false');
       }));
+
+      // mega menu: click or keyboard everywhere, hover with a short delay on desktop pointers
+      const mms = [...document.querySelectorAll<HTMLElement>('[data-mm]')];
+      const desktop = window.matchMedia('(min-width: 1101px) and (hover: hover)');
+      const setMM = (mm: HTMLElement, open: boolean) => {
+        mm.classList.toggle('open', open);
+        mm.querySelector('.mm-trigger')?.setAttribute('aria-expanded', String(open));
+      };
+      const closeAll = (except?: HTMLElement) => mms.forEach((m) => m !== except && setMM(m, false));
+      mms.forEach((mm) => {
+        const btn = mm.querySelector<HTMLButtonElement>('.mm-trigger')!;
+        let t: number | undefined;
+        btn.addEventListener('click', () => { const open = !mm.classList.contains('open'); closeAll(mm); setMM(mm, open); });
+        mm.addEventListener('mouseenter', () => { if (!desktop.matches) return; clearTimeout(t); t = window.setTimeout(() => { closeAll(mm); setMM(mm, true); }, 90); });
+        mm.addEventListener('mouseleave', () => { if (!desktop.matches) return; clearTimeout(t); t = window.setTimeout(() => setMM(mm, false), 160); });
+        mm.addEventListener('focusout', (e) => { if (desktop.matches && !mm.contains(e.relatedTarget as Node)) setMM(mm, false); });
+        mm.addEventListener('keydown', (e) => { if (e.key === 'Escape' && mm.classList.contains('open')) { setMM(mm, false); btn.focus(); } });
+        mm.querySelectorAll('.mm-panel a').forEach((a) => a.addEventListener('click', () => setMM(mm, false)));
+      });
+      document.addEventListener('click', (e) => { if (!(e.target as Element).closest('[data-mm]')) closeAll(); });
 
       // highlight the nav link for the section in view
       const navMap = new Map<Element, HTMLAnchorElement>();
