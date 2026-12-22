@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import Icon from '../components/Icon.astro';
+import SiteFooter from '../components/SiteFooter.astro';
 import {
   REPO, GITHUB, VERSION, skills, agents, scanners, steps, extras, installTabs,
   agentFolders, options, playbooks, reportTree, faq,
@@ -241,13 +242,7 @@ const updates = [
   { v: '1.5.2', date: 'Dec 22, 2026', text: 'Four Express rules: session cookies without secure or httpOnly, sessions without CSRF protection, no helmet headers and login without session regenerate. NodeGoat candidates go from 11 to 16.' },
 ];
 
-// ---------- footer ----------
-const footCols: { title: string; links: [string, string][] }[] = [
-  { title: 'Product', links: [['In action', '#action'], ['How it works', '#how'], ['Why skills', '#why'], ['Skills', '#skills'], ['Integrations', '#stack'], ['Install', '#install'], ['Sample report', '/sample-report/']] },
-  { title: 'Docs', links: [['Quickstart', '/docs/quickstart/'], ['Installation', '/docs/installation/'], ['Skills reference', '/docs/skills/'], ['Reading the reports', '/docs/reports/'], ['Playbooks', '/docs/playbooks/']] },
-  { title: 'Community', links: [['GitHub', GITHUB], ['Issues', `${GITHUB}/issues`], ['Contributing', '/docs/contributing/'], ['FAQ', '/faq/'], ['Security policy', `${GITHUB}/blob/main/SECURITY.md`]] },
-  { title: 'Project', links: [['Changelog', `${GITHUB}/blob/main/CHANGELOG.md`], ['Roadmap', `${GITHUB}/blob/main/ROADMAP.md`], ['Releases', `${GITHUB}/releases`], ['MIT License', `${GITHUB}/blob/main/LICENSE`]] },
-];
+
 ---
 <!doctype html>
 <html lang="en" class="no-js">
@@ -1030,33 +1025,7 @@ const footCols: { title: string; links: [string, string][] }[] = [
       </section>
     </main>
 
-    <footer class="footer">
-      <div class="foot-main">
-        <div class="foot-cta">
-          <a href="/" class="brand"><img src="/favicon.svg" alt="" class="brand-mark" width="26" height="26" /> Agent Audit Skills</a>
-          <p>Open-source audit skills for AI coding agents. Read-only by default, every finding verified against the code. MIT licensed.</p>
-          <a href={GITHUB} target="_blank" rel="noopener" class="btn btn-ghost btn-sm"><span set:html={ghIcon}></span> Star on GitHub</a>
-        </div>
-        {footCols.map((c) => (
-          <div class="foot-col">
-            <h5>{c.title}</h5>
-            <ul>{c.links.map(([t, h]) => <li><a href={h} {...(h.startsWith('http') ? { target: '_blank', rel: 'noopener' } : {})}>{t}</a></li>)}</ul>
-          </div>
-        ))}
-      </div>
-      <div class="foot-marquee">
-        <div class="marquee" aria-label={`Skills: ${skills.map((s) => s.name).join(', ')}`}>
-          <div class="marquee-track" aria-hidden="true">
-            {[...skills, ...skills].map((s) => <span class="fm-item"><Icon name={s.icon} size={15} />{s.name}</span>)}
-          </div>
-        </div>
-        <button class="fm-pause" aria-label="Pause the skills ticker" aria-pressed="false"><svg class="p" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 2h2v8H3zM7 2h2v8H7z" fill="currentColor"/></svg><svg class="r" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.5v9L10 6z" fill="currentColor"/></svg></button>
-      </div>
-      <div class="foot-bottom">
-        <span>Built by <a href="https://github.com/asadchaudhary79" target="_blank" rel="noopener">Muhammad Asad Mushtaq</a> · © 2026 · v{VERSION}</span>
-        <span>MIT License</span>
-      </div>
-    </footer>
+    <SiteFooter />
 
     <script>
       import { gsap } from 'gsap';
@@ -1408,13 +1377,6 @@ const footCols: { title: string; links: [string, string][] }[] = [
         if (reduce) p.show(0);
         else ScrollTrigger.create({ trigger: pipe, start: 'top 70%', once: true, onEnter: () => p.show(0) });
       }
-
-      // ---------- footer skills ticker pause ----------
-      const fm = document.querySelector<HTMLElement>('.foot-marquee');
-      fm?.querySelector('.fm-pause')?.addEventListener('click', (e) => {
-        const on = fm.classList.toggle('paused');
-        (e.currentTarget as HTMLElement).setAttribute('aria-pressed', String(on));
-      });
 
       // ---------- blueprint frame: active corners, hatch progress ----------
       if (motion) {

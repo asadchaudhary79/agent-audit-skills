@@ -2,6 +2,7 @@
 // Frequently asked questions. Content lives in src/faq.ts so the landing page can reuse it.
 import '../styles/global.css';
 import Icon from '../components/Icon.astro';
+import SiteFooter from '../components/SiteFooter.astro';
 import { GITHUB, REPO } from '../data';
 import { faqGroups, faqCount, stripTags } from '../faq';
 
@@ -123,15 +124,7 @@ const jsonLd = {
       </div>
     </section>
 
-    <footer class="fq-foot">
-      <span>MIT License · Free and open source</span>
-      <nav aria-label="Footer">
-        <a href="/">Home</a>
-        <a href="/docs/">Docs</a>
-        <a href={`${GITHUB}/blob/main/CHANGELOG.md`} target="_blank" rel="noopener">Changelog</a>
-        <a href={`${GITHUB}/blob/main/SECURITY.md`} target="_blank" rel="noopener">Security policy</a>
-      </nav>
-    </footer>
+    <SiteFooter />
 
     <script>
       const input = document.getElementById('fq-q') as HTMLInputElement;
@@ -246,19 +239,18 @@ const jsonLd = {
   .fq-empty a { color: var(--blue); }
 
   .fq-cta { border-top: 1px solid var(--line); background: var(--bg-2); }
+  .fq-page .footer { border-top: 1px solid var(--line); }
   .fq-cta-in { max-width: 1240px; margin: 0 auto; padding: 56px var(--pad); display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 20px 40px; align-items: center; }
   .fq-cta h2 { margin: 0; font-size: 28px; letter-spacing: -.03em; font-weight: 600; }
   .fq-cta p { margin: 6px 0 0; color: var(--ink-2); }
-  .fq-cmd { grid-column: 1; display: flex; align-items: center; gap: 8px; max-width: 560px; min-width: 0; padding: 0 6px 0 16px; height: 48px; background: #0f0f1a; color: #e8e8f0; }
-  .fq-cmd code { flex: 1; min-width: 0; overflow-x: auto; white-space: nowrap; font-size: 14px; }
+  .fq-cmd { grid-column: 1; display: flex; align-items: center; gap: 8px; width: 100%; max-width: 600px; min-width: 0; padding: 0 6px 0 16px; height: 48px; background: #0f0f1a; color: #e8e8f0; }
+  .fq-cmd code { flex: 1; min-width: 0; overflow-x: auto; white-space: nowrap; font-size: 14px; scrollbar-width: none; }
+  .fq-cmd code::-webkit-scrollbar { display: none; }
   .fq-copy { flex: none; width: 36px; height: 36px; display: grid; place-items: center; background: transparent; border: 0; color: #b8b8c8; cursor: pointer; }
   .fq-copy:hover { color: #fff; }
   .fq-copy.done { color: #7ee2a8; }
   .fq-cta-links { grid-column: 2; grid-row: 1 / span 2; display: flex; gap: 12px; }
 
-  .fq-foot { max-width: 1240px; margin: 0 auto; padding: 22px var(--pad); display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; font-size: 14px; color: var(--ink-3); }
-  .fq-foot nav { display: flex; gap: 20px; flex-wrap: wrap; }
-  .fq-foot a:hover { color: var(--blue); }
 
   @media (max-width: 960px) {
     .fq-main { grid-template-columns: 1fr; gap: 28px; }
