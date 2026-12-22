@@ -31,6 +31,20 @@ that support skills. For a plain chat tool, use the single-prompt version in [`p
 
 **Website:** https://agent-audit-skills.vercel.app · step-by-step install and usage guide.
 
+## Demo video
+
+<p align="center">
+  <a href="https://agent-audit-skills.vercel.app/demo/agent-audit-skills-demo.mp4">
+    <img src=".github/readme/demo-poster.webp" alt="Watch the 3:35 demo: three skills run on OWASP NodeGoat" width="100%">
+  </a>
+</p>
+
+Three skills run one by one on [OWASP NodeGoat](https://github.com/OWASP/NodeGoat), an app made vulnerable
+on purpose for training: `quick-project-scan`, `security-audit` and `dependency-audit`. Every terminal
+line, finding and report in the video comes from that run (26 findings, 25 verified against the code).
+[Watch it](https://agent-audit-skills.vercel.app/demo/agent-audit-skills-demo.mp4) or
+[download the MP4](front/public/demo/agent-audit-skills-demo.mp4).
+
 ## See it in action
 
 <table>
