@@ -902,6 +902,30 @@ const footCols: { title: string; links: [string, string][] }[] = [
         toggle?.setAttribute('aria-expanded', 'false');
       }));
 
+      // highlight the nav link for the section in view
+      const navMap = new Map<Element, HTMLAnchorElement>();
+      links?.querySelectorAll<HTMLAnchorElement>('a[href^="#"]').forEach((a) => {
+        const sec = document.querySelector(a.getAttribute('href')!);
+        if (sec && !a.classList.contains('btn')) navMap.set(sec, a);
+      });
+      if (navMap.size && 'IntersectionObserver' in window) {
+        const io = new IntersectionObserver((entries) => {
+          entries.forEach((e) => {
+            const a = navMap.get(e.target);
+            if (!a) return;
+            if (e.isIntersecting) {
+              navMap.forEach((x) => { x.classList.remove('active'); x.removeAttribute('aria-current'); });
+              a.classList.add('active');
+              a.setAttribute('aria-current', 'location');
+            } else if (a.classList.contains('active')) {
+              a.classList.remove('active');
+              a.removeAttribute('aria-current');
+            }
+          });
+        }, { rootMargin: '-45% 0px -50% 0px' });
+        navMap.forEach((_, sec) => io.observe(sec));
+      }
+
       // copy buttons
       document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((b) => {
         b.addEventListener('click', async () => {
@@ -947,6 +971,24 @@ const footCols: { title: string; links: [string, string][] }[] = [
         cards.forEach((k) => { k.hidden = g !== 'All' && k.dataset.group !== g; });
       }));
 
+      // Auto-playing demos switch between panes of different heights. Measure every state once and
+      // reserve the tallest, so the page below never jumps while a demo plays (layout shift).
+      const lockHeight = (el: HTMLElement, count: number, apply: (i: number) => void, current: () => number) => {
+        const measure = () => {
+          el.classList.add('measuring');
+          el.style.minHeight = '';
+          let max = 0;
+          for (let i = 0; i < count; i++) { apply(i); max = Math.max(max, el.offsetHeight); }
+          apply(current());
+          el.style.minHeight = `${Math.ceil(max)}px`;
+          el.classList.remove('measuring');
+        };
+        measure();
+        document.fonts?.ready.then(measure);
+        let w = innerWidth;
+        addEventListener('resize', () => { if (innerWidth !== w) { w = innerWidth; measure(); } });
+      };
+
       // hero demo: tabs rotate every few seconds unless paused or reduced motion
       const demo = document.querySelector<HTMLElement>('.demo');
       if (demo) {
@@ -972,6 +1014,7 @@ const footCols: { title: string; links: [string, string][] }[] = [
             bar.style.animation = '';
           });
         };
+        lockHeight(demo, dTabs.length, (i) => demo.querySelectorAll<HTMLElement>('[data-demo]').forEach((el) => { el.hidden = el.dataset.demo !== String(i); }), () => cur);
         const stop = () => { clearInterval(timer); timer = 0; demo.classList.add('paused'); pause.setAttribute('aria-pressed', 'true'); pause.setAttribute('aria-label', 'Play demo'); };
         const play = () => { stop(); demo.classList.remove('paused'); pause.setAttribute('aria-pressed', 'false'); pause.setAttribute('aria-label', 'Pause demo'); timer = window.setInterval(() => show((cur + 1) % dTabs.length), 5200); };
         dTabs.forEach((t, j) => t.addEventListener('click', () => { show(j); if (timer) play(); }));
@@ -1096,7 +1139,23 @@ const footCols: { title: string; links: [string, string][] }[] = [
         const tabsF = [...td.querySelectorAll<HTMLButtonElement>('[data-flow-tab]')];
         const panesF = [...td.querySelectorAll<HTMLElement>('[data-flow]')];
         const pauseF = td.querySelector<HTMLButtonElement>('.td-pause')!;
+        let curF = 0;
+        // measure every pane with its full prompt; also pin each prompt's height so typing never pushes the steps down
+        const typed = new Map<HTMLElement, string>();
+        lockHeight(td, panesF.length, (i) => panesF.forEach((el, j) => {
+          el.hidden = j !== i;
+          const t = el.querySelector<HTMLElement>('.td-text');
+          const pr = el.querySelector<HTMLElement>('.td-prompt');
+          if (j !== i || !t || !pr) return;
+          if (!typed.has(t)) typed.set(t, t.textContent || '');
+          t.textContent = t.dataset.text || '';
+          pr.style.minHeight = '';
+          pr.style.minHeight = `${pr.offsetHeight}px`;
+        }), () => curF);
+        typed.forEach((v, t) => { t.textContent = v; });
+        typed.clear();
         const p = player(panesF.length, (i) => {
+          curF = i;
           panesF.forEach((el, j) => { el.hidden = j !== i; });
           tabsF.forEach((t, j) => { t.classList.toggle('on', j === i); t.setAttribute('aria-selected', String(j === i)); });
           const pane = panesF[i];
@@ -1125,7 +1184,14 @@ const footCols: { title: string; links: [string, string][] }[] = [
         const panesP = [...pipe.querySelectorAll<HTMLElement>('[data-pipe]')];
         const pauseP = pipe.querySelector<HTMLButtonElement>('.pipe-pause')!;
         const DUR = 5.2;
+        let curP = 0;
+        const applyP = (i: number) => {
+          items.forEach((it, j) => it.classList.toggle('on', j === i));
+          panesP.forEach((el) => { el.hidden = el.dataset.pipe !== String(i); });
+        };
+        lockHeight(pipe, items.length, applyP, () => curP);
         const p = player(items.length, (i) => {
+          curP = i;
           items.forEach((it, j) => { it.classList.toggle('on', j === i); it.querySelector('button')!.setAttribute('aria-selected', String(j === i)); });
           panesP.forEach((el) => { el.hidden = el.dataset.pipe !== String(i); });
           if (!reduce) {

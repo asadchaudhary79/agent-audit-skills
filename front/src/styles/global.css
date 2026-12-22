@@ -93,8 +93,12 @@ h1, h2, h3, h4, p { margin: 0; }
 .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; letter-spacing: -.02em; }
 .brand-mark { width: 30px; height: 30px; border-radius: 2px; }
 .nav-links { display: flex; gap: 6px; margin-left: auto; align-items: center; }
-.nav-links a { padding: 6px 11px; font-size: 15.5px; font-weight: 500; color: var(--ink-2); border-radius: var(--radius); transition: color .15s; }
-.nav-links a:hover { color: var(--ink); }
+.nav-links a { position: relative; padding: 6px 11px; font-size: 15.5px; font-weight: 500; color: var(--ink-2); border-radius: var(--radius); transition: color .15s, background-color .15s; }
+.nav-links a:hover { color: var(--ink); background: var(--bg-2, #f4f4f8); }
+.nav-links a.active { color: var(--blue); }
+.nav-links a:not(.btn):not(.nav-gh)::after { content: ''; position: absolute; left: 11px; right: 11px; bottom: -1px; height: 2px; background: var(--blue); transform: scaleX(0); transition: transform .25s ease; }
+.nav-links a.active::after { transform: scaleX(1); }
+@media (max-width: 1100px) { .nav-links a:not(.btn):not(.nav-gh)::after { display: none; } }
 .nav-cta { margin-left: 8px; }
 .nav-links a.btn-primary, .nav-links a.btn-primary:hover { color: #fff; }
 .nav-toggle { display: none; margin-left: auto; width: 40px; height: 40px; align-items: center; justify-content: center; border: 1px solid var(--line); border-radius: var(--radius); }
@@ -439,7 +443,7 @@ h1, h2, h3, h4, p { margin: 0; }
 .panel .note { font-size: 14.5px; color: var(--ink-2); margin-bottom: 14px; }
 .cmd { position: relative; background: var(--dark); margin-bottom: 12px; border: 1px solid var(--dark-line); }
 .cmd-t { font-size: 12px; font-family: var(--mono); color: #8b8b96; padding: 10px 16px 0; }
-.cmd pre { margin: 0; padding: 12px 88px 14px 16px; color: #e8e8ee; font-size: 13px; line-height: 1.8; white-space: pre-wrap; word-break: break-all; }
+.cmd pre { margin: 0; padding: 12px 88px 14px 16px; color: #e8e8ee; font-size: 13px; line-height: 1.8; white-space: pre; overflow-x: auto; scrollbar-width: thin; scrollbar-color: #3a3a46 transparent; }
 .cmd pre .pr { color: #8b84ff; user-select: none; }
 .copy { position: absolute; top: 10px; right: 10px; font-size: 12px; color: #c8c8d2; border: 1px solid var(--dark-line); background: var(--dark-2); padding: 4px 10px; display: inline-flex; gap: 6px; align-items: center; transition: all .15s; }
 .copy:hover { color: #fff; border-color: #444450; }
@@ -563,3 +567,13 @@ h1, h2, h3, h4, p { margin: 0; }
 .foot-main, .foot-bottom { max-width: var(--frame); margin-left: auto; margin-right: auto; }
 .foot-marquee > * { min-width: 0; }
 .proof-links { display: flex; gap: 22px; flex-wrap: wrap; flex: none; }
+/* demos are measured once to reserve their tallest state (no layout shift) */
+.measuring, .measuring * { transition: none !important; }
+
+/* small polish: lift on hover for primary actions and cards */
+.btn-primary { box-shadow: 0 1px 0 rgba(255,255,255,.18) inset, 0 6px 18px -8px rgba(79, 70, 229, .55); }
+.btn:hover { transform: translateY(-1px); }
+.btn:active { transform: translateY(0); }
+@media (prefers-reduced-motion: reduce) { .btn:hover { transform: none; } }
+/* the dotted backdrop behind the hero demo bleeds 40px right; keep it from widening the page on phones */
+.hero { overflow-x: clip; }
