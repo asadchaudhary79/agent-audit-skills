@@ -1,5 +1,5 @@
 name: Agent Audit Skills
-description: Run an audit skill (change-review by default) with Claude Code, upload SARIF and fail the job on new findings at or above a severity.
+description: Audit pull requests with Claude Code and agent skills, upload SARIF and fail only on new findings above a severity.
 author: Muhammad Asad Mushtaq
 branding:
   icon: shield
