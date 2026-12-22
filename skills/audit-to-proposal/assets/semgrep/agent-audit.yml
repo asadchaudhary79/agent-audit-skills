@@ -438,3 +438,99 @@ rules:
               - pattern: $U.password == $X
               - pattern: $X == $U.password
           - metavariable-regex: {metavariable: $X, regex: (?i)^(?!.*confirm).*$}
+      - patterns:
+          - pattern-inside: |
+              $U = {..., password, ...};
+              ...
+          - pattern: $COL.$OP($U, ...)
+          - metavariable-regex: {metavariable: $OP, regex: ^(insert|insertOne|insertMany|save|create)$}
+
+  # ---------- Express sessions, CSRF and headers (v1.5.2) ----------
+  - id: aas.express-session-cookie-insecure
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: >-
+      The session cookie is not set to secure (or httpOnly is turned off). The cookie can travel over plain
+      HTTP or be read by injected scripts. Set cookie: { secure: true, httpOnly: true, sameSite: "lax" }.
+    metadata: {area: SEC, cwe: ["CWE-614", "CWE-1004"], owasp: ["A07:2025"]}
+    pattern-either:
+      - patterns:
+          - pattern: $SESSION({...})
+          - pattern-not: "$SESSION({..., cookie: {..., secure: $S, ...}, ...})"
+          - metavariable-regex: {metavariable: $SESSION, regex: ^(session|expressSession)$}
+      - patterns:
+          - pattern-either:
+              - pattern: "$SESSION({..., cookie: {..., secure: false, ...}, ...})"
+              - pattern: "$SESSION({..., cookie: {..., httpOnly: false, ...}, ...})"
+          - metavariable-regex: {metavariable: $SESSION, regex: ^(session|expressSession)$}
+      - patterns:
+          - pattern: cookieSession({...})
+          - pattern-not: "cookieSession({..., secure: $S, ...})"
+
+  - id: aas.express-session-no-csrf
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: >-
+      The app uses cookie sessions but no CSRF protection is loaded in this file, and the session cookie has
+      no sameSite setting. Another site can submit forms as the signed-in user. Add CSRF tokens (csrf-csrf,
+      csrf-sync) or set cookie.sameSite to "lax" or "strict".
+    metadata: {area: SEC, cwe: ["CWE-352"], owasp: ["A01:2025"]}
+    patterns:
+      - pattern-inside: |
+          $APP = express();
+          ...
+      - pattern: $APP.use(session(...))
+      - pattern-not: "$APP.use(session({..., cookie: {..., sameSite: $X, ...}, ...}))"
+      - pattern-not-inside: |
+          $C = require("csurf");
+          ...
+      - pattern-not-inside: |
+          $C = require("csrf-csrf");
+          ...
+      - pattern-not-inside: |
+          $C = require("csrf-sync");
+          ...
+      - pattern-not-inside: |
+          $C = require("lusca");
+          ...
+      - pattern-not-inside: |
+          import $C from "csurf";
+          ...
+      - pattern-not-inside: |
+          import {...} from "csrf-csrf";
+          ...
+      - pattern-not-inside: |
+          import {...} from "csrf-sync";
+          ...
+
+  - id: aas.express-no-security-headers
+    languages: [javascript, typescript]
+    severity: INFO
+    message: >-
+      This Express app does not load helmet, so it sends no security headers (CSP, HSTS, X-Frame-Options,
+      nosniff) and still advertises X-Powered-By. Add app.use(helmet()) near the top.
+    metadata: {area: SEC, cwe: ["CWE-693", "CWE-1021"], owasp: ["A02:2025"]}
+    patterns:
+      - pattern: $APP = express()
+      - pattern-not-inside: |
+          $H = require("helmet");
+          ...
+      - pattern-not-inside: |
+          import $H from "helmet";
+          ...
+      - pattern-not-inside: |
+          $APP = express();
+          ...
+          $APP.use(helmet(...));
+
+  - id: aas.session-fixation-no-regenerate
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: >-
+      The user is stored in the existing session without req.session.regenerate(). If an attacker planted that
+      session id before login, they are now signed in as the victim. Regenerate the session, then set the user.
+    metadata: {area: SEC, cwe: ["CWE-384"], owasp: ["A07:2025"]}
+    patterns:
+      - pattern: $REQ.session.$K = $V
+      - metavariable-regex: {metavariable: $K, regex: (?i)^(user|userid|user_id|uid|account|accountid|auth|authenticated|loggedin|isloggedin)$}
+      - pattern-not-inside: $R.session.regenerate(...)

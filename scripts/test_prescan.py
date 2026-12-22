@@ -45,7 +45,8 @@ EXPRESS_HITS = {
     ("path-traversal-user-path", "src/routes/files.js"), ("command-injection-template", "src/routes/files.js"),
     ("mongo-where-injection", "src/routes/notes.js"), ("mass-assignment-orm-body", "src/routes/notes.js"),
     ("cors-wildcard-credentials", "src/server.js"), ("error-stack-in-response", "src/server.js"),
-    ("plaintext-password", "src/routes/auth.js"),
+    ("plaintext-password", "src/routes/auth.js"), ("express-session-cookie-insecure", "src/server.js"),
+    ("express-session-no-csrf", "src/server.js"), ("express-no-security-headers", "src/server.js"),
 }
 DECOY_FILES = {"app/api/orders/route.ts", "app/api/health/route.ts"}
 
