@@ -18,13 +18,15 @@ const skillGroups = (['Start here', 'Deep audits', 'Ship & report', 'Fix & sell'
 const docGroups = docsNav.filter((g) => g.tab === 'guides').map((g) => ({
   title: g.title, items: g.items.filter((i) => i.href !== '/docs/').slice(0, 5),
 }));
-const resources: { icon: string; title: string; text: string; href: string; ext?: boolean }[] = [
+const learn: { icon: string; title: string; text: string; href: string }[] = [
   { icon: 'file', title: 'Sample report', text: 'Every file a full audit writes, on a test app', href: '/sample-report/' },
-  { icon: 'target', title: 'Demo video', text: 'Three skills on OWASP NodeGoat, 3 minutes', href: '/demo/agent-audit-skills-demo.mp4', ext: true },
-  { icon: 'git', title: 'GitHub issues export', text: 'One ticket per finding, no duplicates', href: '/docs/reports/#turn-findings-into-github-issues' },
-  { icon: 'repeat', title: 'Changelog', text: `What changed, up to v${VERSION}`, href: `${GITHUB}/blob/main/CHANGELOG.md`, ext: true },
-  { icon: 'flag', title: 'Roadmap', text: 'What is planned next', href: `${GITHUB}/blob/main/ROADMAP.md`, ext: true },
-  { icon: 'wrench', title: 'Report a problem', text: 'Open an issue on GitHub', href: `${GITHUB}/issues`, ext: true },
+  { icon: 'git', title: 'GitHub issues export', text: 'One ticket per finding, with the fix and no duplicates', href: '/docs/reports/#turn-findings-into-github-issues' },
+];
+const project: { icon: string; title: string; href: string; badge?: string }[] = [
+  { icon: 'repeat', title: 'Changelog', href: `${GITHUB}/blob/main/CHANGELOG.md`, badge: `v${VERSION}` },
+  { icon: 'flag', title: 'Roadmap', href: `${GITHUB}/blob/main/ROADMAP.md` },
+  { icon: 'package', title: 'Releases', href: `${GITHUB}/releases` },
+  { icon: 'wrench', title: 'Report a problem', href: `${GITHUB}/issues/new` },
 ];
 const chev = '<svg class="mm-chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
 
@@ -360,15 +362,41 @@ const footCols: { title: string; links: [string, string][] }[] = [
           </div>
           <div class="mm" data-mm>
             <button class="mm-trigger" type="button" aria-expanded="false" aria-controls="mm-res">Resources<Fragment set:html={chev} /></button>
-            <div class="mm-panel mm-narrow mm-right" id="mm-res">
-              <ul class="mm-res">
-                {resources.map((r) => (
-                  <li><a href={r.href} class="mm-item" {...(r.ext ? { target: '_blank', rel: 'noopener' } : {})}>
-                    <span class="mm-ico"><Icon name={r.icon} size={15} /></span>
-                    <span><b>{r.title}</b><small>{r.text}</small></span>
-                  </a></li>
-                ))}
-              </ul>
+            <div class="mm-panel mm-narrow mm-right mm-respanel" id="mm-res">
+              <div class="mm-resgrid">
+                <div class="mm-col">
+                  <p class="mm-h">See it work</p>
+                  <a href="/demo/agent-audit-skills-demo.mp4" target="_blank" rel="noopener" class="mm-video">
+                    <span class="mm-thumb">
+                      <img src="/demo/demo-thumb.webp" alt="" width="640" height="360" loading="lazy" decoding="async" />
+                    </span>
+                    <b>Watch the demo</b>
+                    <small>Three skills on OWASP NodeGoat: 26 findings, 25 verified against the code.</small>
+                  </a>
+                  <ul>
+                    {learn.map((r) => (
+                      <li><a href={r.href} class="mm-item">
+                        <span class="mm-ico"><Icon name={r.icon} size={15} /></span>
+                        <span><b>{r.title}</b><small>{r.text}</small></span>
+                      </a></li>
+                    ))}
+                  </ul>
+                </div>
+                <div class="mm-col mm-proj">
+                  <p class="mm-h">Project</p>
+                  <ul>
+                    {project.map((r) => (
+                      <li><a href={r.href} target="_blank" rel="noopener" class="mm-plink">
+                        <Icon name={r.icon} size={15} /><span>{r.title}</span>{r.badge && <em>{r.badge}</em>}
+                      </a></li>
+                    ))}
+                  </ul>
+                  <a href={`${GITHUB}/blob/main/CHANGELOG.md`} target="_blank" rel="noopener" class="mm-new">
+                    <span class="mm-new-tag">New in v{updates[0].v}</span>
+                    <small>{updates[0].text}</small>
+                  </a>
+                </div>
+              </div>
             </div>
           </div>
           <a href="#how">How it works</a>
