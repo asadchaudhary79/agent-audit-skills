@@ -75,6 +75,10 @@ python3 scripts/issues_export.py docs/audit/2026-12-22 --repo your-org/your-app 
 
 `--create` uses the GitHub CLI (`gh`) you are already logged in with. The agent never runs it without asking.
 
+<figure class="shot"><img src="/docs/github-issues-list.webp" alt="GitHub issue list with five critical findings from a NodeGoat audit, each labelled audit, severity:critical and area:SEC or area:DEP" width="1060" height="466" loading="lazy" decoding="async" /><figcaption>The issues <code>--create</code> opened for the critical findings of the NodeGoat audit, in a private test repository.</figcaption></figure>
+
+<figure class="shot"><img src="/docs/github-issue.webp" alt="One GitHub issue: severity, a link to app/routes/contributions.js line 32, what is wrong, how it is triggered, impact, current and fixed code, do and don't rules and how to verify the fix" width="1060" height="1292" loading="lazy" decoding="async" /><figcaption>One issue: a link to the exact line, the current and fixed code, do and don't rules and how to verify the fix. Issue text as rendered by GitHub.</figcaption></figure>
+
 ## The health scorecard
 
 `00-README.md` scores each area from 1 to 5, with a one-line reason: Security, Payments and idempotency, Database design, Architecture, Code quality, Type safety, Performance, Testing, CI/CD and ops, Observability, Documentation, Dependency health and Compliance readiness.
