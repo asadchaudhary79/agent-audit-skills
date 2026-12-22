@@ -44,6 +44,7 @@ By default the reports go to `docs/audit/<YYYY-MM-DD>/` in the audited project. 
 | `23-accessibility.md` | `accessibility-audit` | WCAG 2.2 AA summary table and per-flow results |
 | `24-remediation-plan.md` | `remediation-planner` | Ordered fix units, test first; `24-remediation-log.md` when fixing |
 | `25-proposal.md` | `audit-to-proposal` | Client-facing scope of work with phases, hours and acceptance criteria |
+| `26-ai-security.md` | `ai-agent-security-audit` | AI features, tool risk matrix, ship verdict |
 | `change-review-<branch>.md` | `change-review` | Pre-merge review with a verdict |
 | `findings.json` | every skill | Canonical findings (see [Findings and severity](/docs/findings/)) |
 | `findings.csv` · `findings.sarif` | `findings_convert.py` | Spreadsheet import and GitHub code scanning |

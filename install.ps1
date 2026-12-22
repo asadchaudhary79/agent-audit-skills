@@ -46,7 +46,9 @@ if ($Agent.Count -eq 0) {
 
 $AllSkills = @("project-audit","quick-project-scan","security-audit","database-audit","payment-idempotency-audit",
   "architecture-review","code-quality-audit","dependency-audit","devops-audit","compliance-gap-audit",
-  "client-readiness-report","change-review")
+  "client-readiness-report","change-review","api-security-audit","threat-model","multi-tenant-isolation-audit",
+  "agent-config-audit","ai-agent-security-audit","performance-audit","accessibility-audit","remediation-planner",
+  "audit-to-proposal")
 if ($Skill.Count -eq 0) { $Skill = $AllSkills }
 
 $Tmp = Join-Path ([IO.Path]::GetTempPath()) ("aas-" + [guid]::NewGuid())

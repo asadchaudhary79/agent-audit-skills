@@ -32,6 +32,7 @@ COMMON = [
     ("scripts/recon.py", "scripts/recon.py"),
     ("scripts/prescan.py", "scripts/prescan.py"),
     ("scripts/audit_diff.py", "scripts/audit_diff.py"),
+    ("scripts/audit_gate.py", "scripts/audit_gate.py"),
     ("semgrep/agent-audit.yml", "assets/semgrep/agent-audit.yml"),
 ]
 
@@ -101,6 +102,8 @@ MAP: dict[str, list[tuple[str, str]]] = {
         checklist("change-review-checklist.md"),
     ] + PACKS,
     "audit-to-proposal": [("templates/proposal-template.md", "references/proposal-template.md")],
+    "ai-agent-security-audit": [checklist("ai-agent-security-checklist.md"), checklist("security-checklist.md")]
+    + RECON + PACKS,
 }
 
 

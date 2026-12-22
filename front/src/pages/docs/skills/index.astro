@@ -4,7 +4,7 @@ import { skills, REPO } from '../../../data';
 const groups = ['Start here', 'Deep audits', 'Ship & report', 'Fix & sell'] as const;
 const headings = groups.map((g) => ({ depth: 2, slug: g.toLowerCase().replace(/[^a-z]+/g, '-'), text: g }));
 ---
-<DocsLayout title="Skills reference" description="Twenty skills. Each one is a self-contained folder your agent loads when your request matches it." headings={headings} editPath="src/data.ts">
+<DocsLayout title="Skills reference" description="Twenty-one skills. Each one is a self-contained folder your agent loads when your request matches it." headings={headings} editPath="src/data.ts">
   <p>All skills write into the same report folder and share finding IDs, so you can run one, several, or <a href="/docs/skills/project-audit/">all of them at once</a>. Install a single skill with:</p>
   <pre><code>npx skills add {REPO} --skill &lt;name&gt;</code></pre>
   {groups.map((g, i) => (

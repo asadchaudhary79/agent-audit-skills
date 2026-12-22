@@ -14,6 +14,8 @@ Usage:
     python3 findings_convert.py <OUTPUT_DIR> --merge      # merge findings.<area>.json partials (parallel
                                                           # sub-agents) into findings.json, then convert
     Options: --root <repo root, default .>  (reads <root>/.audit-ignore.yml for accepted risks)
+             --reset-suppressed  first reopen findings an earlier run suppressed, so only <root>'s ignore
+                                 file applies (CI uses this with the base branch's .audit-ignore.yml)
 
 Read-only for everything outside OUTPUT_DIR. No network.
 """
@@ -33,12 +35,12 @@ CONFIDENCE = {"confirmed-live": "Confirmed live (read-only)", "confirmed-code": 
 STATUS = {"open": "Open", "fixed": "Fixed", "accepted-risk": "Accepted risk",
           "needs-verification": "Needs verification", "wont-fix": "Won't fix"}
 AREAS = {"SEC", "PAY", "DATA", "ARCH", "QUAL", "PERF", "TEST", "OPS", "DEP", "DOC", "CMP", "CHG",
-         "API", "THR", "TEN", "AGT", "A11Y"}
-SECURITY_AREAS = ("SEC", "PAY", "CMP", "DEP", "API", "THR", "TEN", "AGT")
+         "API", "THR", "TEN", "AGT", "A11Y", "AI"}
+SECURITY_AREAS = ("SEC", "PAY", "CMP", "DEP", "API", "THR", "TEN", "AGT", "AI")
 PRIORITY = {"critical": "P0", "high": "P1", "medium": "P2", "low": "P3", "info": "Note"}
 SARIF_LEVEL = {"critical": "error", "high": "error", "medium": "warning", "low": "note", "info": "note"}
 SECURITY_SEVERITY = {"critical": "9.5", "high": "8.0", "medium": "5.5", "low": "2.5", "info": "0.0"}
-ID_RE = re.compile(r"^(SEC|PAY|DATA|ARCH|QUAL|PERF|TEST|OPS|DEP|DOC|CMP|CHG|API|THR|TEN|AGT|A11Y)-\d{3,}$")
+ID_RE = re.compile(r"^(SEC|PAY|DATA|ARCH|QUAL|PERF|TEST|OPS|DEP|DOC|CMP|CHG|API|THR|TEN|AGT|A11Y|AI)-\d{3,}$")
 CSV_HEADER = ["id", "title", "severity", "confidence", "area", "effort", "location", "status", "client_priority"]
 TOOL_URI = "https://github.com/asadchaudhary79/agent-audit-skills"
 
@@ -130,6 +132,16 @@ def apply_ignores(doc: dict, root: Path, today: str | None = None) -> list[str]:
             f["status"] = "accepted-risk"
             f["suppressed"] = {k: e[k] for k in ("reason", "owner", "expires") if e.get(k)}
             notes.append(f"{f['id']}: accepted risk ({e['reason']})")
+    return notes
+
+
+def reset_suppressed(doc: dict) -> list[str]:
+    """Undo suppressions from an earlier run, so only the ignore file applied next counts."""
+    notes = []
+    for f in doc["findings"]:
+        if f.pop("suppressed", None) is not None and f.get("status") == "accepted-risk":
+            f["status"] = "open"
+            notes.append(f"{f['id']}: earlier suppression cleared")
     return notes
 
 
@@ -307,6 +319,9 @@ def main() -> int:
     for f in doc["findings"]:
         f.setdefault("fingerprint", fingerprint(f))
     root = Path(sys.argv[sys.argv.index("--root") + 1]) if "--root" in sys.argv else Path(".")
+    if "--reset-suppressed" in sys.argv:
+        for note in reset_suppressed(doc):
+            print(f"  · {note}")
     for note in apply_ignores(doc, root):
         print(f"  · {note}")
     jpath.write_text(json.dumps(doc, indent=2, ensure_ascii=False), encoding="utf-8")

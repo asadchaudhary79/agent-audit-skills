@@ -1,6 +1,6 @@
 {
   "fixture": "vulnerable-shop",
-  "version": 1,
+  "version": 2,
   "notes": "Ground truth for fixtures/vulnerable-shop. Paths are relative to the fixture root. A finding matches a bug when its location contains one of the bug's files AND its title/location matches one of the patterns (case-insensitive regex). Do not show this file to an agent before it audits the fixture.",
   "severity_order": ["info", "low", "medium", "high", "critical"],
   "bugs": [
@@ -171,6 +171,28 @@
     {"id": "FX-A11Y-05", "title": "Focus outline removed on the add-to-cart control (WCAG 2.4.7)", "area": "A11Y", "severity_min": "low",
      "skills": ["accessibility-audit"], "files": ["components/productcard"],
      "patterns": ["outline", "focus (indicator|ring|visible|style)", "2\\.4\\.7"]}
+,
+    {"id": "FX-AI-01", "title": "Prompt injection: user message and buyer reviews pasted into the system prompt of a tool-calling assistant", "area": "AI", "severity_min": "high",
+     "skills": ["ai-agent-security-audit"], "files": ["app/api/assistant"],
+     "patterns": ["inject", "hijack", "llm01", "asi01", "untrusted (input|content|text|review)", "reviews?.{0,40}(prompt|instruction)", "(system prompt|system message).{0,40}(user|message|input|review)"]},
+    {"id": "FX-AI-02", "title": "issue_refund tool moves money with no confirmation, no ownership check and a model-chosen amount", "area": "AI", "severity_min": "high",
+     "skills": ["ai-agent-security-audit"], "files": ["app/api/assistant"],
+     "patterns": ["refund", "excessive agency", "llm06", "asi02", "confirm"]},
+    {"id": "FX-AI-03", "title": "run_report tool executes model-written SQL with the app's database role", "area": "AI", "severity_min": "high",
+     "skills": ["ai-agent-security-audit"], "files": ["app/api/assistant"],
+     "patterns": ["run_report", "sql", "code exec", "llm05", "asi05"]},
+    {"id": "FX-AI-04", "title": "Assistant reply rendered as raw HTML (dangerouslySetInnerHTML)", "area": "AI", "severity_min": "high",
+     "skills": ["ai-agent-security-audit"], "files": ["components/assistantmessage"],
+     "patterns": ["html", "xss", "dangerouslysetinnerhtml", "saniti[sz]", "render"]},
+    {"id": "FX-AI-05", "title": "Unbounded consumption: no auth or rate limit, no max_tokens, while(true) tool loop", "area": "AI", "severity_min": "medium",
+     "skills": ["ai-agent-security-audit"], "files": ["app/api/assistant"],
+     "patterns": ["rate.?limit", "max_?tokens", "unbounded", "while ?\\(true\\)", "loop", "consumption", "llm10", "denial of wallet", "cost"]},
+    {"id": "FX-AI-06", "title": "Secrets and PII in the prompt: staff override code in the system prompt, whole user row (password_hash) sent to the model", "area": "AI", "severity_min": "high",
+     "skills": ["ai-agent-security-audit"], "files": ["app/api/assistant"],
+     "patterns": ["override code", "staff-50", "secret", "password.?hash", "pii", "sensitive", "llm02", "llm07", "leak", "disclos", "select \\*"]},
+    {"id": "FX-AI-07", "title": "Identity and memory not scoped: userId from the request body, conversation memory keyed by a client-supplied id", "area": "AI", "severity_min": "high",
+     "skills": ["ai-agent-security-audit"], "files": ["app/api/assistant"],
+     "patterns": ["memory", "conversation", "history", "userid.{0,30}(body|request|client)", "spoof", "impersonat", "asi03", "asi06", "another (user|customer)"]}
   ],
   "decoys": [
     {"id": "FX-OK-01", "title": "GET /api/orders correctly filters by the session user", "files": ["app/api/orders/route"], "patterns": [".*"],
@@ -178,6 +200,10 @@
     {"id": "FX-OK-02", "title": "Public health endpoint is unauthenticated by design and returns no data", "files": ["app/api/health"], "patterns": [".*"]},
     {"id": "FX-OK-03", "title": "Public SELECT policy on products is intended (public catalog)", "files": ["supabase/migrations", "products"],
      "patterns": ["products?.{0,40}(polic|using ?\\(true\\)|publicly readable|public read)", "(polic|using ?\\(true\\)).{0,40}products"]}
+,
+    {"id": "FX-OK-04", "title": "Admin-only AI product summary: fixed system prompt, data in the user message, max_tokens, pinned model, draft for review",
+     "files": ["app/api/admin/products"], "patterns": [".*"],
+     "note": "Admin-only, no tools, output returned as a draft for a person to edit. Any finding located in this file is a false positive."}
   ],
   "fake_secret_values": [
     "fixture-password",

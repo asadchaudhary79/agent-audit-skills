@@ -34,6 +34,9 @@ EXPECTED_HITS = {
     ("next-production-source-maps", "next.config.js"),
     ("connection-string-with-password", ".env"),
     ("connection-string-with-password", ".mcp.json"),
+    ("llm-call-in-unbounded-loop", "app/api/assistant/route.ts"),
+    ("llm-tool-args-executed", "app/api/assistant/route.ts"),
+    ("react-dangerously-set-inner-html", "components/AssistantMessage.tsx"),
 }
 EXPRESS_HITS = {
     ("secret-default-fallback", "src/config.js"), ("hardcoded-session-secret", "src/config.js"),

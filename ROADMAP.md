@@ -44,7 +44,7 @@ Where this project is going, in order. Each phase builds on the previous one. St
 | 3.6 | `accessibility-audit` (WCAG 2.2 AA from code) | ✅ v1.3 |
 | 3.7 | `remediation-planner` (ordered fix plan; fix one finding per branch, test first) | ✅ v1.3 |
 | 3.8 | `audit-to-proposal` (findings → SOW with phases, hours and acceptance criteria) | ✅ v1.3 |
-| 3.9 | `ai-agent-security-audit` (OWASP Top 10 for Agentic Applications 2026, for apps that ship agents) | ⏳ |
+| 3.9 | `ai-agent-security-audit` (OWASP Top 10 for Agentic Applications 2026, for apps that ship agents) | ✅ v1.4 |
 | 3.10 | `mobile-app-audit` | ⏳ |
 | 3.11 | Packs for detected stacks without one: Firebase, NestJS, FastAPI, Flask, Drizzle, SvelteKit, Nuxt | ⏳ |
 | 3.12 | Languages beyond JS/Python: Laravel/PHP, Rails, Spring Boot, Go, .NET (recon, packs, Semgrep rules) | ⏳ |
@@ -52,8 +52,8 @@ Where this project is going, in order. Each phase builds on the previous one. St
 ## Phase 4 — Automation & integrations (v2.0) ⏳
 
 - HTML report with severity charts, exportable to PDF, with optional company branding.
-- GitHub Action: run `change-review` on PRs, upload SARIF, block on a severity threshold; skip fork
-  PRs by default (prompt-injection safety).
+- ✅ v1.4 — GitHub Action: run `change-review` on PRs, upload SARIF, block on a severity threshold; skip fork
+  PRs by default (prompt-injection safety). Baselines with `audit_gate.py`.
 - Export findings to GitHub Issues / Linear / Jira with P0–P3 labels.
 - Scheduled monthly dependency + DevOps audit workflow template.
 - Codex marketplace instructions and `agents/openai.yaml` for ChatGPT workspace import.

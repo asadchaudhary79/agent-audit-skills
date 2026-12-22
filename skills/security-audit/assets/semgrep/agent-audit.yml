@@ -294,3 +294,36 @@ rules:
     paths:
       exclude: ["*.md", ".env.example", "*.example"]
     pattern-regex: (?i)\b(mongodb(\+srv)?|postgres(ql)?|mysql|redis|amqp)://[^:\s/"'@]+:[^@\s"'$]{3,}@
+
+  - id: aas.llm-call-in-unbounded-loop
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: A model call inside while(true). A tool-calling loop needs a maximum number of steps and a timeout, or a prompt can make it run (and bill) forever.
+    metadata: {area: AI, cwe: ["CWE-770"], owasp: ["LLM10:2025"]}
+    patterns:
+      - pattern-inside: |
+          while (true) { ... }
+      - pattern-either:
+          - pattern: $C.chat.completions.create(...)
+          - pattern: $C.messages.create(...)
+          - pattern: $C.responses.create(...)
+          - pattern: generateText(...)
+          - pattern: streamText(...)
+
+  - id: aas.llm-tool-args-executed
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: Arguments chosen by the model in a tool call are executed as SQL or code. Use a narrow tool with fixed, parameterized queries instead.
+    metadata: {area: AI, cwe: ["CWE-94", "CWE-89"], owasp: ["LLM05:2025"]}
+    patterns:
+      - pattern-either:
+          - pattern-inside: |
+              const $A = JSON.parse($CALL.function.arguments);
+              ...
+          - pattern-inside: |
+              let $A = JSON.parse($CALL.function.arguments);
+              ...
+      - pattern: $FN($A.$F, ...)
+      - metavariable-regex:
+          metavariable: $FN
+          regex: (^|\.)(query|execute|exec|execSync|eval|raw|\$queryRawUnsafe|\$executeRawUnsafe|unsafe)$

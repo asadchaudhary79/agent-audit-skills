@@ -5,7 +5,7 @@ their code.** All keys and passwords in them are fake.
 
 | Fixture | Stack | Purpose | Ground truth |
 |---|---|---|---|
-| `vulnerable-shop/` | Next.js + Postgres/Supabase + Stripe | 54 planted bugs + 3 decoys (recall), incl. agent config, accessibility and performance | `expected/vulnerable-shop.json` |
+| `vulnerable-shop/` | Next.js + Postgres/Supabase + Stripe | 61 planted bugs + 4 decoys (recall), incl. agent config, AI features, accessibility and performance | `expected/vulnerable-shop.json` |
 | `clean-shop/` | Same shop, every bug fixed | Precision: no Medium+ findings expected | `expected/clean-shop.json` |
 | `express-mongo-api/` | Express 5 + MongoDB/Mongoose | 21 planted bugs + 2 decoys, different stack | `expected/express-mongo-api.json` |
 

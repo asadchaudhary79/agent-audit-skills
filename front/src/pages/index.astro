@@ -8,7 +8,7 @@ import {
 
 const title = 'Agent Audit Skills: open-source audit skills for AI coding agents';
 const description =
-  'Twenty open-source skills that turn Claude Code, Codex, Cursor and other AI agents into careful auditors of security, APIs, databases, payments, tenancy, performance and accessibility. Scanners first, every finding verified against the code.';
+  'Twenty-one open-source skills that turn Claude Code, Codex, Cursor and other AI agents into careful auditors of security, APIs, databases, payments, tenancy, AI features, performance and accessibility. Scanners first, every finding verified against the code.';
 
 const headline: { t: string; hl?: boolean; br?: boolean }[] = [
   { t: 'Audit' }, { t: 'any', br: true }, { t: 'codebase', hl: true, br: true }, { t: 'with' }, { t: 'your' }, { t: 'AI.' },
@@ -52,10 +52,10 @@ const demos: { label: string; skill: string; prompt: string; heading: string; fi
   },
 ];
 const heroStats: [string, string, string][] = [
-  ['20', 'Audit skills', 'layers'],
+  ['21', 'Audit skills', 'layers'],
   ['7+', 'AI agents', 'bot'],
-  ['28', 'Semgrep rules', 'shield'],
-  ['75', 'Planted bugs', 'target'],
+  ['30', 'Semgrep rules', 'shield'],
+  ['82', 'Planted bugs', 'target'],
   ['0', 'False positives', 'check'],
 ];
 
@@ -179,14 +179,14 @@ const stack: [string, string][] = [
 
 // ---------- proof ----------
 const fixtures = [
-  { name: 'vulnerable-shop', stack: 'Next.js · Stripe · Postgres', quote: '54 planted bugs and 3 decoys across security, payments, data, agent config and accessibility.', found: '15 of 54', pct: 28 },
+  { name: 'vulnerable-shop', stack: 'Next.js · Stripe · Postgres', quote: '61 planted bugs and 4 decoys across security, payments, data, agent config, AI features and accessibility.', found: '18 of 61', pct: 30 },
   { name: 'express-mongo-api', stack: 'Express 5 · MongoDB', quote: '21 planted bugs in a second stack, so the skills can’t just memorise one app.', found: '11 of 21', pct: 52 },
 ];
 const proofStats: [string, string, string][] = [
-  ['75', 'Planted bugs', 'target'],
+  ['82', 'Planted bugs', 'target'],
   ['3', 'Fixture apps', 'layers'],
   ['0', 'Decoy false positives', 'check'],
-  ['28', 'Local Semgrep rules', 'shield'],
+  ['30', 'Local Semgrep rules', 'shield'],
 ];
 
 // ---------- learn ----------
@@ -201,9 +201,9 @@ const guides = [
 
 // ---------- latest updates (from CHANGELOG.md) ----------
 const updates = [
+  { v: '1.4.0', date: 'Dec 22, 2026', text: 'ai-agent-security-audit for AI features (OWASP LLM and Agentic Top 10), a GitHub Action that fails PRs on new findings, and audit_gate.py with baselines.' },
   { v: '1.3.0', date: 'Dec 21, 2026', text: 'Eight new skills: API security, threat model, tenant isolation, agent config, performance, accessibility, remediation planner and audit-to-proposal.' },
   { v: '1.2.0', date: 'Dec 21, 2026', text: 'findings.json as the canonical output, SARIF 2.1.0 for GitHub, and verify_findings.py for every file:line.' },
-  { v: '1.1.0', date: 'Dec 11, 2026', text: 'The vulnerable-shop fixture with planted bugs and decoys, plus scoring for recall and false positives.' },
 ];
 
 // ---------- footer ----------
@@ -303,7 +303,7 @@ const footCols: { title: string; links: [string, string][] }[] = [
               ))}
             </h1>
             <p class="lede fade-up" style="--d:500ms">
-              Twenty skills that turn Claude Code, Codex, Cursor and other agents into careful auditors.
+              Twenty-one skills that turn Claude Code, Codex, Cursor and other agents into careful auditors.
               Scanners run first, every finding is checked against the real code, and the report is one a client can read.
             </p>
             <div class="hero-ctas fade-up" style="--d:650ms">
@@ -625,7 +625,7 @@ const footCols: { title: string; links: [string, string][] }[] = [
           <div class="head-split reveal">
             <div class="head">
               <span class="eyebrow">The skills</span>
-              <h2 class="h2">Twenty skills, <span class="hl">one report folder.</span></h2>
+              <h2 class="h2">Twenty-one skills, <span class="hl">one report folder.</span></h2>
             </div>
             <p class="sub">Your agent picks the right skill from what you ask, or you can name one. All of them write to the same folder and share finding IDs like <code>SEC-001</code>, <code>PAY-002</code> and <code>TEN-001</code>.</p>
           </div>
@@ -854,7 +854,7 @@ const footCols: { title: string; links: [string, string][] }[] = [
       <div class="foot-main">
         <div class="foot-cta">
           <h5>Install in one command</h5>
-          <p>All 20 skills, for every agent on your machine. Free and open source under MIT.</p>
+          <p>All 21 skills, for every agent on your machine. Free and open source under MIT.</p>
           <div class="cmd">
             <pre><code><span class="pr">$ </span>{quick}</code></pre>
             <button class="copy" data-copy={quick}><Icon name="copy" size={12} /><span>Copy</span></button>

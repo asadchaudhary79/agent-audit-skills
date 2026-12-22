@@ -9,7 +9,7 @@ You need an AI coding agent that supports Agent Skills, such as Claude Code, Ope
 
 ## Install the skills
 
-Pick one. Both install all 20 skills.
+Pick one. Both install all 21 skills.
 
 ```bash
 # Works with 55+ agents
@@ -36,7 +36,7 @@ On Windows PowerShell use `irm https://raw.githubusercontent.com/asadchaudhary79
 
 3. Open `docs/audit/<today>/01-project-overview.md` and `17-onboarding-guide.md`.
 
-<div class="callout tip"><b>Try it on the test app first</b><p>The repository ships <code>fixtures/vulnerable-shop</code>, a small Next.js and Stripe shop with 54 planted bugs. Clone the repo, open your agent in that folder and ask for a security audit to see what a full report looks like.</p></div>
+<div class="callout tip"><b>Try it on the test app first</b><p>The repository ships <code>fixtures/vulnerable-shop</code>, a small Next.js and Stripe shop with 61 planted bugs. Clone the repo, open your agent in that folder and ask for a security audit to see what a full report looks like.</p></div>
 
 ## Run a focused audit
 

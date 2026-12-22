@@ -93,7 +93,9 @@ else
   if [ ${#SKILLS[@]} -eq 0 ]; then
     SKILLS=(project-audit quick-project-scan security-audit database-audit payment-idempotency-audit \
             architecture-review code-quality-audit dependency-audit devops-audit compliance-gap-audit \
-            client-readiness-report change-review)
+            client-readiness-report change-review api-security-audit threat-model multi-tenant-isolation-audit \
+            agent-config-audit ai-agent-security-audit performance-audit accessibility-audit remediation-planner \
+            audit-to-proposal)
   fi
 fi
 

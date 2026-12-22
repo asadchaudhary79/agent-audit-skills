@@ -102,12 +102,28 @@ def validate_plugin_json() -> list[str]:
     return errs
 
 
+def validate_installers(names: set[str]) -> list[str]:
+    """The installers' default skill lists must name every skill folder (and nothing else)."""
+    errs = []
+    ps1 = (ROOT / "install.ps1").read_text(encoding="utf-8")
+    m = re.search(r"\$AllSkills = @\((.*?)\)", ps1, re.S)
+    listed = set(re.findall(r'"([a-z0-9-]+)"', m.group(1))) if m else set()
+    sh = (ROOT / "install.sh").read_text(encoding="utf-8")
+    m2 = re.search(r"SKILLS=\(([a-z0-9 \\\n-]+)\)", sh)
+    listed_sh = set(re.findall(r"[a-z0-9-]+", m2.group(1))) if m2 else set()
+    for label, got in (("install.ps1 $AllSkills", listed), ("install.sh uninstall list", listed_sh)):
+        if got != names:
+            errs.append(f"{label} out of date: missing {sorted(names - got)}, unknown {sorted(got - names)}")
+    return errs
+
+
 def main() -> int:
     folders = sorted(p for p in SKILLS.iterdir() if p.is_dir())
     errors: list[str] = []
     for f in folders:
         errors += validate_skill(f)
     errors += validate_plugin_json()
+    errors += validate_installers({f.name for f in folders})
     if errors:
         print("\n".join(f"✗ {e}" for e in errors))
         print(f"\n{len(errors)} problem(s) in {len(folders)} skills")
