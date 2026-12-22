@@ -35,19 +35,59 @@ Number sequentially per prefix (`SEC-001`, `SEC-002`…). Never reuse an ID for 
 
 ## Finding template (internal reports)
 
-```markdown
+Write every finding so a developer who has never seen the code can fix it without asking you.
+Explain **what is wrong**, show **the current code next to the fixed code**, and give the rule that
+stops the same bug from coming back.
+
+````markdown
 ### SEC-003 · 🔴 High · <Short title>
-- **Where:** `path/to/file.ts:42` (and route / config key / table / bucket)
-- **What:** The flaw in 2–3 sentences.
-- **How it is triggered / exploited:** Step by step, with a minimal non-destructive proof
-  (request shape with placeholders only, never real secrets or real user data).
-- **Impact:** What data, money, users or uptime is at risk.
-- **Evidence:** Code excerpt (≤ 10 lines) or read-only command/response status.
-- **Fix:** Concrete code/config/migration change, and how to verify the fix.
-- **Effort:** S / M / L / XL
-- **Confidence:** Confirmed in code | Confirmed live (read-only) | Needs verification (+ safe staging test)
-- **Status:** Open
+
+| Where | Confidence | Effort | Status | Standards |
+|---|---|---|---|---|
+| `path/to/file.ts:42` (route / config key / table) | Confirmed in code | S | Open | CWE-639 · A01:2025 |
+
+**What is wrong.** The flaw in 2–3 plain sentences. Name the missing control.
+
+**How it is triggered.** Step by step, with a minimal non-destructive proof (request shape with
+placeholders only, never real secrets or real user data).
+
+**Impact.** What data, money, users or uptime is at risk, and for whom.
+
+**❌ Current code** (`path/to/file.ts:42`)
+```ts
+<exact code from the file, ≤ 10 lines>
 ```
+
+**✅ Fixed code**
+```ts
+<the same code, corrected, ≤ 15 lines>
+```
+
+**Why this fix works.** One or two sentences.
+
+**Do**
+- <rule to follow next time>
+
+**Don't**
+- <pattern to avoid>
+
+**How to verify the fix.** The test to add or the request to repeat, and the expected result.
+
+**Checked before reporting.** Controls you looked for that would make this a false positive.
+````
+
+Rules for the fix section:
+
+- **Current code** is copied exactly from the file (it is the evidence). **Fixed code** is the same
+  lines changed as little as possible, in the project's own style and libraries. Use placeholders
+  such as `process.env.STRIPE_WEBHOOK_SECRET`; never write a real secret.
+- If the fix is a config, migration or dependency change, show that file instead (`yaml`, `sql`,
+  `json`). If a correct fix needs a design decision, show the safest option and say what to decide.
+- **Do / Don't** are general rules (one line each, 1–3 of each), not a repeat of the fix.
+- **How to verify** must be something a developer can run: a unit test, a curl with placeholders, a
+  scanner rule, or a query.
+- Keep the same structure in `findings.json` (`trigger`, `fix_example`, `guidance`, `verify_fix`), so
+  `findings.html`, the SARIF help text and the CI summary show it too.
 
 For sections with no issues write: `✅ <Section> — checked — OK: <one line of what you verified>`.
 For sections that do not apply: `N/A — <reason>`.
@@ -62,8 +102,9 @@ python3 scripts/findings_convert.py <OUTPUT_DIR>
 ```
 
 It validates the file, adds a stable `fingerprint` to each finding, and regenerates
-`findings.csv` (spreadsheets, Jira/Linear import) and `findings.sarif` (SARIF 2.1.0 for GitHub code
-scanning). Never edit `findings.csv` or `findings.sarif` by hand. If Python is not available, write
+`findings.csv` (spreadsheets, Jira/Linear import), `findings.sarif` (SARIF 2.1.0 for GitHub code
+scanning, with the fix and code in each rule's help) and `findings.html` (one offline page with every
+finding, its current and fixed code, and filters). Never edit `findings.csv` or `findings.sarif` by hand. If Python is not available, write
 `findings.csv` directly with the header below and say so in the final reply.
 
 Minimal finding:
@@ -80,7 +121,20 @@ Minimal finding:
   "locations": [{"path": "app/api/orders/[id]/route.ts", "line": 9, "symbol": "GET /api/orders/[id]"}],
   "evidence": {"snippet": "const rows = await query(\"SELECT * FROM orders WHERE id = $1\", [params.id]);"},
   "impact": "Any signed-in user can read every order, including other customers' addresses.",
+  "description": "GET /api/orders/[id] checks that a user is signed in but not that the order is theirs.",
+  "trigger": "Sign in as any user, then request /api/orders/<another order id>.",
   "fix": "Add `AND user_id = $2` with the session user id; return 404 when no row matches.",
+  "fix_example": {
+    "language": "ts",
+    "before": "const rows = await query(\"SELECT * FROM orders WHERE id = $1\", [params.id]);",
+    "after": "const rows = await query(\n  \"SELECT * FROM orders WHERE id = $1 AND user_id = $2\",\n  [params.id, session.userId]\n);",
+    "why": "The database only returns the order when it belongs to the signed-in user."
+  },
+  "guidance": {
+    "do": ["Scope every query by the owner or tenant taken from the session"],
+    "dont": ["Trust an id from the URL or body to decide what a user may read"]
+  },
+  "verify_fix": "Add a test: user B requests user A's order and gets 404.",
   "standards": {"cwe": ["CWE-639"], "owasp_top10_2025": ["A01:2025"], "cvss_4_score": 7.1},
   "refutation": {"attempted": true, "checked": ["middleware.ts matcher", "RLS on orders"], "result": "stands"}
 }

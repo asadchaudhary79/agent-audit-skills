@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.5.0 — 2026-12-22
+
+Reports that tell a developer exactly how to fix each finding.
+
+- **Finding format**: every finding now explains what is wrong, how it is triggered and its impact,
+  shows the **current code next to the fixed code**, says why the fix works, gives do and don't rules,
+  and says how to verify the fix. New optional `findings.json` fields: `trigger`, `fix_example`
+  (`language`, `before`, `after`, `why`), `guidance` (`do`, `dont`) and `verify_fix`.
+- **`findings.html`**: `findings_convert.py` now also writes one offline developer report with
+  severity counts, filters, search and every finding's fix. It loads nothing from the network and
+  escapes all finding text. The GitHub Action keeps it in the report artifact.
+- **SARIF help**: each code scanning alert shows the explanation, the current and fixed code, the
+  rules and how to verify, with CWE links.
+- **CI summary**: `audit_gate.py` adds a collapsed "How to fix" block for each blocking finding.
+- **Sample report**: six detailed findings on the vulnerable-shop app (verified against its code),
+  and a sample `findings.html` kept in sync by `scripts/build_sample_report.py --check` in CI.
+
 ## 1.4.1 — 2026-12-22
 
 - **GitHub Action**: listed on the GitHub Marketplace. The `action.yml` description is now under

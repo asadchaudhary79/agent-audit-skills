@@ -51,7 +51,8 @@ By default the reports go to `docs/audit/<YYYY-MM-DD>/` in the audited project. 
 | `26-ai-security.md` | `ai-agent-security-audit` | AI features, tool risk matrix, ship verdict |
 | `change-review-<branch>.md` | `change-review` | Pre-merge review with a verdict |
 | `findings.json` | every skill | Canonical findings (see [Findings and severity](/docs/findings/)) |
-| `findings.csv` · `findings.sarif` | `findings_convert.py` | Spreadsheet import and GitHub code scanning |
+| `findings.csv` · `findings.sarif` | `findings_convert.py` | Spreadsheet import and GitHub code scanning (with the fix in each alert) |
+| `findings.html` | `findings_convert.py` | Developer report: filters, search, current vs fixed code, how to verify ([sample](/samples/findings.html)) |
 | `recon.json` · `prescan/` | helper scripts | Repository map and scanner candidates |
 | `audit-diff.md` | `audit_diff.py` | Fixed, still open, new and regressed since last audit |
 | `AUDIT_PROGRESS.md` | every skill | Working checklist, so you can resume |

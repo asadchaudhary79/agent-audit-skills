@@ -4,7 +4,7 @@ description: Accessibility audit of a web or mobile front end against WCAG 2.2 l
 license: MIT
 metadata:
   author: Muhammad Asad Mushtaq
-  version: "1.4.0"
+  version: "1.5.0"
   repository: https://github.com/asadchaudhary79/agent-audit-skills
 ---
 

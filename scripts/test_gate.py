@@ -47,7 +47,11 @@ def main() -> int:
             # same issue, reworded title and moved line: matches the baseline by area + path + symbol
             f("SEC-001", "Order lookup lacks an ownership check", "high", "a.ts", symbol="GET /api/orders/[id]", line=40),
             f("SEC-002", "Missing CSP header", "low", "next.config.js"),
-            f("SEC-003", "SQL injection in search | <b>x</b>", "critical", "e.ts"),
+            {**f("SEC-003", "SQL injection in search | <b>x</b>", "critical", "e.ts"),
+             "description": "The search term is concatenated into SQL.",
+             "fix_example": {"language": "ts", "before": "query(`SELECT * FROM p WHERE name LIKE '%${q}%'`)",
+                             "after": "query(\"SELECT * FROM p WHERE name ILIKE $1\", [`%${q}%`])"},
+             "guidance": {"dont": ["Build SQL with string templates"]}, "verify_fix": "Search for a quote and get 200."},
             f("SEC-004", "Verbose error messages", "medium", "f.ts"),
             f("SEC-005", "Weak secret fallback", "high", "c.ts", status="accepted-risk"),
             f("SEC-006", "Open redirect", "high", "g.ts", status="fixed"),
@@ -60,6 +64,10 @@ def main() -> int:
         checks["reworded known finding matched by symbol, not reported"] = "SEC-001" not in text
         checks["accepted risk and fixed findings do not block"] = "SEC-005" not in text and "SEC-006" not in text
         checks["new medium shown below threshold"] = "SEC-004" in text and "Known (baseline): **2**" in text
+        checks["blocking finding gets a fix section with current and fixed code"] = all(x in text for x in (
+            "How to fix the blocking findings", "<details>", "**Current code**", "**Fixed code**", "ILIKE $1",
+            "**Don't:** Build SQL with string templates", "findings.html"))
+        checks["fix section only for blocking findings"] = text.count("<details>") == 1
         checks["untrusted title is escaped"] = "\\|" in text and "<b>" not in text
 
         r = run(new, "--baseline", base, "--fail-on", "critical")

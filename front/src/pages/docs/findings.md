@@ -70,9 +70,27 @@ python3 scripts/findings_convert.py docs/audit/2026-12-21
 This validates the file, applies [accepted risks](/docs/accepted-risks/), and regenerates:
 
 - **`findings.csv`** with `id,title,severity,confidence,area,effort,location,status,client_priority`, ready for Jira, Linear or Sheets;
-- **`findings.sarif`** (SARIF 2.1.0) for the [GitHub Security tab](/docs/ci/).
+- **`findings.sarif`** (SARIF 2.1.0) for the [GitHub Security tab](/docs/ci/), with the fix and code in each alert's help;
+- **`findings.html`**, one offline page for developers: every finding with filters and search, the current code next to the fixed code, do and don't rules, and how to verify the fix. See the [sample](/samples/findings.html).
 
 Never edit the CSV or SARIF by hand; edit `findings.json` and convert again.
+
+## What a finding explains
+
+Every finding is written so a developer who has never seen the code can fix it:
+
+| Part | In findings.json | What it answers |
+|---|---|---|
+| What is wrong | `description` | The flaw and the missing control, in plain words |
+| How it is triggered | `trigger` | Steps to reach it, with placeholders only |
+| Impact | `impact` | What data, money or users are at risk |
+| ❌ Current code | `evidence.snippet` / `fix_example.before` | The exact lines from the file (checked by `verify_findings.py`) |
+| ✅ Fixed code | `fix_example.after` | The same lines, corrected in the project's own style |
+| Why this fix works | `fix_example.why` | One or two sentences |
+| Do / Don't | `guidance.do` / `guidance.dont` | Rules so the bug is not written again |
+| How to verify | `verify_fix` | A test or request that proves the fix |
+
+See six real examples in the [sample report](/sample-report/#internal).
 
 ## Statuses
 
