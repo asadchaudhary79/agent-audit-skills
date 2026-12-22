@@ -345,7 +345,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with: { fetch-depth: 0, persist-credentials: false }
-      - uses: asadchaudhary79/agent-audit-skills@v1.6.0
+      - uses: asadchaudhary79/agent-audit-skills@v1.6.1
         with:
           anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
           skill: change-review   # or security-audit, ai-agent-security-audit, ...

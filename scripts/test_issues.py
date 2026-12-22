@@ -105,6 +105,14 @@ def main() -> int:
         checks["created.json records the new issue urls"] = [c["id"] for c in created] == ["SEC-002", "DATA-001"] and \
             created[0]["url"].startswith("https://github.com/acme/shop/issues/")
         checks["temporary body files are removed"] = not list((out / "issues").glob("*.body.md"))
+        checks["issue list is not filtered by label (label search can lag behind new issues)"] = all(
+            "--label" not in c for c in calls if c[:2] == ["issue", "list"])
+        # GitHub has not indexed the new issues yet: the repo still only lists #7.
+        r = run("--create", "--repo", "acme/shop", env=env)
+        calls2 = json.loads(log.read_text())
+        checks["a re-run right away opens nothing new (created.json remembers earlier runs)"] = (
+            r.returncode == 0 and sum(1 for c in calls2 if c[:2] == ["issue", "create"]) == 2 and "Created 0" in r.stdout)
+        checks["created.json keeps earlier records"] = len(json.loads((out / "issues" / "created.json").read_text())) == 2
     for k, ok in checks.items():
         print(("✓ " if ok else "✗ ") + k)
     return 0 if all(checks.values()) else 1

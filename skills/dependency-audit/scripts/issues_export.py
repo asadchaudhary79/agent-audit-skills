@@ -103,15 +103,17 @@ def gh(*args: str) -> subprocess.CompletedProcess:
     return subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8")
 
 
-def existing_fingerprints(repo: str, label: str) -> dict[str, str]:
-    r = gh("issue", "list", "--repo", repo, "--state", "all", "--label", label, "--limit", "1000",
-           "--json", "number,url,body")
-    if r.returncode != 0:
-        # The label may not exist yet: then there are no earlier audit issues to match.
-        if "not found" in (r.stderr or "").lower():
-            return {}
-        raise SystemExit(f"gh issue list failed: {r.stderr.strip()[:300]}")
+def existing_fingerprints(repo: str, folder: Path) -> dict[str, str]:
+    """Fingerprints already tracked: issues in the repo (no label filter, which can lag behind new
+    issues) plus everything earlier runs recorded in created.json."""
     found = {}
+    prev = folder / "created.json"
+    if prev.exists():
+        for c in json.loads(prev.read_text(encoding="utf-8") or "[]"):
+            found[c["fingerprint"]] = c.get("url", "")
+    r = gh("issue", "list", "--repo", repo, "--state", "all", "--limit", "1000", "--json", "number,url,body")
+    if r.returncode != 0:
+        raise SystemExit(f"gh issue list failed: {r.stderr.strip()[:300]}")
     for issue in json.loads(r.stdout or "[]"):
         for fp in MARKER_RE.findall(issue.get("body") or ""):
             found[fp] = issue.get("url", f"#{issue.get('number')}")
@@ -168,14 +170,16 @@ def main() -> int:
     if not repo:
         print("✗ --create needs --repo owner/name")
         return 2
-    known = existing_fingerprints(repo, label)
+    known = existing_fingerprints(repo, folder)
     todo = [i for i in issues if i["fingerprint"] not in known]
     for i in issues:
         if i["fingerprint"] in known:
             print(f"- {i['id']}: already tracked in {known[i['fingerprint']]}")
     if todo:
         ensure_labels(repo, {lb for i in todo for lb in i["labels"]})
-    created, failed = [], 0
+    prev = folder / "created.json"
+    created, failed = (json.loads(prev.read_text(encoding="utf-8") or "[]") if prev.exists() else []), 0
+    new = 0
     for i in todo:
         body_file = folder / f"{i['id']}.body.md"
         body_file.write_text(i["body"], encoding="utf-8")
@@ -187,12 +191,13 @@ def main() -> int:
         if r.returncode == 0:
             url = (r.stdout or "").strip().splitlines()[-1] if r.stdout.strip() else ""
             created.append({"id": i["id"], "fingerprint": i["fingerprint"], "url": url})
+            new += 1
             print(f"✓ {i['id']}: {url}")
         else:
             failed += 1
             print(f"✗ {i['id']}: {(r.stderr or '').strip()[:200]}")
     (folder / "created.json").write_text(json.dumps(created, indent=2), encoding="utf-8")
-    print(f"Created {len(created)}, skipped {len(issues) - len(todo)} already tracked, failed {failed}.")
+    print(f"Created {new}, skipped {len(issues) - len(todo)} already tracked, failed {failed}.")
     return 1 if failed else 0
 
 

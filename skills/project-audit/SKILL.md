@@ -4,7 +4,7 @@ description: Full onboarding audit of an existing codebase before starting work 
 license: MIT
 metadata:
   author: Muhammad Asad Mushtaq
-  version: "1.6.0"
+  version: "1.6.1"
   repository: https://github.com/asadchaudhary79/agent-audit-skills
 ---
 
