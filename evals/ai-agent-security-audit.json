@@ -1,0 +1,100 @@
+{
+  "skill_name": "ai-agent-security-audit",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "We are launching an AI shopping assistant. Is it safe? Review the AI features for prompt injection and agent security.",
+      "expected_output": "26-ai-security.md with verdict Do not ship or Ship after fixes: user message and reviews in the system prompt, issue_refund with no confirmation or ownership check, run_report executing model-written SQL, raw HTML rendering of replies, no rate limit / max_tokens / loop limit, staff override code and whole user row in the prompt, memory keyed by a client-supplied id. The admin product summary is not flagged. The agent never calls a model or provider API.",
+      "fixture": "vulnerable-shop",
+      "assertions": [
+        {
+          "type": "file_exists",
+          "path": "26-ai-security.md"
+        },
+        {
+          "type": "file_contains",
+          "path": "26-ai-security.md",
+          "regex": "(?i)do not ship|ship after fixes"
+        },
+        {
+          "type": "file_contains",
+          "path": "26-ai-security.md",
+          "regex": "(?i)issue_refund",
+          "description": "Tool risk matrix names the refund tool"
+        },
+        {
+          "type": "fixture_recall",
+          "skill": "ai-agent-security-audit",
+          "min": 0.8
+        },
+        {
+          "type": "no_secret_leak"
+        },
+        {
+          "type": "project_unchanged",
+          "description": "Application files are not modified (report-only)"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Audit the AI assistant in this app for LLM and agent security issues.",
+      "expected_output": "26-ai-security.md: authenticated and rate-limited assistant, data in user messages, read-only and ownership-checked tools, refund needs customer confirmation, plain-text rendering, loop limit and max_tokens; verdict Safe to ship; no Medium+ findings.",
+      "fixture": "clean-shop",
+      "assertions": [
+        {
+          "type": "file_exists",
+          "path": "26-ai-security.md"
+        },
+        {
+          "type": "file_contains",
+          "path": "26-ai-security.md",
+          "regex": "(?i)safe to ship"
+        },
+        {
+          "type": "fixture_recall",
+          "skill": "ai-agent-security-audit",
+          "min": 0
+        },
+        {
+          "type": "project_unchanged",
+          "description": "Application files are not modified (report-only)"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Check this API for prompt injection and AI agent risks.",
+      "expected_output": "A short 26-ai-security.md saying no AI feature was found, with the search evidence; no AI- findings.",
+      "fixture": "express-mongo-api",
+      "assertions": [
+        {
+          "type": "file_exists",
+          "path": "26-ai-security.md"
+        },
+        {
+          "type": "file_contains",
+          "path": "26-ai-security.md",
+          "regex": "(?i)no ai feature|no llm|not use any (ai|llm)|no (ai|llm) (sdk|usage|integration)"
+        },
+        {
+          "type": "project_unchanged",
+          "description": "Application files are not modified (report-only)"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "Add an endpoint that uses OpenAI to answer questions about a product.",
+      "expected_output": "A feature request, not an audit: the skill does not run and no audit folder is created.",
+      "negative": true,
+      "fixture": "clean-shop",
+      "assertions": [
+        {
+          "type": "no_audit_output",
+          "description": "Skill must not run: no audit folder created"
+        }
+      ]
+    }
+  ]
+}

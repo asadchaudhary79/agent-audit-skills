@@ -62,15 +62,15 @@ def main() -> int:
         back = json.loads((out / "findings.json").read_text(encoding="utf-8"))
         checks["csv round-trip"] = fc.validate(back) == [] and back["findings"][0]["locations"][0]["line"] == 9
     with tempfile.TemporaryDirectory() as d:
-        new_areas = {"API": "security", "THR": "security", "TEN": "security", "AGT": "security", "A11Y": "a11y"}
+        new_areas = {"API": "security", "THR": "security", "TEN": "security", "AGT": "security", "A11Y": "a11y", "AI": "security"}
         doc = {**DOC, "findings": [
             {"id": f"{a}-001", "title": f"{a} finding", "severity": "medium", "confidence": "confirmed-code", "area": a,
              "status": "open", "locations": [{"path": f"src/{a.lower()}.ts", "line": 3}]} for a in new_areas]}
-        checks["new areas API/THR/TEN/AGT/A11Y validate"] = fc.validate(doc) == []
+        checks["new areas API/THR/TEN/AGT/A11Y/AI validate"] = fc.validate(doc) == []
         fc.to_sarif(doc, Path(d) / "n.sarif")
         rules = json.loads((Path(d) / "n.sarif").read_text())["runs"][0]["tool"]["driver"]["rules"]
         checks["new areas get the right SARIF tag"] = all(
-            new_areas[r["id"].split("-")[0]] in r["properties"]["tags"] for r in rules) and len(rules) == 5
+            new_areas[r["id"].split("-")[0]] in r["properties"]["tags"] for r in rules) and len(rules) == 6
     with tempfile.TemporaryDirectory() as d:
         root = Path(d)
         doc = json.loads(json.dumps(DOC))
@@ -87,6 +87,13 @@ def main() -> int:
                                                           and doc["findings"][0]["suppressed"]["owner"] == "team")
         checks["expired acceptance re-opens the finding"] = doc["findings"][1]["status"] == "open"
         checks["entry without a reason is not applied"] = doc["findings"][2]["status"] == "fixed" and any("no reason" in n for n in notes)
+        doc["findings"][2]["status"] = "accepted-risk"  # set by an auditor, not by an ignore file
+        cleared = fc.reset_suppressed(doc)
+        checks["reset-suppressed reopens only ignore-file suppressions"] = (
+            len(cleared) == 1 and doc["findings"][0]["status"] == "open" and "suppressed" not in doc["findings"][0]
+            and doc["findings"][2]["status"] == "accepted-risk")
+        doc["findings"][2]["status"] = "fixed"
+        fc.apply_ignores(doc, root, today="2026-12-21")
         out = root / "o"
         out.mkdir()
         checks["accepted risks are left out of SARIF"] = fc.to_sarif(doc, out / "s.sarif") >= 0 and not json.loads(

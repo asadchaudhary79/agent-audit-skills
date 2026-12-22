@@ -1,5 +1,30 @@
 # Changelog
 
+## 1.4.0 — 2026-12-22
+
+A new skill for apps that ship AI features, and a GitHub Action that reviews pull requests.
+
+- **`ai-agent-security-audit`**: audits chatbots, copilots, tool-calling agents and RAG features
+  against the OWASP Top 10 for LLM Applications 2025 and the OWASP Top 10 for Agentic Applications
+  2026. It covers prompt injection (direct and indirect), tools that act without confirmation,
+  tools that run with admin keys, model output reaching SQL, code or raw HTML, secrets and PII in
+  prompts, memory and vector search not scoped per user, and missing rate limits, `max_tokens` and
+  loop limits. Writes `26-ai-security.md` with a tool risk matrix and a ship verdict, prefix `AI-`.
+- **GitHub Action** (`action.yml`): runs a skill with Claude Code in report-only mode, uploads
+  SARIF, keeps the report as an artifact and fails only on new findings. Fork pull requests are
+  skipped by default; the baseline and `.audit-ignore.yml` are read from the base branch.
+- **`audit_gate.py`**: CI gate with `--fail-on` and baselines (`--write-baseline`). Known findings
+  match by fingerprint or by area + file + symbol, never by line number.
+- **`findings_convert.py --reset-suppressed`**: clears earlier suppressions so only a trusted ignore
+  file applies.
+- **Schema and converter:** new area `AI` (tagged `security` in SARIF).
+- **recon.py:** new `llm_signal_files` field (files that call an AI SDK).
+- **Semgrep:** two AI rules (`llm-call-in-unbounded-loop`, `llm-tool-args-executed`), 30 in total.
+- **Fixtures:** `vulnerable-shop` has an AI shopping assistant with 7 planted bugs and one decoy (an
+  admin-only summary endpoint done right); `clean-shop` has the same assistant built safely.
+- **Fixed:** `install.ps1` installed only 12 of the 20 skills, and `install.sh --uninstall` removed
+  only those 12. Both now list every skill, and `validate.py` fails if they drift again.
+
 ## 1.3.0 — 2026-12-21
 
 Eight new skills (Phase 3 of the [roadmap](ROADMAP.md)), for 20 in total.

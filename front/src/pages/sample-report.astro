@@ -22,6 +22,7 @@ const AREA: Record<string, { name: string; icon: string }> = {
   PERF: { name: 'Performance', icon: 'speed' },
   AGT: { name: 'AI agent configuration', icon: 'bot' },
   A11Y: { name: 'Accessibility', icon: 'target' },
+  AI: { name: 'AI assistant', icon: 'sparkle' },
 };
 
 // FX-SEC-01 -> SEC-001, numbered the way a real findings.json is
@@ -55,6 +56,12 @@ const plain: Record<string, { t: string; what?: string; why?: string; fix: strin
   'FX-AGT-01': { t: 'AI coding agents may send data out without asking', fix: 'Ask before network and push commands.' },
   'FX-AGT-02': { t: 'Every AI agent session runs a downloaded script', fix: 'Remove the start-up hook that downloads code.' },
   'FX-AGT-03': { t: 'A production database password is saved in the AI tool settings', fix: 'Move it to a local secret and replace the password.' },
+  'FX-AI-01': { t: 'Text from shoppers can steer the AI assistant', fix: 'Pass customer messages and reviews to the AI as data, never as its instructions.' },
+  'FX-AI-02': { t: 'The AI assistant can refund any order without anyone approving it', fix: 'Let the AI only suggest a refund; the customer or staff confirms it, for their own order.' },
+  'FX-AI-03': { t: 'The AI assistant can run its own database queries', fix: 'Remove the free-form query tool; give it a few fixed, read-only lookups.' },
+  'FX-AI-04': { t: 'AI replies can run harmful code in the customer’s browser', fix: 'Show AI replies as plain text.' },
+  'FX-AI-06': { t: 'The AI assistant is given a staff discount code and full customer records', fix: 'Remove the code from its instructions and send only the fields it needs.' },
+  'FX-AI-07': { t: 'One customer can read another customer’s AI chat', fix: 'Tie chats to the signed-in customer, not to an ID from the browser.' },
 };
 const p0 = findings.filter((f) => f.sev === 'critical');
 const p1 = findings.filter((f) => f.sev === 'high');
@@ -72,6 +79,7 @@ const areaSummary: Record<string, string> = {
   PERF: 'Search and the admin list load everything at once.',
   AGT: 'AI tool settings run remote scripts and include a database password.',
   A11Y: 'Product cards cannot be used with a keyboard or a screen reader.',
+  AI: 'The shopping assistant can be talked into refunds and database queries, and sees secrets.',
 };
 const areas = Object.keys(AREA).map((a) => {
   const list = findings.filter((f) => f.area === a);

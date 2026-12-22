@@ -9,7 +9,7 @@ editPath: src/pages/docs/quality.md
 
 | Fixture | Stack | Measures |
 |---|---|---|
-| `vulnerable-shop` | Next.js, Postgres/Supabase, Stripe | Recall on **54 planted bugs** (security, payments, database, DevOps, agent config, accessibility, performance), plus 3 decoys that must not be flagged |
+| `vulnerable-shop` | Next.js, Postgres/Supabase, Stripe | Recall on **61 planted bugs** (security, payments, database, DevOps, agent config, AI features, accessibility, performance), plus 4 decoys that must not be flagged |
 | `express-mongo-api` | Express 5, MongoDB | Recall on **21 planted bugs** on a second stack, plus 2 decoys |
 | `clean-shop` | The fixed twin of vulnerable-shop, latest versions | Precision: **no Medium or higher findings** expected |
 

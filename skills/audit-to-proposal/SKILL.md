@@ -4,7 +4,7 @@ description: Turns audit findings into a client-facing proposal / statement of w
 license: MIT
 metadata:
   author: Muhammad Asad Mushtaq
-  version: "1.3.0"
+  version: "1.4.0"
   repository: https://github.com/asadchaudhary79/agent-audit-skills
 ---
 

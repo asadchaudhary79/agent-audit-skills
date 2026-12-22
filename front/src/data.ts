@@ -1,7 +1,7 @@
 export const REPO = 'asadchaudhary79/agent-audit-skills';
 export const GITHUB = `https://github.com/${REPO}`;
 export const RAW = `https://raw.githubusercontent.com/${REPO}/main`;
-export const VERSION = '1.3.0';
+export const VERSION = '1.4.0';
 
 export type Skill = {
   name: string;
@@ -134,6 +134,14 @@ export const skills: Skill[] = [
     ask: 'Is this repo safe to open with Claude Code?',
   },
   {
+    name: 'ai-agent-security-audit',
+    icon: 'sparkle',
+    group: 'Deep audits',
+    when: 'Your app ships a chatbot, copilot or tool-calling agent. Prompt injection, tools, output handling, RAG.',
+    output: 'Tool risk matrix and a ship verdict',
+    ask: 'Is our AI assistant safe to launch?',
+  },
+  {
     name: 'compliance-gap-audit',
     icon: 'scale',
     group: 'Deep audits',
@@ -232,7 +240,7 @@ export const installTabs: InstallTab[] = [
   {
     id: 'quick',
     label: 'One command',
-    note: 'Installs all 20 skills for every agent it finds on your machine. Run it again to update.',
+    note: 'Installs all 21 skills for every agent it finds on your machine. Run it again to update.',
     blocks: [
       { title: 'macOS · Linux · WSL', lang: 'bash', code: `curl -fsSL ${RAW}/install.sh | bash` },
       { title: 'Windows PowerShell', lang: 'powershell', code: `irm ${RAW}/install.ps1 | iex` },
@@ -301,6 +309,7 @@ export const playbooks = [
   { title: 'Planning a refactor', flow: ['architecture-review', 'code-quality-audit'] },
   { title: 'SaaS before enterprise deals', flow: ['multi-tenant-isolation-audit', 'api-security-audit', 'threat-model'] },
   { title: 'Opening a third-party repo', flow: ['agent-config-audit', 'dependency-audit'] },
+  { title: 'Launching an AI feature', flow: ['ai-agent-security-audit', 'threat-model', 'api-security-audit'] },
   { title: 'From findings to signed work', flow: ['remediation-planner', 'audit-to-proposal'] },
 ];
 

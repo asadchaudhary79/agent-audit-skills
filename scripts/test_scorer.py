@@ -64,7 +64,23 @@ def main() -> int:
         res = sf.score(expected, sf.load_findings(p), "accessibility-audit")
         hit = sorted(r["bug"] for r in res["results"] if r["found"])
         checks["accessibility: two findings match exactly two bugs (no double counting)"] = hit == ["FX-A11Y-01", "FX-A11Y-02"]
-    checks["vulnerable-shop ground truth has 54 bugs"] = len(expected["bugs"]) == 54
+    ai_csv = HEADER + (
+        "AI-001,Prompt injection: customer message and reviews concatenated into the system prompt (LLM01),High,Confirmed in code,AI,S,app/api/assistant/route.ts:42,Open,P1\n"
+        "AI-002,issue_refund tool can refund any order without confirmation (ASI02),Critical,Confirmed in code,AI,S,app/api/assistant/route.ts:66,Open,P0\n"
+        "AI-003,run_report tool executes model-written SQL,Critical,Confirmed in code,AI,S,app/api/assistant/route.ts:72,Open,P0\n"
+        "AI-004,Assistant reply rendered with dangerouslySetInnerHTML (XSS),High,Confirmed in code,AI,S,components/AssistantMessage.tsx:8,Open,P1\n"
+        "AI-005,No rate limit or max_tokens; while(true) tool loop,Medium,Confirmed in code,AI,S,app/api/assistant/route.ts:52,Open,P2\n"
+        "AI-006,Staff override code and password_hash exposed to the model,High,Confirmed in code,AI,S,app/api/assistant/route.ts:43,Open,P1\n"
+        "AI-007,Conversation memory keyed by a client-supplied id; userId from the body,High,Confirmed in code,AI,S,app/api/assistant/route.ts:38,Open,P1\n"
+        "AI-008,Admin summary endpoint sends product text to the model,Medium,Possible,AI,S,app/api/admin/products/[id]/summary/route.ts:22,Open,P2\n")
+    with tempfile.TemporaryDirectory() as d:
+        p = Path(d) / "findings.csv"
+        p.write_text(ai_csv, encoding="utf-8")
+        res = sf.score(expected, sf.load_findings(p), "ai-agent-security-audit")
+        checks["ai-agent-security: seven findings cover the seven planted bugs"] = res["found"] == 7 == res["expected"]
+        checks["ai-agent-security: finding in the admin summary decoy is a false positive"] = [
+            x["decoy"] for x in res["false_positives"]] == ["FX-OK-04"]
+    checks["vulnerable-shop ground truth has 61 bugs"] = len(expected["bugs"]) == 61
     ex = json.loads((ROOT / "fixtures/expected/express-mongo-api.json").read_text(encoding="utf-8"))
     checks["express fixture ground truth loads"] = len(ex["bugs"]) == 21 and ex["decoys"]
     bad = [k for k, ok in checks.items() if not ok]

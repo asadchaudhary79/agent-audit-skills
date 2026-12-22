@@ -44,6 +44,10 @@ AGENT_CONFIG_RX = re.compile(r"(^|/)(\.claude/(settings(\.local)?\.json|commands
                              r"prompts/)|\.vscode/mcp\.json$|\.continue/|\.aider)")
 API_SPEC_RX = re.compile(r"(^|/)(openapi|swagger)[^/]*\.(ya?ml|json)$|\.(graphql|gql|proto)$", re.I)
 TENANT_RX = re.compile(r"\b(tenant_?id|org(anization)?_?id|workspace_?id|team_?id|account_?id)\b", re.I)
+
+LLM_RX = re.compile(r"""(from ['"](openai|@anthropic-ai/sdk|ai|@ai-sdk/[\w-]+|langchain|@langchain/[\w-]+|llamaindex|@google/genai|cohere-ai|ollama)['"]|"""
+                    r"""require\(['"](openai|@anthropic-ai/sdk|langchain)['"]\)|^\s*(from|import) (openai|anthropic|langchain\w*|llama_index|google\.genai|litellm)\b|"""
+                    r"""chat\.completions\.create|messages\.create\(|responses\.create\(|\b(generateText|streamText|generateObject)\()""", re.M)
 SECRET_FILE_RX = re.compile(r"(^|/)(\.env(\..+)?|[^/]*\.env|[^/]*\.pem|[^/]*\.key|[^/]*\.p12|serviceAccount[^/]*\.json|"
                             r"[^/]*credentials[^/]*\.json|\.npmrc)$")
 
@@ -147,7 +151,7 @@ def build(root: Path) -> dict:
             env_files.append(entry)
 
     code_files = [f for f in files if Path(f).suffix in CODE_EXT]
-    client_env, pay_files, entries, sizes, tenant_files = set(), [], [], [], []
+    client_env, pay_files, entries, sizes, tenant_files, llm_files = set(), [], [], [], [], []
     markers = {"TODO": 0, "FIXME": 0, "HACK": 0, "ts_ignore": 0, "explicit_any": 0, "eslint_disable": 0, "use_server_files": 0}
     loc_by_ext: dict[str, int] = {}
     for rel in code_files:
@@ -165,6 +169,8 @@ def build(root: Path) -> dict:
             entries.append(rel)
         if TENANT_RX.search(text):
             tenant_files.append(rel)
+        if LLM_RX.search(text):
+            llm_files.append(rel)
         for k in ("TODO", "FIXME", "HACK"):
             markers[k] += len(re.findall(rf"\b{k}\b", text))
         markers["ts_ignore"] += len(re.findall(r"@ts-(?:ignore|expect-error)", text))
@@ -211,6 +217,7 @@ def build(root: Path) -> dict:
         "entry_points": sorted(entries)[:200],
         "payment_signal_files": sorted(pay_files)[:60],
         "tenant_signal_files": sorted(tenant_files)[:60],
+        "llm_signal_files": sorted(llm_files)[:60],
         "api_spec_files": sorted(f for f in files if API_SPEC_RX.search(f))[:30],
         "agent_config_files": sorted(f for f in files if AGENT_CONFIG_RX.search(f))[:60],
         "loc_by_extension": dict(sorted(loc_by_ext.items(), key=lambda x: -x[1])),
@@ -231,7 +238,8 @@ def summary(r: dict) -> str:
              f"- Files: {r['file_count']} · LOC: " + ", ".join(f"{k} {v}" for k, v in list(r['loc_by_extension'].items())[:6]),
              f"- Manifests: {', '.join(r['manifests']) or 'none'} · Infra: {', '.join(r['infra']) or 'none'}",
              f"- Entry points: {len(r['entry_points'])} · Payment-signal files: {len(r['payment_signal_files'])}"
-             f" · Tenant-signal files: {len(r.get('tenant_signal_files', []))} · API specs: {len(r.get('api_spec_files', []))}",
+             f" · Tenant-signal files: {len(r.get('tenant_signal_files', []))} · API specs: {len(r.get('api_spec_files', []))}"
+             f" · LLM-signal files: {len(r.get('llm_signal_files', []))}",
              f"- Agent config files: {', '.join(r.get('agent_config_files', [])) or 'none'}",
              f"- Client-exposed env names: {', '.join(r['client_exposed_env_names']) or 'none'}"]
     for e in r["env_and_secret_files"]:

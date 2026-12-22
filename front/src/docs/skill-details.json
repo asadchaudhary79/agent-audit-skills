@@ -34,6 +34,24 @@
       "Give a safety verdict"
     ]
   },
+  "ai-agent-security-audit": {
+    "description": "Audits the AI features an application ships to its users — chatbots, copilots, tool-calling agents, RAG search and AI-generated content — against the OWASP Top 10 for LLM Applications 2025 and the OWASP Top 10 for Agentic Applications 2026. Finds direct and indirect prompt injection, tools with excessive agency (refunds, deletes, emails without confirmation), tools running with admin keys, model output reaching eval/SQL/shell or raw HTML, secrets in system prompts, provider keys in the browser, conversation memory and vector search not scoped per user, and missing rate limits, max_tokens or loop limits. Use when asked to review an AI feature, LLM or agent security, \"is our chatbot safe\", prompt injection review, OpenAI / Anthropic / Vercel AI SDK / LangChain tool calling, RAG or vector store access control, or before launching an AI assistant. For coding-agent and MCP configs in the repo, use agent-config-audit.",
+    "files": [
+      "26-ai-security.md"
+    ],
+    "related": [
+      "agent-config-audit",
+      "threat-model"
+    ],
+    "steps": [
+      "Inventory every AI feature: entry point, model, inputs, tools, output",
+      "Trace untrusted input → prompt → model → tools → output",
+      "Build the tool risk matrix (impact, confirmation, authorization, identity)",
+      "Check output handling, secrets in prompts and data sent to the model",
+      "Check memory and RAG scoping, rate limits, max_tokens and loop limits",
+      "Give a ship verdict"
+    ]
+  },
   "api-security-audit": {
     "description": "Read-only API security audit against the OWASP API Security Top 10 (2023) — builds an inventory of every REST, GraphQL, RPC, server-action and webhook operation, then checks object-level authorization (BOLA/IDOR), authentication, property-level authorization (excessive data exposure, mass assignment), resource limits and pagination, function-level authorization, sensitive business flows, SSRF, misconfiguration, shadow/zombie APIs and unsafe third-party API use, with evidence for every finding. Use when asked for an API security review, \"OWASP API Top 10\", \"check our endpoints\", GraphQL security, BOLA/IDOR check, rate limiting review, or before exposing a public or partner API.",
     "files": [

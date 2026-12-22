@@ -45,6 +45,7 @@ that support skills. For a plain chat tool, use the single-prompt version in [`p
 | [`threat-model`](skills/threat-model/SKILL.md) | You need a **STRIDE** threat model with a data-flow diagram and trust boundaries, backed by code evidence | `19-threat-model.md` with Mermaid DFD and top risks |
 | [`multi-tenant-isolation-audit`](skills/multi-tenant-isolation-audit/SKILL.md) | You run a SaaS and need to know if **one customer can see another's data** | `21-tenant-isolation.md` with a tenant-scope matrix |
 | [`agent-config-audit`](skills/agent-config-audit/SKILL.md) | You want to know if a repo is **safe to open with an AI agent**: permissions, hooks, MCP servers, hidden instructions | `22-agent-config.md` with a capability matrix |
+| [`ai-agent-security-audit`](skills/ai-agent-security-audit/SKILL.md) | Your app ships a **chatbot, copilot or tool-calling agent**: prompt injection, tools that act without confirmation, output handling, RAG and memory scoping (OWASP LLM + Agentic Top 10) | `26-ai-security.md` with a tool risk matrix and a ship verdict |
 | [`performance-audit`](skills/performance-audit/SKILL.md) | The app is slow or about to scale: N+1 queries, unbounded results, indexes, bundle size | `10-performance.md` with the top 5 wins |
 | [`accessibility-audit`](skills/accessibility-audit/SKILL.md) | You need a **WCAG 2.2 AA** review of the UI from the code | `23-accessibility.md` with a WCAG summary table |
 | [`remediation-planner`](skills/remediation-planner/SKILL.md) | You have findings and need an ordered **fix plan** — or want them fixed one branch at a time, test first | `24-remediation-plan.md` (+ fix branches on request) |
@@ -73,7 +74,7 @@ curl -fsSL https://raw.githubusercontent.com/asadchaudhary79/agent-audit-skills/
 irm https://raw.githubusercontent.com/asadchaudhary79/agent-audit-skills/main/install.ps1 | iex
 ```
 
-This installs all 20 skills for every agent it finds on your machine (Claude Code, Codex, Cursor,
+This installs all 21 skills for every agent it finds on your machine (Claude Code, Codex, Cursor,
 Gemini CLI, Copilot, OpenCode, Goose), plus the shared `~/.agents/skills` folder. Restart your agent
 afterwards. To narrow it down:
 
@@ -203,6 +204,7 @@ Turn the audit into a proposal for Acme at 60 USD per hour.
 | **SaaS / B2B before enterprise customers** | `multi-tenant-isolation-audit` → `api-security-audit` → `threat-model` |
 | **Public or partner API** | `api-security-audit` → `threat-model` → `performance-audit` |
 | **Adopting a third-party repo, skill pack or MCP server** | `agent-config-audit` → `dependency-audit` |
+| **Launching an AI assistant or agent feature** | `ai-agent-security-audit` → `threat-model` → `api-security-audit` |
 | **Slow app / traffic spike coming** | `performance-audit` → `database-audit` |
 | **Public launch, public sector or EU (EAA)** | `accessibility-audit` → `client-readiness-report` |
 | **After any audit: from findings to fixes and a signed scope** | `remediation-planner` → `audit-to-proposal` |
@@ -244,6 +246,7 @@ docs/audit/2026-12-10/
 ├── 23-accessibility.md                  # WCAG 2.2 AA summary
 ├── 24-remediation-plan.md               # ordered fix units, test first
 ├── 25-proposal.md                       # client scope of work with hours
+├── 26-ai-security.md                    # AI features: tool risk matrix, ship verdict
 ├── findings.csv                         # import into Jira / Linear / Sheets
 └── AUDIT_PROGRESS.md
 ```
@@ -266,20 +269,40 @@ recon.py ──► prescan.py ──► agent review ──► false-positive ga
 | Step | What it does |
 |---|---|
 | `recon.py` | Maps the repo once (stacks, entry points, env key names, payment files, churn) and caches `recon.json`, so later skills do not re-scan. Detects Next.js, Supabase, Stripe, Prisma, Django, Expo, Express, MongoDB and more to load the right **stack packs**. |
-| `prescan.py` | Runs installed scanners first: Semgrep with **28 local rules** (offline), gitleaks (values redacted), hadolint, zizmor, squawk. CVE scanners only with `--allow-network`. Results are *candidates* the agent must confirm or reject. |
+| `prescan.py` | Runs installed scanners first: Semgrep with **30 local rules** (offline), gitleaks (values redacted), hadolint, zizmor, squawk. CVE scanners only with `--allow-network`. Results are *candidates* the agent must confirm or reject. |
 | Agent review | Spends its time where tools are blind: authorization and ownership, idempotency and races, business logic, the data model. |
 | False-positive gate | Every Medium+ finding lists the controls that would make it false and checks them in the code (`stands` / `downgraded` / `refuted`). Severity follows a rubric with CVSS 4.0 and OWASP Top 10:2025 mapping. |
 | `verify_findings.py` | Opens every reported `file:line` and checks the quoted code really is there; flags evidence that looks like a secret. Stops hallucinated findings. |
 | `findings_convert.py` | Validates `findings.json`, applies accepted risks from `.audit-ignore.yml`, writes `findings.csv` and **`findings.sarif`** for the GitHub Security tab. `--merge` combines results from parallel sub-agents. |
 | `audit_diff.py` | Re-audits: only changed files are reviewed again, and `audit-diff.md` shows Fixed / Still open / New / Regressed. |
+| `audit_gate.py` | CI gate: fails only on **new** open findings at or above a severity. Known findings in `.audit-baseline.json` and accepted risks don't block. |
 
-Upload SARIF to GitHub code scanning:
+### Review every pull request with the GitHub Action
 
 ```yaml
-- uses: github/codeql-action/upload-sarif@v4
-  with:
-    sarif_file: docs/audit/<date>/findings.sarif
+name: agent-audit
+on: pull_request
+permissions:
+  contents: read
+  pull-requests: read
+  security-events: write   # upload findings.sarif to code scanning
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with: { fetch-depth: 0, persist-credentials: false }
+      - uses: asadchaudhary79/agent-audit-skills@v1.4.0
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          skill: change-review   # or security-audit, ai-agent-security-audit, ...
+          fail_on: high
 ```
+
+It runs the skill with Claude Code (report-only tools), uploads SARIF, keeps the report as a build
+artifact, writes a summary on the run, and fails only on new findings. Fork pull requests are
+skipped, and the baseline and `.audit-ignore.yml` are read from the base branch, so a pull request
+can't accept its own findings. See [CI and code scanning](https://agent-audit-skills.vercel.app/docs/ci/).
 
 ---
 
@@ -289,7 +312,7 @@ Skills are only useful if they find real problems, so this repository measures t
 
 | Fixture | Stack | What it measures |
 |---|---|---|
-| [`vulnerable-shop`](fixtures/vulnerable-shop/) | Next.js + Postgres/Supabase + Stripe | Recall on **54 planted bugs** (incl. agent config, accessibility, performance), plus 3 decoys that must not be flagged |
+| [`vulnerable-shop`](fixtures/vulnerable-shop/) | Next.js + Postgres/Supabase + Stripe | Recall on **61 planted bugs** (incl. agent config, AI features, accessibility, performance), plus 4 decoys that must not be flagged |
 | [`express-mongo-api`](fixtures/express-mongo-api/) | Express 5 + MongoDB | Recall on **21 planted bugs** on a second stack, plus 2 decoys |
 | [`clean-shop`](fixtures/clean-shop/) | The fixed twin of vulnerable-shop | Precision: **no Medium+ findings** expected |
 
@@ -339,7 +362,7 @@ See [ROADMAP.md](ROADMAP.md) for what is next.
 │       ├── SKILL.md
 │       ├── references/     # copied from shared/ by scripts/sync_shared.py
 │       ├── assets/         # read-only DB introspection SQL, Semgrep rules
-│       └── scripts/        # recon.py, prescan.py, verify_findings.py, findings_convert.py, audit_diff.py
+│       └── scripts/        # recon.py, prescan.py, verify_findings.py, findings_convert.py, audit_diff.py, audit_gate.py
 ├── shared/                 # single source of truth: rules, rubric, checklists, packs, templates,
 │                           #   schemas, helper scripts, Semgrep rules
 ├── fixtures/               # vulnerable-shop, express-mongo-api, clean-shop + ground truth

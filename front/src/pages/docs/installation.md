@@ -39,7 +39,7 @@ Update with `npx skills update`. Remove one with `npx skills remove <skill>`.
 
 ## One-command installer
 
-Installs all 20 skills for every agent whose home folder exists on your machine, plus the shared `~/.agents/skills` folder.
+Installs all 21 skills for every agent whose home folder exists on your machine, plus the shared `~/.agents/skills` folder.
 
 ```bash
 # macOS · Linux · WSL · Git Bash
@@ -58,7 +58,7 @@ irm https://raw.githubusercontent.com/asadchaudhary79/agent-audit-skills/main/in
 | `--agent <name>` | `-Agent a,b` | Only these agents: `claude`, `codex`, `cursor`, `gemini`, `copilot`, `opencode`, `goose`, `agents`, `all`. Repeatable. |
 | `--project` | `-Project` | Install into the current project instead of your home folder |
 | `--skill <name>` | `-Skill a,b` | Only these skills. Repeatable. |
-| `--ref <branch>` | `-Ref <tag>` | Install from a branch or tag, for example `v1.3.0` |
+| `--ref <branch>` | `-Ref <tag>` | Install from a branch or tag, for example `v1.4.0` |
 | `--uninstall` | `-Uninstall` | Remove the skills this installer added |
 
 ```bash
@@ -134,5 +134,5 @@ The skills work without them. When installed, they make audits faster and more a
 ## Update and uninstall
 
 - **Update:** run the same install command again, or `npx skills update`.
-- **Pin a version:** add `--ref v1.3.0` (bash) or `-Ref v1.3.0` (PowerShell).
+- **Pin a version:** add `--ref v1.4.0` (bash) or `-Ref v1.4.0` (PowerShell).
 - **Uninstall:** add `--uninstall` / `-Uninstall`, or `npx skills remove <skill>`.
