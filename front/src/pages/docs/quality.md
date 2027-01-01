@@ -27,6 +27,15 @@ Semgrep rules and gitleaks alone, with no agent reasoning, as run by `scripts/te
 | python-api | 26 of 31 | 0 |
 | clean-shop | — | 0 |
 
+By area in vulnerable-shop, the scanners alone find:
+
+| Area | Bugs found |
+|---|---|
+| Security | 8 of 12 |
+| Payments | 4 of 8 |
+| **Database** | **0 of 11** |
+| Other (DevOps, dependencies, agent config, AI, accessibility, performance, compliance, tests) | 6 of 30 |
+
 The python-api rules were written together with that fixture, so its tools-only number is high by design; on three real Python projects (full-stack-fastapi-template, djangoproject.com, NetBox) the new Python rules flagged 2 candidates in total (a `shell=True` command and a `@csrf_exempt` GraphQL view), both worth a look.
 
 The rest (IDOR, double spend, race conditions, schema design, compliance) needs the agent's review. A skill run with an agent must beat this baseline.
