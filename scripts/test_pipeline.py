@@ -62,9 +62,16 @@ def run_fixture(name: str, tmp: Path) -> dict:
     conv = py("findings_convert.py", str(out), cwd=repo)
     expected = json.loads((ROOT / "fixtures" / "expected" / f"{name}.json").read_text())
     res = sf.score(expected, sf.load_findings(repo / out / "findings.json"), None)
+    area = {b["id"]: b["area"] for b in expected.get("bugs", [])}
+    by_area: dict[str, list[int]] = {}
+    for x in res["results"]:
+        n = by_area.setdefault(area[x["bug"]], [0, 0])
+        n[0] += x["found"]
+        n[1] += 1
     leaks = sf.leak_check(expected, repo / out)
     return {"fixture": name, "candidates": len(cands), "verify_rc": verify.returncode, "verify": verify.stdout.splitlines()[:1],
             "convert_rc": conv.returncode, "recall": res["recall"], "found": res["found"], "expected": res["expected"],
+            "by_area": by_area,
             "false_positives": len(res["false_positives"]), "leaks": leaks,
             "sarif": (repo / out / "findings.sarif").exists()}
 
@@ -86,6 +93,8 @@ def main() -> int:
     for r in rows:
         rec = f"{r['found']}/{r['expected']} = {r['recall']}" if r["expected"] else "n/a (clean)"
         print(f"  {r['fixture']:<18} candidates {r['candidates']:>3}  recall {rec}  FPs {r['false_positives']}")
+        if r["by_area"]:
+            print("    by area: " + ", ".join(f"{a} {n[0]}/{n[1]}" for a, n in sorted(r["by_area"].items())))
     for k, ok in checks.items():
         print(("✓ " if ok else "✗ ") + k)
     return 0 if all(checks.values()) else 1

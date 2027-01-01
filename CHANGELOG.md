@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- **README leads with what scanners miss:** 0 of the 11 planted database bugs in `vulnerable-shop`. The
+  tools-only baseline is now also split by area, in the README and the docs.
+- `test_pipeline.py` prints the baseline per area, so the numbers can be checked in CI.
+
 ## 1.7.0 — 2026-12-28
 
 Rejected findings are remembered between audits.

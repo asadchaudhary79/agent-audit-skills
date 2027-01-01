@@ -22,6 +22,11 @@ The skills follow the open [Agent Skills](https://agentskills.io) standard (`SKI
 **Claude Code, OpenAI Codex, Cursor, Gemini CLI, GitHub Copilot, OpenCode, Goose** and other agents
 that support skills. For a plain chat tool, use the single-prompt version in [`prompts/`](prompts/).
 
+> **Why an agent and not just scanners?** In our test shop, scanners alone find **0 of the 11 planted
+> database bugs**, such as money stored as floats, missing unique constraints and a row-level security
+> policy that lets everyone in. Those take reading the schema and the code together. See the
+> [full baseline](#tools-only-baseline).
+
 > **Safe by design.** Every skill is report-only by default and treats every environment as
 > production. Live checks are read-only. Secrets are never printed, only referred to by name. Every
 > finding has to cite evidence (`file:line`, config key or command output). See
@@ -372,6 +377,8 @@ Skills are only useful if they find real problems, so this repository measures t
 
 Ground truth lives in [`fixtures/expected/`](fixtures/expected/). All keys in fixtures are fake.
 
+<a id="tools-only-baseline"></a>
+
 **Tools-only baseline** (Semgrep rules + gitleaks, no agent reasoning, from `scripts/test_pipeline.py`):
 
 | Fixture | Bugs found | False positives |
@@ -380,6 +387,15 @@ Ground truth lives in [`fixtures/expected/`](fixtures/expected/). All keys in fi
 | express-mongo-api | 12 / 21 | 0 |
 | python-api | 26 / 31 | 0 |
 | clean-shop | — | 0 |
+
+By area in vulnerable-shop, the scanners alone find:
+
+| Area | Bugs found |
+|---|---|
+| Security | 8 / 12 |
+| Payments | 4 / 8 |
+| **Database** | **0 / 11** |
+| Other (DevOps, dependencies, agent config, AI, accessibility, performance, compliance, tests) | 6 / 30 |
 
 The python-api rules were written together with that fixture, so its tools-only number is high by design; on three real Python projects (full-stack-fastapi-template, djangoproject.com, NetBox) the new Python rules flagged 2 candidates in total (a `shell=True` command and a `@csrf_exempt` GraphQL view), both worth a look.
 
