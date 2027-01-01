@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **Rejected findings are rechecked when a new caller appears.** A function can be safe only because every
+  caller is guarded; a route added later without the guard made the old rejection wrong while none of
+  its saved files changed. `callers_of` names such functions, `findings_convert.py` records the files that
+  mention them, and `audit_diff.py` asks for a recheck when a new file does or a known caller changes.
 - **README leads with what scanners miss:** 0 of the 11 planted database bugs in `vulnerable-shop`. The
   tools-only baseline is now also split by area, in the README and the docs.
 - `test_pipeline.py` prints the baseline per area, so the numbers can be checked in CI.

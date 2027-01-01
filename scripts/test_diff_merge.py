@@ -140,6 +140,39 @@ def main() -> int:
         (m / "findings.b.json").write_text(json.dumps(b))
         run("findings_convert.py", m, "--merge")
         checks["rejected: merged, but a reported finding wins"] = [r["title"] for r in read(m)["rejected"]] == ["Other"]
+    for use_git in (True, False):
+        tag = "callers (git)" if use_git else "callers (no git)"
+        with tempfile.TemporaryDirectory() as d:
+            repo = Path(d)
+            if use_git:
+                subprocess.run(["git", "init", "-q"], cwd=repo, check=True)
+            (repo / "users.ts").write_text("export function deleteUser() {}\n")
+            (repo / "admin.ts").write_text("requireAdmin(); deleteUser();\n")
+            (repo / "other.ts").write_text("deleteUserLater();\n")
+            a, b = repo / "docs" / "audit" / "1", repo / "docs" / "audit" / "2"
+            a.mkdir(parents=True); b.mkdir()
+            first = doc("aaa", [])
+            first["rejected"] = [{"title": "deleteUser has no role check", "area": "SEC",
+                                  "locations": [{"path": "users.ts"}], "reason": "only the admin route calls it",
+                                  "controls": [{"path": "admin.ts"}], "callers_of": ["deleteUser"]}]
+            (a / "findings.json").write_text(json.dumps(first))
+            (b / "findings.json").write_text(json.dumps(doc("bbb", [])))
+
+            def run(script, *args):
+                return subprocess.run([sys.executable, str(S / script), *map(str, args), "--root", str(repo)],
+                                      capture_output=True, text=True, encoding="utf-8",
+                                      env={**os.environ, "PYTHONIOENCODING": "utf-8"}).stdout
+
+            run("findings_convert.py", a)
+            saved = json.loads((a / "findings.json").read_text(encoding="utf-8"))["rejected"][0]["callers"]
+            checks[f"{tag}: whole-word callers recorded, reports ignored"] = set(saved["deleteUser"]) == {"users.ts", "admin.ts"}
+            checks[f"{tag}: holds while nothing changed"] = "= deleteUser" in run("audit_diff.py", "--changed-since", a)
+            (repo / "new-route.ts").write_text("deleteUser();\n")
+            run("findings_convert.py", a)
+            out = run("audit_diff.py", "--changed-since", a)
+            checks[f"{tag}: new unguarded file means recheck"] = "? deleteUser" in out and "new caller of deleteUser: new-route.ts" in out
+            run("audit_diff.py", a, b)
+            checks[f"{tag}: not carried over"] = "rejected" not in json.loads((b / "findings.json").read_text(encoding="utf-8"))
     for k, ok in checks.items():
         print(("✓ " if ok else "✗ ") + k)
     return 0 if all(checks.values()) else 1

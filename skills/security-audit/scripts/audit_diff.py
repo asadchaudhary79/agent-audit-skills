@@ -9,7 +9,8 @@ Two modes:
      since then (git diff + uncommitted), plus the old open findings whose files changed. Audit those
      files fully; re-verify the other old findings with verify_findings.py instead of re-reading
      the whole repository. Also lists the findings the old audit rejected as false positives: those
-     whose code is unchanged (do not raise again) and those to recheck because a file changed.
+     whose code is unchanged (do not raise again) and those to recheck because a file changed or
+     a new file calls the code.
 
   2. Report progress (after auditing):
        python3 audit_diff.py <OLD_OUTPUT_DIR> <NEW_OUTPUT_DIR> [--root .]
@@ -29,7 +30,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-from findings_convert import code_hash, fingerprint, rejected_paths, validate_rejected  # noqa: E402
+from findings_convert import code_hash, find_callers, fingerprint, rejected_paths, validate_rejected  # noqa: E402
 
 SEV = ["critical", "high", "medium", "low", "info"]
 OPEN = {"open", "needs-verification"}
@@ -49,14 +50,25 @@ def git(root: Path, *args: str) -> str:
 
 
 def split_rejected(doc: dict, root: Path) -> tuple[list[dict], list[tuple[dict, list[str]]]]:
-    """Old rejections that still hold, and those to recheck with the files that changed or have no hash."""
+    """Old rejections that still hold, and those to recheck with what changed or could not be checked."""
     holds, recheck = [], []
     if validate_rejected(doc):
         print("The old audit's `rejected` list is not valid; ignoring it.")
         return holds, recheck
+    now = find_callers(root, {s for r in doc.get("rejected", []) for s in r.get("callers_of", [])})
     for r in doc.get("rejected", []):
         hashes = r.get("code_hashes") or {}
         stale = [p for p in rejected_paths(r) if not hashes.get(p) or hashes[p] != code_hash(root, p)]
+        for s in r.get("callers_of", []):
+            before = (r.get("callers") or {}).get(s)
+            if not before:
+                stale.append(f"callers of {s} unknown")
+                continue
+            for p, h in now[s].items():
+                if p not in before:
+                    stale.append(f"new caller of {s}: {p}")
+                elif before[p] != h and p not in stale:
+                    stale.append(p)
         if stale:
             recheck.append((r, stale))
         else:
@@ -72,7 +84,7 @@ def print_rejected(doc: dict, root: Path) -> None:
             print(f"  = {r['title']} ({r['locations'][0]['path']}): {r['reason']}")
         print()
     if recheck:
-        print(f"{len(recheck)} earlier false positives need a recheck (the code behind the rejection changed):")
+        print(f"{len(recheck)} earlier false positives need a recheck (the code behind the rejection or its callers changed):")
         for r, stale in recheck:
             print(f"  ? {r['title']} ({r['locations'][0]['path']}): {r['reason']} [changed: {', '.join(stale)}]")
         print()

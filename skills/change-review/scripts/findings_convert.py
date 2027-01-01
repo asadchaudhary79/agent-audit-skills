@@ -29,7 +29,9 @@ import datetime as dt
 import hashlib
 import html
 import json
+import os
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -72,11 +74,67 @@ def code_hash(root: Path, rel: str) -> str | None:
     return hashlib.sha256(p.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
 
 
+NOT_CODE = (".md", ".mdx", ".txt", ".json", ".csv", ".sarif", ".lock", ".map")
+SKIP_DIRS = {".git", "node_modules", "vendor", "dist", "build", ".next", ".venv", "venv", "__pycache__"}
+
+
+def repo_files(root: Path) -> list[str]:
+    """Code files in the repository, new uncommitted ones included, without ignored files and audit reports."""
+    try:
+        p = subprocess.run(["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard"],
+                           cwd=root, capture_output=True)
+        names = p.stdout.decode("utf-8", "replace").split("\0") if p.returncode == 0 else None
+    except OSError:
+        names = None
+    if names is None:  # not a git repository
+        names = []
+        for base, dirs, files in os.walk(root):
+            dirs[:] = [d for d in dirs if d not in SKIP_DIRS]
+            names += [(Path(base) / f).relative_to(root).as_posix() for f in files]
+    reports: dict[Path, bool] = {}
+
+    def in_report(rel: str) -> bool:
+        for d in list(Path(rel).parents)[:-1]:
+            if d not in reports:
+                reports[d] = (root / d / "findings.json").is_file()
+            if reports[d]:
+                return True
+        return False
+
+    return sorted({n for n in names if n and not n.lower().endswith(NOT_CODE) and not in_report(n)})
+
+
+def find_callers(root: Path, symbols: set[str]) -> dict[str, dict[str, str]]:
+    """{symbol: {path: hash}} for every code file that mentions the symbol as a whole word."""
+    found: dict[str, dict[str, str]] = {s: {} for s in symbols}
+    if not symbols:
+        return found
+    rx = {s: re.compile(r"(?<![\w$])" + re.escape(s) + r"(?![\w$])") for s in symbols}
+    for rel in repo_files(root):
+        h = code_hash(root, rel)  # None for env files and links that leave the repository
+        if not h:
+            continue
+        text = (root / rel).read_text(encoding="utf-8", errors="ignore")
+        for s, r in rx.items():
+            if r.search(text):
+                found[s][rel] = h
+    return found
+
+
 def stamp_rejected(doc: dict, root: Path) -> list[str]:
     """Fill in fingerprints and code hashes. Existing hashes are kept: they date from the rejection."""
     notes = []
+    todo = {s for r in doc.get("rejected", []) for s in r.get("callers_of", []) if s not in r.get("callers", {})}
+    found = find_callers(root, todo)
     for r in doc.get("rejected", []):
         r.setdefault("fingerprint", fingerprint(r))
+        for s in r.get("callers_of", []):
+            callers = r.setdefault("callers", {})
+            if s not in callers:
+                if found[s]:
+                    callers[s] = found[s]
+                else:
+                    notes.append(f"rejected '{r['title']}': '{s}' is not in any code file, so the next audit rechecks it")
         hashes = r.setdefault("code_hashes", {})
         for rel in rejected_paths(r):
             if rel not in hashes:
@@ -105,6 +163,12 @@ def validate_rejected(doc: dict) -> list[str]:
             errs.append(f"{tag}: area must be one of {sorted(AREAS)}")
         if not isinstance(r.get("code_hashes", {}), dict):
             errs.append(f"{tag}: code_hashes must be an object")
+        names = r.get("callers_of", [])
+        if not isinstance(names, list) or not all(isinstance(s, str) and s.strip() for s in names):
+            errs.append(f"{tag}: callers_of must be a list of function names")
+        callers = r.get("callers", {})
+        if not isinstance(callers, dict) or not all(isinstance(v, dict) for v in callers.values()):
+            errs.append(f"{tag}: callers must be an object of path to hash")
         for key in ("locations", "controls"):
             items = r.get(key)
             if not isinstance(items, list) or not items:
