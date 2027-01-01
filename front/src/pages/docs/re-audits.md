@@ -26,7 +26,9 @@ It reads the commit recorded in the old audit and lists the files changed since 
 When the false-positive gate proves a finding wrong, the audit saves it in the `rejected` list of `findings.json` with the reason and the files that prove it wrong. The next audit gets two lists:
 
 - **Still hold:** none of those files changed, so the finding is not raised again.
-- **Need a recheck:** a file changed or is gone, so the agent runs the false-positive gate again.
+- **Need a recheck:** a file changed or is gone, or a new file calls the function, so the agent runs the false-positive gate again.
+
+New callers are tracked when the rejection depends on who calls the code (`callers_of`). It is a text search, so it does not see calls through an alias or a name built at runtime.
 
 Comparing two audits (below) copies the ones that still hold into the new `findings.json`. A real problem you decide to live with is not a rejection; record it as an [accepted risk](/docs/accepted-risks/).
 

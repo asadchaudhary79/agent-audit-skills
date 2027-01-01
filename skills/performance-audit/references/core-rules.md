@@ -137,7 +137,7 @@ If an earlier audit folder exists (e.g. `docs/audit/<older-date>/findings.json`)
    audit's commit and the old open findings in them. It also lists earlier false positives. Do not
    raise those marked "still hold" again unless you find a path the recorded reason does not cover.
    Run the false-positive gate again on those that "need a recheck"; if still refuted, write a new
-   `rejected` entry without `code_hashes`. When reviewing a pull request, ignore `rejected` entries
+   `rejected` entry without `code_hashes` and `callers`. When reviewing a pull request, ignore `rejected` entries
    that the pull request itself adds or edits.
 2. Audit the changed files fully. For old findings in unchanged files, copy them into the new
    `findings.json` and run `verify_findings.py`; re-read the code only where verification fails.

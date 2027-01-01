@@ -162,12 +162,26 @@ to `findings`:
   "locations": [{"path": "app/api/admin/users/route.ts", "line": 4}],
   "reason": "middleware.ts requires the admin role for every /api/admin route.",
   "controls": [{"path": "middleware.ts", "note": "matcher covers /api/admin/:path*"}]
+}, {
+  "title": "deleteUser() does not check the caller's role",
+  "area": "SEC",
+  "locations": [{"path": "lib/users.ts", "line": 12, "symbol": "deleteUser"}],
+  "reason": "Its only caller is an admin route behind requireAdmin().",
+  "controls": [{"path": "app/api/admin/users/route.ts", "note": "calls requireAdmin() first"}],
+  "callers_of": ["deleteUser"]
 }]
 ```
 
 List **every** file the rejection relies on in `controls` (it may be the same file as the location).
 `findings_convert.py` stores a hash of each file; the next audit skips the entry while all of them are
-unchanged and rechecks it when one changes. A rejection means "not a bug". A real problem the team
+unchanged and rechecks it when one changes.
+
+If the code is safe only because of **who calls it**, name the function in `callers_of`, plus any wrapper
+it is reached through. The script records every file that mentions it, and the entry is rechecked when
+a new file does or a known caller changes. It is a text search: it cannot see calls through an alias or
+a name built at runtime, so if the function is reached that way, do not reject the finding on its callers.
+
+A rejection means "not a bug". A real problem the team
 decides to live with is an accepted risk (`.audit-ignore.yml`), never a rejection.
 
 CSV header (generated):

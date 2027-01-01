@@ -77,7 +77,7 @@ Before a Medium/High/Critical finding goes into a report:
    - `refuted` — a control fully blocks it; **do not report it as a finding**; list it under
      "Rejected candidates" with the reason, and add it to `rejected` in `findings.json` (format in
      `references/findings-format.md`) with every file that proves it wrong, so the next audit does
-     not raise it again.
+     not raise it again. If it is safe only because every caller is guarded, fill in `callers_of`.
 4. **Independent check (when you can):** if your agent can start sub-agents, give each High/Critical
    finding to a fresh sub-agent with only the finding's location and claim (not your reasoning) and
    ask it to prove the finding wrong. Keep the finding only if it cannot.

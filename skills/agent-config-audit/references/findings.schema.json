@@ -43,6 +43,16 @@
             }
           }
         },
+        "callers_of": {
+          "type": "array",
+          "items": {"type": "string"},
+          "description": "Functions that are safe only because every caller is guarded. The rejection is rechecked when a new file mentions one, or a known caller changes."
+        },
+        "callers": {
+          "type": "object",
+          "additionalProperties": {"type": "object", "additionalProperties": {"type": "string"}},
+          "description": "For each function in callers_of, the files that mention it with their SHA-256. Filled in by findings_convert.py. Do not write by hand."
+        },
         "refs": {"type": "array", "items": {"type": "string"}, "description": "Prescan candidate IDs"},
         "fingerprint": {"type": "string", "description": "Filled in by findings_convert.py."},
         "code_hashes": {"type": "object", "additionalProperties": {"type": "string"}, "description": "SHA-256 of each file at the time of the rejection. Filled in by findings_convert.py. Do not write by hand."}
